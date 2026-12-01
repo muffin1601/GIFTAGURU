@@ -114,18 +114,6 @@ export default function CampaignLanding({
 
         <Hero view={view} kits={kits} copy={copy} />
 
-        {view?.cycle && copy ? (
-          <div className="border-b border-champagne-300/40 bg-pine-950 text-ivory">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 text-sm sm:px-6 lg:px-8">
-              <p>
-                <strong className="text-champagne-300">{copy.status}</strong>
-                {view.cycle.planHeadline ? <span className="text-champagne-100/80"> · {view.cycle.planHeadline}</span> : null}
-              </p>
-              <p className="text-champagne-100/75">{copy.renewalNote}</p>
-            </div>
-          </div>
-        ) : null}
-
         {kits.length > 0 ? <KitBrowser kits={kits} /> : <NoOffers view={view} />}
 
         <CampaignSeoContent />
@@ -230,7 +218,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
 
           {view?.cycle && copy && live ? (
             <div className="mt-4">
-              <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="Current Offer Cycle Ends In" />
+              <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="New Year Sale Countdown" />
             </div>
           ) : null}
         </div>

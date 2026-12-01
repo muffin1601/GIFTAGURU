@@ -219,7 +219,7 @@ export default function CampaignShop({
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-champagne-300/40 bg-pine-950/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 text-ivory backdrop-blur lg:hidden">
         {countdown && purchasable ? (
           <p className="mx-auto mb-1.5 max-w-xl text-center text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-champagne-300">
-            <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="Current Offer Cycle Ends In" inline />
+            <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="New Year Sale Countdown" inline />
           </p>
         ) : null}
         <div className="mx-auto flex max-w-xl items-center gap-3">
