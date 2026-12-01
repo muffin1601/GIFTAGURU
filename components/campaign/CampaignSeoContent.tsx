@@ -1,3 +1,4 @@
+import Container from "@/components/ui/Container";
 import Link from "next/link";
 
 const sections = [
@@ -48,7 +49,7 @@ const sections = [
 export default function CampaignSeoContent() {
   return (
     <section aria-label="New Year corporate gifting guide" className="border-t border-line bg-ivory py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Container>
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           {sections.map((section) => (
             <div key={section.title}>
@@ -58,7 +59,7 @@ export default function CampaignSeoContent() {
           ))}
         </div>
         <p className="mt-6 text-sm text-pine-800">Explore more <Link href="/gifting/employee-appreciation" className="underline">employee appreciation gifts</Link>, <Link href="/gifting/client-appreciation" className="underline">client gifting ideas</Link> or the <Link href="/shop" className="underline">full gift collection</Link>.</p>
-      </div>
+      </Container>
     </section>
   );
 }

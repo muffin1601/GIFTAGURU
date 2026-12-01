@@ -24,12 +24,12 @@ export default async function ProfilePage() {
   const profile = await prisma.profile.findUnique({ where: { id: user.id } });
 
   return (
-    <Container className="max-w-3xl py-12 sm:py-16">
+    <Container className="py-12 sm:py-16">
       <AccountBreadcrumb current="Profile" />
       <h1 className="type-h1 mt-4">Profile</h1>
       <p className="type-lead mt-4">Your business details and account security.</p>
 
-      <div className="mt-10">
+      <div className="mt-10 max-w-3xl">
         <ProfileDetailsForm
           fullName={profile?.fullName ?? ""}
           companyName={profile?.companyName ?? ""}

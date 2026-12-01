@@ -279,7 +279,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
 
         {hasStructuredContent ? (
-          <div className="mt-16 max-w-5xl space-y-14 border-t border-line pt-10">
+          <div className="mt-16 space-y-14 border-t border-line pt-10">
             {product.longDescription ? (
               <section aria-labelledby="product-description">
                 <h2 id="product-description" className="type-h2">Product description</h2>

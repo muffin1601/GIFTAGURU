@@ -1,3 +1,4 @@
+import Container from "@/components/ui/Container";
 import type { Metadata } from "next";
 import PageHeader from "@/components/ui/PageHeader";
 import LeadForm from "@/components/forms/LeadForm";
@@ -30,7 +31,7 @@ export default async function BulkOrdersPage({
         image="/images/brand/corporate-gifting-made-extraordinary.webp"
       />
       <section className="py-14 sm:py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <Container>
           <LeadForm
             type="bulk_order"
             source="Bulk enquiry page"
@@ -47,7 +48,7 @@ export default async function BulkOrdersPage({
                   : "",
             }}
           />
-        </div>
+        </Container>
       </section>
       <BusinessBuyerGuide
         title="Planning a bulk corporate gift order"

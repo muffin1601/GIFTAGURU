@@ -1,5 +1,7 @@
 "use client";
 
+import Container from "@/components/ui/Container";
+
 import KitCard from "@/components/campaign/KitCard";
 import { useCampaignShop } from "@/components/campaign/CampaignShop";
 
@@ -10,12 +12,12 @@ export default function RecentlyViewed() {
   if (kits.length === 0) return null;
   return (
     <section aria-labelledby="recent-title" className="bg-ivory py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Container>
         <h2 id="recent-title" className="font-display text-2xl text-pine-950 sm:text-3xl">Recently Viewed</h2>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {kits.map((kit) => <KitCard key={kit.id} kit={kit} compact />)}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

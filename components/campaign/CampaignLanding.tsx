@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, CreditCard, Headphones, Package, Palette, Truck } from "lucide-react";
 import Accordion from "@/components/ui/Accordion";
+import Container from "@/components/ui/Container";
 import JsonLd from "@/components/seo/JsonLd";
 import CampaignShop from "@/components/campaign/CampaignShop";
 import Countdown from "@/components/campaign/Countdown";
@@ -123,7 +124,7 @@ export default function CampaignLanding({
         <TrustSection settings={settings} />
 
         <section id="enquiry" aria-labelledby="enquiry-title" className="scroll-mt-40 bg-canvas py-8 sm:py-10">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+          <Container className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine-700">Bulk orders &amp; branding</p>
               <h2 id="enquiry-title" className="mt-2 font-display text-3xl text-pine-950 sm:text-4xl">Request a Bulk Quotation</h2>
@@ -136,11 +137,11 @@ export default function CampaignLanding({
               </ul>
             </div>
             <CampaignEnquiryForm />
-          </div>
+          </Container>
         </section>
 
         <section aria-labelledby="faq-title" className="bg-ivory py-8 sm:py-10">
-          <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 lg:px-8">
+          <Container className="grid items-start gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
             <div>
               <h2 id="faq-title" className="font-display text-3xl text-pine-950 sm:text-4xl">New Year Gifting FAQs</h2>
               <p className="mt-3 text-sm text-ink-700">Kits, branding, bulk orders and what happens when an offer cycle ends.</p>
@@ -148,11 +149,11 @@ export default function CampaignLanding({
             <div className="rounded-2xl border border-line bg-white px-5 sm:px-8">
               <Accordion items={faqs.map((faq, index) => ({ id: `ny-faq-${index}`, question: faq.question, answer: faq.answer }))} />
             </div>
-          </div>
+          </Container>
         </section>
 
         <section className="ny-hero text-ivory">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-12 sm:px-6 lg:px-8">
+          <Container className="flex flex-wrap items-center justify-between gap-6 py-12">
             <div>
               <h2 className="font-display text-3xl sm:text-4xl">Discover More. Gift More. Spend Less.</h2>
               <p className="mt-2 text-champagne-100/80">Corporate gifting made affordable for New Year 2027.</p>
@@ -161,7 +162,7 @@ export default function CampaignLanding({
               {kits.length > 0 ? <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a> : null}
               <a href="#enquiry" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Get a Quote</a>
             </div>
-          </div>
+          </Container>
         </section>
       </CampaignShop>
     </div>
@@ -179,71 +180,73 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
   const sparkles = [[8, 18], [22, 72], [38, 10], [55, 84], [70, 24], [86, 60], [93, 14], [14, 90]];
 
   return (
-    <section className="ny-hero relative overflow-hidden text-ivory" aria-labelledby="campaign-title">
-      <div className="ny-sparkles" aria-hidden="true">
-        {sparkles.map(([left, top], index) => <span key={index} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * 0.45}s` }} />)}
-      </div>
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-5 sm:px-6 lg:gap-8 lg:px-8 lg:py-6 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
-        <div>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
-            <Link href="/" className="hover:underline">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">New Year 2027 Mega Sale</span>
-          </nav>
-          <h1 id="campaign-title" className="mt-4 font-display text-[2.15rem] leading-[1.05] sm:text-4xl lg:text-4xl">
-            New Year 2027 <span className="text-champagne-300">Mega Gifting Sale</span>
-          </h1>
-          <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{live ? `Premium Gifts. Incredible Prices. Starting at Just ${formatInr(view!.startingPrice ?? 99)}!` : "Premium Gifts. Incredible Prices."}</p>
+    <Container className="py-4 sm:py-6">
+      <section className="ny-hero relative overflow-hidden rounded-xl text-ivory sm:rounded-2xl" aria-labelledby="campaign-title">
+        <div className="ny-sparkles" aria-hidden="true">
+          {sparkles.map(([left, top], index) => <span key={index} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * 0.45}s` }} />)}
+        </div>
+        <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-5 sm:px-6 lg:gap-8 lg:px-8 lg:py-6 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+          <div>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
+              <Link href="/" className="hover:underline">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">New Year 2027 Mega Sale</span>
+            </nav>
+            <h1 id="campaign-title" className="mt-4 font-display text-[2.15rem] leading-[1.05] sm:text-4xl lg:text-4xl">
+              New Year 2027 <span className="text-champagne-300">Mega Gifting Sale</span>
+            </h1>
+            <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{live ? `Premium Gifts. Incredible Prices. Starting at Just ${formatInr(view!.startingPrice ?? 99)}!` : "Premium Gifts. Incredible Prices."}</p>
 
-          <p className="mt-4 max-w-xl text-sm leading-6 text-champagne-100/85 sm:text-base">
-            {live
-              ? `Corporate gifting made affordable with exclusive New Year offers on selected products and gifting kits. Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
-              : view?.phase === "upcoming"
-                ? `New Year gifting kits go on offer ${formatIst(view.startsAt)}. Need them in bulk sooner? Request a quote.`
-                : "New Year gifting kits for your team, clients and partners are coming soon. Request a bulk quote today."}
-          </p>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-champagne-100/85 sm:text-base">
+              {live
+                ? `Corporate gifting made affordable with exclusive New Year offers on selected products and gifting kits. Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
+                : view?.phase === "upcoming"
+                  ? `New Year gifting kits go on offer ${formatIst(view.startsAt)}. Need them in bulk sooner? Request a quote.`
+                  : "New Year gifting kits for your team, clients and partners are coming soon. Request a bulk quote today."}
+            </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            {live ? (
-              <>
-                <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
-                <a href="#offers" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Explore All Kits</a>
-              </>
-            ) : (
-              <>
-                <a href="#enquiry" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Request a Quote</a>
-              </>
-            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {live ? (
+                <>
+                  <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
+                  <a href="#offers" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Explore All Kits</a>
+                </>
+              ) : (
+                <>
+                  <a href="#enquiry" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Request a Quote</a>
+                </>
+              )}
+            </div>
+
+            {view?.cycle && copy && live ? (
+              <div className="mt-4">
+                <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="New Year Sale Countdown" />
+              </div>
+            ) : null}
           </div>
 
-          {view?.cycle && copy && live ? (
-            <div className="mt-4">
-              <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="New Year Sale Countdown" />
-            </div>
+          {collage.length > 0 ? (
+          <div className="relative mx-auto hidden w-full max-w-xs lg:grid grid-cols-[1.2fr_1fr] grid-rows-2 gap-3 sm:max-w-sm lg:max-w-sm">
+            {collage.map((image, index) => (
+              <div
+                key={image.url}
+                className={`relative overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-champagne-300/40 ${index === 0 ? "row-span-2 aspect-[3/4]" : "aspect-square"}`}
+              >
+                <Image
+                  src={image.url}
+                  alt={image.alt}
+                  fill
+                  sizes={index === 0 ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 20vw, 42vw"}
+                  loading="eager"
+                  className="object-contain p-2"
+                />
+              </div>
+            ))}
+          </div>
           ) : null}
         </div>
-
-        {collage.length > 0 ? (
-        <div className="relative mx-auto hidden w-full max-w-xs lg:grid grid-cols-[1.2fr_1fr] grid-rows-2 gap-3 sm:max-w-sm lg:max-w-sm">
-          {collage.map((image, index) => (
-            <div
-              key={image.url}
-              className={`relative overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-champagne-300/40 ${index === 0 ? "row-span-2 aspect-[3/4]" : "aspect-square"}`}
-            >
-              <Image
-                src={image.url}
-                alt={image.alt}
-                fill
-                sizes={index === 0 ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 20vw, 42vw"}
-                loading="eager"
-                className="object-contain p-2"
-              />
-            </div>
-          ))}
-        </div>
-        ) : null}
-      </div>
-    </section>
+      </section>
+    </Container>
   );
 }
 
@@ -257,13 +260,13 @@ function NoOffers({ view }: { view: CampaignView | null }) {
         : "New Year gifting offers are being finalised.";
   return (
     <section id="offers" aria-labelledby="no-offers-title" className="bg-ivory py-12">
-      <div className="mx-auto max-w-3xl px-4 text-center">
+      <Container className="text-center">
         <h2 id="no-offers-title" className="font-display text-3xl text-pine-950">{message}</h2>
         <p className="mt-3 text-sm text-ink-700">Need New Year gifting kits in bulk? Tell us your quantity and budget and we&apos;ll send a quotation.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <a href="#enquiry" className="btn btn-primary">Request a Quote</a>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
@@ -281,7 +284,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
   ];
   return (
     <section aria-labelledby="trust-title" className="bg-pine-950 py-12 text-ivory sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Container>
         <h2 id="trust-title" className="font-display text-3xl sm:text-4xl">Why Teams Order Their New Year Gifts From Us</h2>
         <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(({ Icon, title, body }) => (
@@ -292,7 +295,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </section>
   );
 }
