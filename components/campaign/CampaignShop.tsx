@@ -10,6 +10,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { setCampaignSlug, trackCampaign } from "@/lib/campaign/track";
 import KitQuickView from "@/components/campaign/KitQuickView";
 import MiniCart from "@/components/campaign/MiniCart";
+import Countdown from "@/components/campaign/Countdown";
 
 /**
  * Shared client state for the campaign page: which kit is open in quick view,
@@ -27,8 +28,15 @@ interface EnquiryPrefill {
   nonce: number;
 }
 
+export interface ShopCountdown {
+  endsAt: string;
+  serverNow: string;
+}
+
 interface CampaignShopValue {
   slug: string;
+  /** The live cycle's end, so sticky bars can keep the countdown in view. */
+  countdown: ShopCountdown | null;
   /** Canonical site origin from the server, so shared links match SSR and hydration. */
   origin: string;
   kits: StorefrontKit[];
@@ -101,6 +109,7 @@ export function kitAsProduct(kit: StorefrontKit): Product {
 export default function CampaignShop({
   slug,
   origin,
+  countdown = null,
   kits,
   preview,
   purchasable,
@@ -110,6 +119,7 @@ export default function CampaignShop({
 }: {
   slug: string;
   origin: string;
+  countdown?: ShopCountdown | null;
   kits: StorefrontKit[];
   preview: boolean;
   /** False between cycles or in preview: browsing works, buying does not. */
@@ -177,6 +187,7 @@ export default function CampaignShop({
     () => ({
       slug,
       origin,
+      countdown,
       kits,
       kitById,
       preview,
@@ -188,7 +199,7 @@ export default function CampaignShop({
       openCart: () => setCartOpen(true),
       startEnquiry,
     }),
-    [slug, origin, kits, kitById, preview, purchasable, cycleSequence, recent, enquiry, openKit, startEnquiry],
+    [slug, origin, countdown, kits, kitById, preview, purchasable, cycleSequence, recent, enquiry, openKit, startEnquiry],
   );
 
   const openKitData = openKitId ? kitById.get(openKitId) ?? null : null;
@@ -201,6 +212,11 @@ export default function CampaignShop({
       {/* Sticky mobile purchase bar. Fixed height (4.5rem) is mirrored by the
           page's bottom padding so it never hides the last section. */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-champagne-300/40 bg-pine-950/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 text-ivory backdrop-blur lg:hidden">
+        {countdown && purchasable ? (
+          <p className="mx-auto mb-1.5 max-w-xl text-center text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-champagne-300">
+            <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="Offer ends in" inline />
+          </p>
+        ) : null}
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <button
             type="button"
@@ -249,6 +265,18 @@ function usePageTracking(cycleSequence: number | null, kitById: Map<string, Stor
   useEffect(() => {
     trackCampaign("page_view", { cycle: cycleSequence });
 
+    // Engagement goal: a visitor who spends 60 seconds actually looking at the
+    // page (tab visible) is recorded once, so admin can see how many stay.
+    let visibleSeconds = 0;
+    const dwell = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      visibleSeconds += 1;
+      if (visibleSeconds === 60) {
+        trackCampaign("engaged_60s", { cycle: cycleSequence });
+        clearInterval(dwell);
+      }
+    }, 1000);
+
     const reached = new Set<number>();
     let frame = 0;
     const onScroll = () => {
@@ -284,6 +312,7 @@ function usePageTracking(cycleSequence: number | null, kitById: Map<string, Stor
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      clearInterval(dwell);
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
@@ -371,7 +400,7 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
         `Kit: ${kit.name}`,
         `Link: ${origin}/${slug}?kit=${kit.slug}`,
         `Quantity: ${quantity}`,
-        `Offer price: ${formatInr(kit.offerPrice)} + GST per kit`,
+        `Offer price: ${formatInr(kit.offerPrice)} per kit`,
         `Branding: ${branding ? "Logo branding required" : "Not required"}`,
       ].join("\n"),
     );
@@ -379,7 +408,9 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
 
   return {
     quantity,
-    setQuantity: (value: number) => setQuantity(Math.max(1, Math.min(9999, Math.floor(Number.isFinite(value) ? value : minimum)))),
+    // The minimum order is enforced but never displayed (business decision):
+    // quantity simply cannot go below it.
+    setQuantity: (value: number) => setQuantity(Math.max(minimum, Math.min(9999, Math.floor(Number.isFinite(value) ? value : minimum)))),
     minimum,
     branding,
     setBranding,
@@ -399,7 +430,7 @@ export function verdictMessage(verdict: QuantityVerdict): string | null {
   if (verdict.ok) return null;
   switch (verdict.reason) {
     case "below-moq":
-      return `Minimum order is ${verdict.minimum} kits.`;
+      return "Please increase the quantity.";
     case "needs-quote":
       return `Online orders go up to ${verdict.maximum} kits. For larger quantities, request a bulk quotation.`;
     case "out-of-stock":

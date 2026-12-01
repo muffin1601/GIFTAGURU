@@ -50,7 +50,7 @@ export default function CampaignEnquiryForm() {
         gstRatePercent: cart.gstRatePercent,
         shippingCharge: cart.shippingCharge,
         freeShippingThreshold: cart.freeShippingThreshold,
-      }).total
+      }).subtotal
     : null;
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -63,10 +63,10 @@ export default function CampaignEnquiryForm() {
 
     const summary = [
       `${CAMPAIGN_LEAD_SOURCE} enquiry`,
-      kit ? `Kit: ${kit.name} (₹${kit.band} kit, ${formatInr(kit.offerPrice)} + GST)` : "Kit: not decided yet / custom kit",
+      kit ? `Kit: ${kit.name} (₹${kit.band} kit, ${formatInr(kit.offerPrice)} per kit)` : "Kit: not decided yet / custom kit",
       `Quantity: ${quantity}`,
       branding ? "Logo branding required" : null,
-      estimate !== null ? `Estimated order value: ${formatInr(estimate)} incl. GST` : null,
+      estimate !== null ? `Estimated order value (before taxes and delivery): ${formatInr(estimate)}` : null,
       customization ? `Requirements: ${customization}` : null,
     ].filter(Boolean).join("\n");
 
@@ -163,7 +163,7 @@ export default function CampaignEnquiryForm() {
         <button type="submit" disabled={status.state === "sending"} className="btn min-h-12 rounded-full bg-pine-800 px-8 font-semibold text-ivory hover:bg-pine-900 disabled:opacity-60">
           {status.state === "sending" ? "Sending…" : "Request Bulk Quotation"}
         </button>
-        {estimate !== null ? <p className="text-sm text-ink-700">Estimated value: <strong className="text-pine-950">{formatInr(estimate)}</strong> incl. GST</p> : null}
+        {estimate !== null ? <p className="text-sm text-ink-700">Estimated value: <strong className="text-pine-950">{formatInr(estimate)}</strong></p> : null}
       </div>
       {status.state === "error" ? <p role="alert" className="text-sm font-medium text-red-700 sm:col-span-2">{status.message}</p> : null}
     </form>

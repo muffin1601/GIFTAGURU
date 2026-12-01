@@ -608,6 +608,7 @@ export const CAMPAIGN_EVENTS = [
   "scroll_50",
   "scroll_75",
   "scroll_100",
+  "engaged_60s",
 ] as const;
 export type CampaignEventName = (typeof CAMPAIGN_EVENTS)[number];
 

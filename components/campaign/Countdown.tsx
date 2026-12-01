@@ -21,12 +21,15 @@ export default function Countdown({
   serverNow,
   label,
   compact = false,
+  inline = false,
   tone = "dark",
 }: {
   endsAt: string;
   serverNow: string;
   label: string;
   compact?: boolean;
+  /** One-line text form for the sticky bars: "Ends in 1d 23h 59m 52s". */
+  inline?: boolean;
   tone?: "dark" | "light";
 }) {
   const router = useRouter();
@@ -42,7 +45,9 @@ export default function Countdown({
     const tick = () => {
       const left = target - (Date.now() + (skew.current ?? 0));
       setRemaining(left);
-      if (left <= 0 && !refreshed.current) {
+      // Only the main countdown refreshes the page; the inline copies in the
+      // sticky bars just display, so the page is re-read once, not three times.
+      if (left <= 0 && !refreshed.current && !inline) {
         refreshed.current = true;
         // Small delay so the first request after the boundary activates the
         // next cycle server-side before this page re-reads it.
@@ -52,7 +57,7 @@ export default function Countdown({
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [router, serverNow, target]);
+  }, [inline, router, serverNow, target]);
 
   const parts = splitDuration(remaining);
   const units: [string, number][] = [
@@ -62,6 +67,15 @@ export default function Countdown({
     ["Secs", parts.seconds],
   ];
   const light = tone === "light";
+
+  if (inline) {
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return (
+      <span role="timer" aria-label={`${label}: ends ${formatIst(endsAt)}`} className="whitespace-nowrap tabular-nums">
+        {parts.done ? "Refreshing offers…" : `${label} ${parts.days > 0 ? `${parts.days}d ` : ""}${pad(parts.hours)}h ${pad(parts.minutes)}m ${pad(parts.seconds)}s`}
+      </span>
+    );
+  }
 
   return (
     <div className={compact ? "flex items-center gap-2" : ""}>

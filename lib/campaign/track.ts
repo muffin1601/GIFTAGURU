@@ -29,7 +29,8 @@ export type CampaignEvent =
   | "scroll_25"
   | "scroll_50"
   | "scroll_75"
-  | "scroll_100";
+  | "scroll_100"
+  | "engaged_60s";
 
 const GA_NAMES: Partial<Record<CampaignEvent, string>> = {
   page_view: "view_promotion",
@@ -40,6 +41,7 @@ const GA_NAMES: Partial<Record<CampaignEvent, string>> = {
   calculator_use: "campaign_calculator_use",
   compare_view: "campaign_compare_view",
   buy_now: "campaign_buy_now",
+  engaged_60s: "campaign_engaged_60s",
 };
 
 const VISITOR_KEY = "gg_campaign_vid";

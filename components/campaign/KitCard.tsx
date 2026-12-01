@@ -102,12 +102,10 @@ export default function KitCard({
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
           <span className="font-display text-2xl text-pine-950 sm:text-[1.7rem]">{formatInr(kit.offerPrice)}</span>
           {kit.originalPrice !== null && kit.discountPercent ? <span className="text-xs text-ink-600 line-through">{formatInr(kit.originalPrice)}</span> : null}
-          <span className="text-[0.7rem] text-ink-600">+ GST</span>
         </div>
         {kit.savingsPerUnit > 0 ? <p className="text-xs font-semibold text-pine-700">Save {formatInr(kit.savingsPerUnit)} per kit</p> : null}
 
         <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.7rem] text-ink-600 sm:text-xs">
-          <div className="flex gap-1"><dt>MOQ</dt><dd className="font-semibold text-ink-800">{minimum}</dd></div>
           <div className="flex gap-1"><dt className="sr-only">Stock</dt><dd className={soldOut ? "font-semibold text-red-700" : "text-ink-800"}>{soldOut ? "Out of stock" : kit.stock < 100 ? `${kit.stock} available` : "In stock"}</dd></div>
           {kit.brandingCharge !== null || kit.isCustomizable ? <div><dd>Logo branding</dd></div> : null}
         </dl>
@@ -119,7 +117,7 @@ export default function KitCard({
                 type="button"
                 onClick={() => quickAdd("add")}
                 disabled={state.busy !== null}
-                aria-label={`Add ${minimum} to cart: ${kit.name}`}
+                aria-label={`Add to cart: ${kit.name}`}
                 className="btn min-h-11 rounded-full bg-pine-800 px-3 text-xs font-semibold text-ivory hover:bg-pine-900 disabled:opacity-60 sm:text-sm"
               >
                 <ShoppingBag className="size-4" aria-hidden="true" />

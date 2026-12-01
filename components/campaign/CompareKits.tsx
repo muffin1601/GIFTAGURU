@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { StorefrontKit } from "@/lib/campaign/service";
 import { PRICE_BANDS, formatInr, type PriceBand } from "@/lib/campaign/engine";
-import { useCart } from "@/components/cart/CartProvider";
 import { useCampaignShop } from "@/components/campaign/CampaignShop";
 import { trackCampaign } from "@/lib/campaign/track";
 
@@ -21,7 +20,6 @@ export const OCCASION_LABELS: Record<string, string> = {
 export default function CompareKits({ kits }: { kits: StorefrontKit[] }) {
   const [band, setBand] = useState<PriceBand | "all">("all");
   const { openKit } = useCampaignShop();
-  const { minOrderQuantity } = useCart();
   const ref = useRef<HTMLDivElement>(null);
   const shown = (band === "all" ? kits : kits.filter((kit) => kit.band === band)).slice(0, 8);
 
@@ -58,7 +56,7 @@ export default function CompareKits({ kits }: { kits: StorefrontKit[] }) {
 
       <div className="mt-5 overflow-x-auto rounded-2xl border border-line bg-white" tabIndex={0} aria-label="Kit comparison table, scrolls horizontally">
         <table className="w-full min-w-[40rem] border-collapse text-sm">
-          <caption className="sr-only">Comparison of New Year gifting kits by price, contents, customisation, minimum quantity and occasion</caption>
+          <caption className="sr-only">Comparison of New Year gifting kits by price, contents, customisation and occasion</caption>
           <thead>
             <tr>
               <th scope="col" className="sticky left-0 z-10 w-32 bg-champagne-100 p-3 text-left text-xs font-semibold uppercase tracking-wide text-pine-800">Kit</th>
@@ -78,7 +76,7 @@ export default function CompareKits({ kits }: { kits: StorefrontKit[] }) {
             <CompareRow label="Price">
               {shown.map((kit) => (
                 <td key={kit.id} className="border-l border-t border-line p-3 align-top">
-                  <span className="font-display text-xl text-pine-950">{formatInr(kit.offerPrice)}</span> <span className="text-xs text-ink-600">+ GST</span>
+                  <span className="font-display text-xl text-pine-950">{formatInr(kit.offerPrice)}</span>
                   {kit.discountPercent ? <span className="block text-xs font-semibold text-pine-700">{kit.discountPercent}% off {formatInr(kit.originalPrice!)}</span> : null}
                 </td>
               ))}
@@ -97,11 +95,6 @@ export default function CompareKits({ kits }: { kits: StorefrontKit[] }) {
                 <td key={kit.id} className="border-l border-t border-line p-3 align-top text-ink-800">
                   {kit.brandingCharge !== null ? `Logo branding, +${formatInr(kit.brandingCharge)}/kit` : kit.isCustomizable ? "On bulk enquiry" : "Not available"}
                 </td>
-              ))}
-            </CompareRow>
-            <CompareRow label="Minimum qty">
-              {shown.map((kit) => (
-                <td key={kit.id} className="border-l border-t border-line p-3 align-top font-semibold text-ink-900">{Math.max(kit.minQuantity, minOrderQuantity)} kits</td>
               ))}
             </CompareRow>
             <CompareRow label="Best for">

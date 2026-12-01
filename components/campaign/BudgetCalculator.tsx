@@ -3,18 +3,16 @@
 import { useRef, useState } from "react";
 import type { StorefrontKit } from "@/lib/campaign/service";
 import { formatInr } from "@/lib/campaign/engine";
-import { useCart } from "@/components/cart/CartProvider";
 import { useCampaignShop, useKitPurchase, verdictMessage } from "@/components/campaign/CampaignShop";
 import { trackCampaign } from "@/lib/campaign/track";
 
 /**
  * Corporate gifting budget calculator. Uses the same quote function as quick
- * view and the same GST/shipping formulas as checkout, so the estimate here is
- * the amount charged -- there is no extra fee waiting at payment.
+ * view, so it matches what goes into the cart. Taxes and delivery are shown
+ * at checkout only (business decision, 2026-12-01).
  */
 export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
   const { kitById, startEnquiry, openCart, cycleSequence } = useCampaignShop();
-  const { gstRatePercent } = useCart();
   const [kitId, setKitId] = useState(kits[0]?.id ?? "");
   const kit = kitById.get(kitId) ?? null;
   const [recipients, setRecipients] = useState(25);
@@ -41,7 +39,7 @@ export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
           <select value={kitId} onChange={(event) => setKitId(event.target.value)} className="field-input min-h-12 font-normal">
             {kits.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.name} – {formatInr(option.offerPrice)} + GST
+                {option.name} – {formatInr(option.offerPrice)}
               </option>
             ))}
           </select>
@@ -57,7 +55,7 @@ export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
           </label>
         </div>
         <p className="text-sm text-ink-700">
-          Total quantity: <strong className="text-pine-950">{purchase.quantity} kits</strong> · minimum {purchase.minimum}
+          Total quantity: <strong className="text-pine-950">{purchase.quantity} kits</strong>
         </p>
         {purchase.brandingOffered ? (
           <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -75,11 +73,9 @@ export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
           <Line term="Quantity" value={`${purchase.quantity}`} />
           <Line term="Product subtotal" value={formatInr(quote.productSubtotal)} />
           <Line term="Branding" value={quote.brandingTotal > 0 ? formatInr(quote.brandingTotal) : "–"} />
-          <Line term={`GST (${gstRatePercent}%)`} value={formatInr(quote.gst)} />
-          <Line term="Delivery" value={quote.shipping > 0 ? formatInr(quote.shipping) : "Free"} />
           <div className="flex items-baseline justify-between gap-4 border-t border-champagne-300 pt-3">
-            <dt className="font-semibold text-pine-950">Estimated order value</dt>
-            <dd className="font-display text-3xl tabular-nums text-pine-950" aria-live="polite">{formatInr(quote.total)}</dd>
+            <dt className="font-semibold text-pine-950">Order value</dt>
+            <dd className="font-display text-3xl tabular-nums text-pine-950" aria-live="polite">{formatInr(quote.subtotal)}</dd>
           </div>
           {quote.savings > 0 ? <Line term="Your savings" value={formatInr(quote.savings)} strong /> : null}
         </dl>
@@ -105,7 +101,6 @@ export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
             Discuss on WhatsApp
           </a>
         </div>
-        <p className="mt-3 text-xs text-ink-600">Single delivery address. Splitting delivery across cities is priced per destination at checkout.</p>
       </div>
     </div>
   );

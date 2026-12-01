@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag, X, Zap } from "lucide-react";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { BADGE_LABELS, formatInr, withGst } from "@/lib/campaign/engine";
+import { BADGE_LABELS, formatInr } from "@/lib/campaign/engine";
 import { useCart } from "@/components/cart/CartProvider";
 import { trackCampaign } from "@/lib/campaign/track";
 import { useCampaignShop, useKitPurchase, verdictMessage } from "@/components/campaign/CampaignShop";
@@ -57,7 +57,7 @@ export default function KitQuickView({
 
 function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose: () => void; onAdded: () => void }) {
   const [imageIndex, setImageIndex] = useState(0);
-  const { gstRatePercent, shippingTimeline, shippingMessage } = useCart();
+  const { shippingTimeline, shippingMessage } = useCart();
   const { preview, purchasable, startEnquiry, cycleSequence } = useCampaignShop();
   const purchase = useKitPurchase(kit);
   const image = kit.images[imageIndex] ?? kit.images[0];
@@ -118,7 +118,7 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
           <div className="rounded-xl border border-champagne-300/60 bg-champagne-100 p-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-display text-4xl text-pine-950">{formatInr(kit.offerPrice)}</span>
-              <span className="text-sm text-ink-700">+ {gstRatePercent}% GST per kit</span>
+              <span className="text-sm text-ink-700">per kit</span>
               {kit.originalPrice !== null && kit.discountPercent ? (
                 <>
                   <span className="text-sm text-ink-600 line-through">{formatInr(kit.originalPrice)}</span>
@@ -126,7 +126,6 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
                 </>
               ) : null}
             </div>
-            <p className="mt-1 text-xs text-ink-600">{formatInr(withGst(kit.offerPrice, gstRatePercent))} per kit including GST</p>
           </div>
 
           <section aria-labelledby="kit-contents-title">
@@ -145,10 +144,6 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
           </section>
 
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-lg bg-white p-3">
-              <dt className="text-xs text-ink-600">Minimum order</dt>
-              <dd className="font-semibold text-pine-950">{purchase.minimum} kits</dd>
-            </div>
             <div className="rounded-lg bg-white p-3">
               <dt className="text-xs text-ink-600">Availability</dt>
               <dd className="font-semibold text-pine-950">{kit.stock > 0 ? (kit.stock < 100 ? `${kit.stock} kits available` : "In stock") : "Out of stock"}</dd>
@@ -210,15 +205,13 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
             <dl className="space-y-1.5 border-t border-line pt-3 text-sm">
               <Row term={`Kits (${purchase.quantity} × ${formatInr(kit.offerPrice)})`} value={formatInr(quote.productSubtotal)} />
               {quote.brandingTotal > 0 ? <Row term="Logo branding" value={formatInr(quote.brandingTotal)} /> : null}
-              <Row term={`GST (${gstRatePercent}%)`} value={formatInr(quote.gst)} />
-              <Row term="Delivery" value={quote.shipping > 0 ? formatInr(quote.shipping) : "Free"} />
               <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-semibold text-pine-950">
-                <dt>Estimated total</dt>
-                <dd className="tabular-nums">{formatInr(quote.total)}</dd>
+                <dt>Order value</dt>
+                <dd className="tabular-nums">{formatInr(quote.subtotal)}</dd>
               </div>
               {quote.savings > 0 ? <p className="text-xs font-semibold text-pine-700">You save {formatInr(quote.savings)} on this order.</p> : null}
             </dl>
-            <p className="text-xs text-ink-600">{shippingMessage}. The same totals apply at checkout.</p>
+            <p className="text-xs text-ink-600">{shippingMessage}.</p>
             {problem ? <p role="status" className="text-sm font-medium text-red-700">{problem}</p> : null}
             {purchase.message ? (
               <p role="status" className={`text-sm font-medium ${purchase.message.tone === "error" ? "text-red-700" : "text-pine-700"}`}>{purchase.message.text}</p>

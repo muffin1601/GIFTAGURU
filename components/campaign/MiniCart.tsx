@@ -16,7 +16,7 @@ import { trackCampaign } from "@/lib/campaign/track";
  */
 export default function MiniCart({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { items, subtotal, giftWrapPrice, gstRatePercent, shippingCharge, freeShippingThreshold, updateQuantity, removeItem, pending, error } = useCart();
+  const { items, subtotal, giftWrapPrice, updateQuantity, removeItem, pending, error } = useCart();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -25,8 +25,6 @@ export default function MiniCart({ open, onClose }: { open: boolean; onClose: ()
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const shipping = subtotal >= freeShippingThreshold ? 0 : shippingCharge;
-  const gst = Math.round((subtotal * gstRatePercent) / 100);
   const savings = items.reduce((sum, item) => {
     const original = item.offer?.eligible ? item.offer.originalPrice : null;
     return original && item.offer && original > item.offer.offerPrice ? sum + (original - item.offer.offerPrice) * item.quantity : sum;
@@ -69,7 +67,7 @@ export default function MiniCart({ open, onClose }: { open: boolean; onClose: ()
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug text-pine-950">{item.name}</p>
                     <p className="text-xs text-ink-600">
-                      {formatInr(cartItemUnitPrice(item))} / kit + GST
+                      {formatInr(cartItemUnitPrice(item))} / kit
                       {item.logoBranding ? " · logo branding" : ""}
                     </p>
                     {item.offer && !item.offer.eligible ? <p className="mt-1 text-xs font-medium text-red-700">{item.offer.reason}</p> : null}
@@ -108,11 +106,8 @@ export default function MiniCart({ open, onClose }: { open: boolean; onClose: ()
             <div className="border-t border-line bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
               {error ? <p role="alert" className="mb-2 text-sm text-red-700">{error}</p> : null}
               <dl className="space-y-1 text-sm">
-                <div className="flex justify-between"><dt className="text-ink-700">Subtotal</dt><dd className="tabular-nums">{formatInr(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink-700">GST ({gstRatePercent}%)</dt><dd className="tabular-nums">{formatInr(gst)}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink-700">Delivery</dt><dd>{shipping > 0 ? formatInr(shipping) : "Free"}</dd></div>
                 {savings > 0 ? <div className="flex justify-between font-semibold text-pine-700"><dt>Offer savings</dt><dd className="tabular-nums">{formatInr(savings)}</dd></div> : null}
-                <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-pine-950"><dt>Total</dt><dd className="tabular-nums">{formatInr(subtotal + gst + shipping)}</dd></div>
+                <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-pine-950"><dt>Subtotal</dt><dd className="tabular-nums">{formatInr(subtotal)}</dd></div>
               </dl>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Link href="/cart" className="btn min-h-12 rounded-full border border-pine-800 bg-white font-semibold text-pine-900">View cart</Link>

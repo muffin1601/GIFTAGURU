@@ -9,6 +9,7 @@ import { BAND_COPY, PRICE_BANDS, formatInr, type PriceBand } from "@/lib/campaig
 import KitCard from "@/components/campaign/KitCard";
 import { trackCampaign } from "@/lib/campaign/track";
 import { useCampaignShop } from "@/components/campaign/CampaignShop";
+import Countdown from "@/components/campaign/Countdown";
 
 type Filter = "all" | `band-${PriceBand}` | "diaries" | "calendars";
 
@@ -29,7 +30,7 @@ const isCalendar = (kit: StorefrontKit) => /calend[ae]r/i.test(`${kit.name} ${ki
 export default function KitBrowser({ kits }: { kits: StorefrontKit[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const gridRef = useRef<HTMLDivElement>(null);
-  const { cycleSequence } = useCampaignShop();
+  const { cycleSequence, countdown, purchasable } = useCampaignShop();
 
   const bands = useMemo(
     () =>
@@ -110,7 +111,8 @@ export default function KitBrowser({ kits }: { kits: StorefrontKit[] }) {
         {/* Sticky category bar. Sits directly under the measured sticky site
             header (see useHeaderOffset), scrolls horizontally on phones. */}
         <div className="sticky z-30 border-y border-line bg-ivory/95 backdrop-blur" style={{ top: "var(--site-header-h, 7rem)" }}>
-          <nav aria-label="Offer categories" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Offer categories" className="min-w-0 flex-1">
             <ul className="ny-scroll-row -mx-1 flex gap-2 overflow-x-auto py-2.5">
               {tabs.map((tab) => (
                 <li key={tab.id}>
@@ -133,6 +135,12 @@ export default function KitBrowser({ kits }: { kits: StorefrontKit[] }) {
               </li>
             </ul>
           </nav>
+          {countdown && purchasable ? (
+            <p className="hidden shrink-0 rounded-full bg-pine-900 px-4 py-2 text-xs font-semibold text-champagne-200 lg:block">
+              <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="Offer ends in" inline />
+            </p>
+          ) : null}
+          </div>
         </div>
 
         <div ref={gridRef} className="mx-auto max-w-7xl scroll-mt-[calc(var(--site-header-h,7rem)+4rem)] px-4 pt-8 sm:px-6 lg:px-8">
@@ -140,7 +148,7 @@ export default function KitBrowser({ kits }: { kits: StorefrontKit[] }) {
             {filter === "all" ? "All New Year Offers" : tabs.find((tab) => tab.id === filter)?.label}
           </h2>
           <p className="mt-2 text-sm text-ink-700" aria-live="polite">
-            {visible.length} kit{visible.length === 1 ? "" : "s"} · prices exclude GST
+            {visible.length} kit{visible.length === 1 ? "" : "s"}
           </p>
 
           {filter === "all" ? (
@@ -150,7 +158,7 @@ export default function KitBrowser({ kits }: { kits: StorefrontKit[] }) {
                 <div key={entry.band} id={`kits-${entry.band}`} className="mt-10 first-of-type:mt-8">
                   <div className="flex flex-wrap items-end justify-between gap-2">
                     <h3 className="font-display text-2xl text-pine-950">{GROUP_TITLES[entry.band]}</h3>
-                    {entry.from !== null ? <p className="text-sm text-ink-600">From {formatInr(entry.from)} + GST</p> : null}
+                    {entry.from !== null ? <p className="text-sm text-ink-600">From {formatInr(entry.from)}</p> : null}
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                     {entry.kits.map((kit) => <KitCard key={kit.id} kit={kit} headingLevel={4} />)}

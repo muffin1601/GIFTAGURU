@@ -183,6 +183,7 @@ export default async function AdminCampaignsPage() {
           <StatCard label="Paid orders" value={analytics.orders.paid} />
           <StatCard label="Revenue (paid, ex-tax lines)" value={formatInr(analytics.orders.revenue)} />
           <StatCard label="Conversion rate" value={analytics.conversionRate === null ? "Not enough data" : `${(analytics.conversionRate * 100).toFixed(2)}%`} />
+          <StatCard label="Stayed 1+ minute" value={analytics.pageViews > 0 ? `${analytics.events.engaged_60s ?? 0} (${Math.round(((analytics.events.engaged_60s ?? 0) / analytics.pageViews) * 100)}%)` : 0} />
           <StatCard label="Quick views" value={analytics.events.quick_view ?? 0} />
           <StatCard label="Add to cart" value={analytics.events.add_to_cart ?? 0} />
           <StatCard label="Enquiries" value={analytics.enquiries} />

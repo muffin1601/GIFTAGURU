@@ -1036,7 +1036,7 @@ button.pg-th-label:hover { color: var(--color-navy-950); text-decoration: underl
    WhatsApp buttons live; lift them above it instead of overlapping. */
 @media (max-width: 1023px) {
   body.has-campaign-bar .floating-communication {
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    bottom: calc(6.75rem + env(safe-area-inset-bottom));
   }
 }
 

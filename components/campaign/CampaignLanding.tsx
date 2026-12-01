@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, CreditCard, Headphones, Package, Palette, ReceiptIndianRupee, Truck } from "lucide-react";
+import { BadgeCheck, CreditCard, Headphones, Package, Palette, Truck } from "lucide-react";
 import Accordion from "@/components/ui/Accordion";
 import Container from "@/components/ui/Container";
 import JsonLd from "@/components/seo/JsonLd";
@@ -14,7 +14,7 @@ import CampaignEnquiryForm from "@/components/campaign/CampaignEnquiryForm";
 import RecentlyViewed from "@/components/campaign/RecentlyViewed";
 import type { CampaignView, StorefrontKit } from "@/lib/campaign/service";
 import { newYearCampaign } from "@/lib/campaign/new-year";
-import { PRICE_BANDS, cycleCopy, formatInr, formatIst, withGst } from "@/lib/campaign/engine";
+import { PRICE_BANDS, cycleCopy, formatInr, formatIst } from "@/lib/campaign/engine";
 import type { StoreSettings } from "@/lib/data/store-settings";
 import { breadcrumbSchema, faqPageSchema } from "@/lib/seo/schema";
 import { siteUrl } from "@/lib/env";
@@ -49,11 +49,11 @@ export default function CampaignLanding({
   const calendarKits = kits.filter((kit) => /calend[ae]r/i.test(`${kit.name} ${kit.items.map((item) => item.label).join(" ")}`));
   const employeeKits = kits.filter((kit) => kit.occasions.some((occasion) => ["employees", "students", "events"].includes(occasion)));
   const clientKits = kits.filter((kit) => kit.occasions.some((occasion) => ["clients", "partners", "leadership"].includes(occasion)));
-  const faqs = buildFaqs(view, settings, kits);
+  const faqs = buildFaqs(view, settings);
   const base = siteUrl();
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-28 lg:pb-0">
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -85,6 +85,7 @@ export default function CampaignLanding({
       <CampaignShop
         slug={slug}
         origin={base}
+        countdown={view?.cycle && view.phase === "live" ? { endsAt: view.cycle.endsAt, serverNow: view.serverNow } : null}
         kits={kits}
         preview={preview}
         purchasable={purchasable}
@@ -97,7 +98,7 @@ export default function CampaignLanding({
           </div>
         ) : null}
 
-        <Hero view={view} kits={kits} settings={settings} copy={copy} />
+        <Hero view={view} kits={kits} copy={copy} />
 
         {view?.cycle && copy ? (
           <div className="border-b border-champagne-300/40 bg-pine-950 text-ivory">
@@ -155,7 +156,7 @@ export default function CampaignLanding({
           <section aria-labelledby="compare-title" className="bg-ivory py-12 sm:py-16">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <h2 id="compare-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Compare Gifting Kits</h2>
-              <p className="mt-2 max-w-2xl text-sm text-ink-700">Price, contents, customisation, minimum quantity and the occasions each kit suits, side by side.</p>
+              <p className="mt-2 max-w-2xl text-sm text-ink-700">Price, contents, customisation and the occasions each kit suits, side by side.</p>
               <div className="mt-6"><CompareKits kits={kits} /></div>
             </div>
           </section>
@@ -166,7 +167,7 @@ export default function CampaignLanding({
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <h2 id="calculator-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Corporate Gifting Budget Calculator</h2>
               <p className="mt-2 max-w-2xl text-sm text-ink-700">
-                Pick a kit and your number of recipients to see the full order value with GST and delivery, exactly as checkout will charge it.
+                Pick a kit and your number of recipients to see your order value instantly.
                 Online orders go up to {MAX_DIRECT_PURCHASE_QUANTITY} kits per kit; larger orders are quoted by our team.
               </p>
               <div className="mt-6"><BudgetCalculator kits={kits} /></div>
@@ -258,7 +259,7 @@ export default function CampaignLanding({
           <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 lg:px-8">
             <div>
               <h2 id="faq-title" className="font-display text-3xl text-pine-950 sm:text-4xl">New Year Gifting FAQs</h2>
-              <p className="mt-3 text-sm text-ink-700">Kits, minimum quantities, GST, delivery and what happens when an offer cycle ends.</p>
+              <p className="mt-3 text-sm text-ink-700">Kits, branding, bulk orders and what happens when an offer cycle ends.</p>
             </div>
             <div className="rounded-2xl border border-line bg-white px-5 sm:px-8">
               <Accordion items={faqs.map((faq, index) => ({ id: `ny-faq-${index}`, question: faq.question, answer: faq.answer }))} />
@@ -287,7 +288,7 @@ export default function CampaignLanding({
 /* Sections                                                             */
 /* ------------------------------------------------------------------ */
 
-function Hero({ view, kits, settings, copy }: { view: CampaignView | null; kits: StorefrontKit[]; settings: StoreSettings; copy: ReturnType<typeof cycleCopy> | null }) {
+function Hero({ view, kits, copy }: { view: CampaignView | null; kits: StorefrontKit[]; copy: ReturnType<typeof cycleCopy> | null }) {
   const live = view?.phase === "live" && kits.length > 0;
   const collage = (kits.length > 0 ? kits.flatMap((kit) => kit.images.slice(0, 1).map((image) => ({ ...image, name: kit.name }))) : [])
     .slice(0, 3);
@@ -314,7 +315,7 @@ function Hero({ view, kits, settings, copy }: { view: CampaignView | null; kits:
             <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
               <span className="text-sm font-semibold uppercase tracking-[0.16em] text-champagne-200">New Year gifts starting at just</span>
               <span className="font-display text-6xl leading-none text-champagne-300 sm:text-7xl">{formatInr(view.startingPrice)}</span>
-              <span className="text-sm text-champagne-100/75">+ GST ({formatInr(withGst(view.startingPrice, settings.gstRatePercent))} incl. GST)</span>
+              <span className="text-sm text-champagne-100/75">per kit</span>
             </p>
           ) : null}
 
@@ -392,14 +393,12 @@ function NoOffers({ view }: { view: CampaignView | null }) {
 }
 
 function TrustSection({ settings }: { settings: StoreSettings }) {
-  // Only services the store demonstrably runs today. GST invoices are NOT
-  // claimed: the system shows GST on every order but does not yet capture a
-  // GSTIN or generate invoices (see the implementation report).
+  // Only services the store demonstrably runs today. Taxes and delivery
+  // charges are deliberately shown at checkout only (business decision).
   const items = [
     { Icon: Package, title: "Corporate bulk orders", body: `Order up to ${MAX_DIRECT_PURCHASE_QUANTITY} kits online, or get a quotation for larger quantities.` },
     { Icon: Palette, title: "Custom logo branding", body: "Logo branding on customisable kits, priced upfront where shown or on enquiry." },
     { Icon: CreditCard, title: "Secure online payments", body: "Checkout through Razorpay. Card details never touch our servers." },
-    { Icon: ReceiptIndianRupee, title: "Transparent GST", body: `${settings.gstRatePercent}% GST shown separately in your cart and checkout before you pay.` },
     { Icon: Truck, title: "Delivery across India", body: `${settings.shippingMessage}. ${settings.shippingTimeline}.` },
     { Icon: Headphones, title: "Customer support", body: `Call or WhatsApp ${STORE_CONTACT.phone}, or email ${STORE_CONTACT.email}.` },
     { Icon: BadgeCheck, title: "Quality checked", body: "Every order is prepared and checked before it leaves for delivery." },
@@ -408,7 +407,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
     <section aria-labelledby="trust-title" className="bg-pine-950 py-12 text-ivory sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="trust-title" className="font-display text-3xl sm:text-4xl">Why Teams Order Their New Year Gifts From Us</h2>
-        <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(({ Icon, title, body }) => (
             <li key={title} className="border-t border-champagne-300/30 pt-4">
               <Icon className="size-6 text-champagne-300" aria-hidden="true" strokeWidth={1.5} />
@@ -426,13 +425,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
 /* FAQs -- answers derived from live settings and kit data             */
 /* ------------------------------------------------------------------ */
 
-function buildFaqs(view: CampaignView | null, settings: StoreSettings, kits: StorefrontKit[]) {
-  const minimums = kits.map((kit) => Math.max(kit.minQuantity, settings.minOrderQuantity));
-  const lowestMoq = minimums.length ? Math.min(...minimums) : null;
-  const shipping =
-    settings.shippingCharge === 0
-      ? `Delivery is currently free. ${settings.shippingTimeline}.`
-      : `Delivery is ${formatInr(settings.shippingCharge)} per delivery address, and free once that address's order reaches ${formatInr(settings.freeShippingThreshold)}. ${settings.shippingTimeline}.`;
+function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
   const cycleHours = view?.cycleHours ?? 48;
   const expiry = view?.isRecurring
     ? `Offers run in ${cycleHours}-hour cycles, shown by the countdown, and the next cycle starts automatically. Kits and prices can change between cycles. Your cart is repriced to the current cycle before checkout, and any kit that is no longer on offer is flagged so you can remove it, so you are never charged a price you were not shown.`
@@ -444,18 +437,13 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings, kits: Sto
       answer: "Each kit lists its exact contents on its card and in Quick View. What you see listed is what is packed; nothing is substituted without asking you first.",
     },
     {
-      question: "What is the minimum order quantity?",
-      answer: `${lowestMoq !== null ? `Minimum quantities are set per kit and start from ${lowestMoq} kits; each kit shows its own minimum. ` : "Each kit shows its own minimum order quantity. "}You can order up to ${MAX_DIRECT_PURCHASE_QUANTITY} of a kit online; for larger quantities, request a bulk quotation.`,
-    },
-    {
       question: "Can I customize gifts with my company logo?",
       answer: "Yes, on customisable kits. Where a per-kit branding charge is shown you can add logo branding in Quick View or the calculator, and we collect your artwork after you order. For other kits, ask about branding through the bulk enquiry form or WhatsApp.",
     },
     {
-      question: "Are prices inclusive of GST?",
-      answer: `No. Kit prices are shown excluding GST. GST at ${settings.gstRatePercent}% is added and shown separately in the calculator, cart and checkout before you pay.`,
+      question: "When do I see my final amount?",
+      answer: `At checkout: your full order amount is shown there before you pay. ${settings.shippingTimeline}.`,
     },
-    { question: "Are delivery charges included?", answer: shipping },
     {
       question: "How can I place a bulk order?",
       answer: `Add kits to your cart and pay online for up to ${MAX_DIRECT_PURCHASE_QUANTITY} of each kit. For larger quantities, branding or several delivery locations, use the bulk quotation form, WhatsApp us, or call ${STORE_CONTACT.phone}.`,
