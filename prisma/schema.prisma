@@ -391,6 +391,8 @@ model Product {
   customizationRequests CustomizationRequest[]
   priceTiers            ProductPriceTier[]
   reviews               Review[]
+  promoKit              PromoKit?
+  promoKitItems         PromoKitItem[]
 
   @@index([categoryId])
   @@index([status])
@@ -907,4 +909,144 @@ model Review {
 
   @@index([productId])
   @@map("reviews")
+}
+
+
+// ---------------------------------------------------------------------------
+// Promotional campaigns (supabase/migrations/0024_new_year_mega_sale.sql).
+// Status columns are text + CHECK constraints, not Postgres enums, so they
+// can gain values with an additive migration.
+// ---------------------------------------------------------------------------
+
+model PromoCampaign {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String           @unique
+  name             String
+  /// draft | published | archived
+  status           String           @default("draft")
+  /// 24 or 48
+  cycleHours       Int              @default(48) @map("cycle_hours")
+  isRecurring      Boolean          @default(true) @map("is_recurring")
+  startsAt         DateTime         @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt           DateTime?        @map("ends_at") @db.Timestamptz(6)
+  heroTitle        String?          @map("hero_title")
+  heroSubtitle     String?          @map("hero_subtitle")
+  heroImageUrl     String?          @map("hero_image_url")
+  announcementText String?          @map("announcement_text")
+  showAnnouncement Boolean          @default(true) @map("show_announcement")
+  showNavLink      Boolean          @default(true) @map("show_nav_link")
+  showHomeBanner   Boolean          @default(true) @map("show_home_banner")
+  showProductPromo Boolean          @default(true) @map("show_product_promo")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  kits             PromoKit[]
+  plans            PromoCyclePlan[]
+  cycles           PromoCycle[]
+  events           PromoEvent[]
+
+  @@map("promo_campaigns")
+}
+
+model PromoKit {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId     String              @map("campaign_id") @db.Uuid
+  productId      String              @unique @map("product_id") @db.Uuid
+  /// 99 | 129 | 159
+  priceBand      Int                 @map("price_band")
+  offerPrice     Decimal             @map("offer_price") @db.Decimal(10, 2)
+  /// Only ever a verified figure; null means no discount is shown.
+  originalPrice  Decimal?            @map("original_price") @db.Decimal(10, 2)
+  /// Per-unit logo branding charge; null means branding is enquiry-only.
+  brandingCharge Decimal?            @map("branding_charge") @db.Decimal(10, 2)
+  /// draft | published | archived
+  status         String              @default("draft")
+  isFeatured     Boolean             @default(false) @map("is_featured")
+  sortOrder      Int                 @default(0) @map("sort_order")
+  badges         String[]            @default([])
+  occasions      String[]            @default([])
+  adminNotes     String?             @map("admin_notes")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  campaign       PromoCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  items          PromoKitItem[]
+  planEntries    PromoCyclePlanKit[]
+  events         PromoEvent[]
+
+  @@index([campaignId, status, sortOrder])
+  @@map("promo_kits")
+}
+
+model PromoKitItem {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kitId     String   @map("kit_id") @db.Uuid
+  productId String?  @map("product_id") @db.Uuid
+  label     String
+  quantity  Int      @default(1)
+  sortOrder Int      @default(0) @map("sort_order")
+  kit       PromoKit @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([kitId, sortOrder])
+  @@map("promo_kit_items")
+}
+
+model PromoCyclePlan {
+  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String              @map("campaign_id") @db.Uuid
+  position   Int
+  label      String
+  headline   String?
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  campaign   PromoCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  kits       PromoCyclePlanKit[]
+  cycles     PromoCycle[]
+
+  @@unique([campaignId, position])
+  @@map("promo_cycle_plans")
+}
+
+model PromoCyclePlanKit {
+  planId     String         @map("plan_id") @db.Uuid
+  kitId      String         @map("kit_id") @db.Uuid
+  offerPrice Decimal?       @map("offer_price") @db.Decimal(10, 2)
+  plan       PromoCyclePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  kit        PromoKit       @relation(fields: [kitId], references: [id], onDelete: Cascade)
+
+  @@id([planId, kitId])
+  @@map("promo_cycle_plan_kits")
+}
+
+model PromoCycle {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String          @map("campaign_id") @db.Uuid
+  sequence   Int
+  planId     String?         @map("plan_id") @db.Uuid
+  startsAt   DateTime        @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime        @map("ends_at") @db.Timestamptz(6)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  campaign   PromoCampaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  plan       PromoCyclePlan? @relation(fields: [planId], references: [id], onDelete: SetNull)
+  events     PromoEvent[]
+
+  @@unique([campaignId, sequence])
+  @@map("promo_cycles")
+}
+
+model PromoEvent {
+  id         BigInt        @id @default(autoincrement())
+  campaignId String        @map("campaign_id") @db.Uuid
+  cycleId    String?       @map("cycle_id") @db.Uuid
+  kitId      String?       @map("kit_id") @db.Uuid
+  event      String
+  value      Decimal?      @db.Decimal(12, 2)
+  visitor    String?
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  campaign   PromoCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  cycle      PromoCycle?   @relation(fields: [cycleId], references: [id], onDelete: SetNull)
+  kit        PromoKit?     @relation(fields: [kitId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, createdAt])
+  @@index([campaignId, event])
+  @@map("promo_events")
 }

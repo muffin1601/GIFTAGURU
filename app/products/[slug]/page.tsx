@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { PROMO_KIT_TAG } from "@/lib/campaign/engine";
+import { CampaignProductPromo } from "@/components/campaign/CampaignPromos";
 import { Clock, PackageCheck, ShieldCheck, Star } from "lucide-react";
 import Container from "@/components/ui/Container";
 import ProductCard from "@/components/ui/ProductCard";
@@ -75,6 +77,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // Do not add a loading.tsx back to this segment without solving that first;
   // scripts/seo/validate-seo.mjs check 14 fails the build if one reappears.
   if (!product) notFound();
+  // Campaign kits are sold on their campaign page, where the live offer cycle
+  // sets the price. A temporary redirect (not 308) because whether the kit is
+  // on offer changes with the cycle.
+  if (product.occasionTags.includes(PROMO_KIT_TAG)) {
+    redirect(`/new-year-2027?kit=${encodeURIComponent(product.slug)}`);
+  }
 
   const minimumQuantity = Math.max(product.minOrderQuantity, settings.minOrderQuantity);
   const inStock = product.variants.some((variant) => variant.quantityAvailable >= minimumQuantity);
@@ -242,6 +250,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
             ) : null}
 
+            <CampaignProductPromo />
             <div className="mt-10 border-t border-line pt-8">
               <ProductPurchasePanel product={cardProduct} />
               {/* Saved state is resolved server-side so the heart renders

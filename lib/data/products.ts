@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { PROMO_KIT_TAG } from "@/lib/campaign/engine";
 import { isDatabaseConfigured, isSupabaseConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import {
@@ -162,6 +163,9 @@ async function getPrismaProducts(args: {
     skip: args.offset ?? 0,
     where: {
       status: "active",
+      // Campaign kits are sold only through their campaign page, where the
+      // live offer cycle sets their price.
+      NOT: { occasionTags: { has: PROMO_KIT_TAG } },
       ...(args.featuredOnly ? { isFeatured: true } : {}),
       ...(args.categorySlug ? { category: { slug: args.categorySlug } } : {}),
       ...(args.query
@@ -290,6 +294,9 @@ export async function getProductsByCollection(collectionSlug: string): Promise<P
     const products = await prisma.product.findMany({
       where: {
         status: "active",
+        // Campaign kits are sold only through their campaign page, where the
+        // live offer cycle sets their price.
+        NOT: { occasionTags: { has: PROMO_KIT_TAG } },
         OR: [
           { collections: { some: { collection: { slug: collectionSlug } } } },
           ...(categorySlug ? [{ category: { slug: categorySlug } }] : []),
@@ -430,7 +437,7 @@ export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
   if (isDatabaseConfigured()) {
     try {
       const products = await prisma.product.findMany({
-        where: { status: "active", slug: { in: slugs } },
+        where: { status: "active", slug: { in: slugs }, NOT: { occasionTags: { has: PROMO_KIT_TAG } } },
         include: {
           category: { select: { slug: true } },
           images: { orderBy: { sortOrder: "asc" }, take: 1 },
@@ -477,6 +484,9 @@ export async function countProducts(filters: Pick<ProductFilters, "categorySlug"
     return await prisma.product.count({
       where: {
         status: "active",
+        // Campaign kits are sold only through their campaign page, where the
+        // live offer cycle sets their price.
+        NOT: { occasionTags: { has: PROMO_KIT_TAG } },
         ...(filters.categorySlug ? { category: { slug: filters.categorySlug } } : {}),
         ...(filters.query
           ? {

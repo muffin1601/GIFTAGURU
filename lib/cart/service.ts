@@ -12,6 +12,8 @@ import { MAX_DIRECT_PURCHASE_QUANTITY, SALES_QUOTE_MESSAGE } from "@/lib/config/
 import { EMPTY_CART, type CartView, type CartViewItem } from "@/lib/cart/types";
 import { customizationKey, normalizeCustomization, type CartCustomization } from "@/lib/cart/customization";
 import { logger, errorMessage } from "@/lib/logger";
+import { getKitOffers, type KitOffer } from "@/lib/campaign/service";
+import { kitUnitPrice } from "@/lib/campaign/engine";
 
 /**
  * The single source of truth for cart state.
@@ -158,7 +160,11 @@ export async function getCartView(): Promise<CartView> {
       }),
     ]);
 
-    return buildCartView(items, settings);
+    // Campaign kits are repriced from the live offer cycle on every read, so
+    // a basket left open across a cycle boundary shows the truth before
+    // checkout rather than at it.
+    const offers = await getKitOffers(items.map((item) => item.variant.product));
+    return buildCartView(items, settings, offers);
   } catch (error) {
     // Next signals "this route must render dynamically" by throwing from
     // cookies(). Swallowing that would silently bake an empty cart into a
@@ -192,7 +198,7 @@ type CartItemWithRelations = Prisma.CartItemGetPayload<{
   };
 }>;
 
-function buildCartView(items: CartItemWithRelations[], settings: StoreSettings): CartView {
+function buildCartView(items: CartItemWithRelations[], settings: StoreSettings, offers: Map<string, KitOffer> = new Map()): CartView {
   const productQuantities = new Map<string, number>();
   for (const item of items) {
     if (item.variant.product.status === "active") {
@@ -211,11 +217,19 @@ function buildCartView(items: CartItemWithRelations[], settings: StoreSettings):
     .map((item): CartViewItem => {
       const product = item.variant.product;
       const customization = normalizeCustomization(item.customization as CartCustomization);
-      const priceTiers = product.priceTiers.map((tier) => ({
-        minQuantity: tier.minQuantity,
-        unitPrice: Number(tier.unitPrice),
-      }));
-      const price = Number(item.variant.priceOverride ?? product.basePrice);
+      const offer = offers.get(product.id);
+      // A kit's price is the cycle's offer price (plus branding when chosen),
+      // flat across quantities -- so tiers are emptied and the client's
+      // optimistic re-pricing lands on the same figure.
+      const priceTiers = offer
+        ? []
+        : product.priceTiers.map((tier) => ({
+            minQuantity: tier.minQuantity,
+            unitPrice: Number(tier.unitPrice),
+          }));
+      const price = offer
+        ? kitUnitPrice(offer, Boolean(customization.logoBranding && offer.brandingCharge !== null))
+        : Number(item.variant.priceOverride ?? product.basePrice);
       const unitPrice = resolveUnitPrice(price, priceTiers, item.quantity);
       const giftWrapTotal = customization.giftWrap ? settings.giftWrapPrice : 0;
       const sellable = item.variant.inventory
@@ -243,6 +257,19 @@ function buildCartView(items: CartItemWithRelations[], settings: StoreSettings):
         exceedsStock: item.quantity > sellable,
         addressId: item.addressId,
         ...customization,
+        ...(offer
+          ? {
+              offer: {
+                campaignName: offer.campaignName,
+                campaignPath: `/${offer.campaignSlug}`,
+                eligible: offer.eligible,
+                reason: offer.reason,
+                offerPrice: offer.offerPrice,
+                originalPrice: offer.originalPrice,
+                brandingCharge: offer.brandingCharge,
+              },
+            }
+          : {}),
       };
     });
 
@@ -296,10 +323,20 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
   const settings = await getStoreSettings();
   const { variant, product } = await resolveVariant(input.productRef, input.variantId);
 
+  // Campaign kits can only be added while they are in the live offer cycle.
+  const offer = (await getKitOffers([product])).get(product.id);
+  if (offer && !offer.eligible) throw new CartError(offer.reason ?? "This offer is not available right now.");
+  // Paid branding is only meaningful on a kit that sells it; anywhere else the
+  // flag is dropped rather than creating a line that charges nothing for it.
+  const requestedCustomization: CartCustomization = {
+    ...input.customization,
+    logoBranding: Boolean(input.customization?.logoBranding && offer && offer.brandingCharge !== null),
+  };
+
   const floor = Math.max(product.minOrderQuantity, settings.minOrderQuantity);
   const requested = Math.max(input.quantity ?? floor, floor);
-  const key = customizationKey(input.customization);
-  const customization = normalizeCustomization(input.customization);
+  const key = customizationKey(requestedCustomization);
+  const customization = normalizeCustomization(requestedCustomization);
   const cartId = await ensureCart();
 
   const existingQuantity = await prisma.cartItem.aggregate({

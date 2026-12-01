@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CorporateHomepage from "@/components/home/CorporateHomepage";
+import { CampaignHomeBanner } from "@/components/campaign/CampaignPromos";
 import FAQ from "@/components/home/FAQ";
 import JsonLd from "@/components/seo/JsonLd";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -29,7 +30,7 @@ export default async function Home() {
       {/* Mirrors the FAQ section rendered at the bottom of this page. */}
       <JsonLd data={faqPageSchema(faqs.map(({ question, answer }) => ({ question, answer })))} />
       <div className="homepage">
-        <CorporateHomepage />
+        <CorporateHomepage afterHero={<CampaignHomeBanner />} />
         <FAQ items={faqs} />
       </div>
     </>

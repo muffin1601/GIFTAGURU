@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { PROMO_KIT_TAG } from "@/lib/campaign/engine";
 import { isDatabaseConfigured } from "@/lib/env";
 import { siteUrl } from "@/lib/env";
 import { categories as fallbackCategories } from "@/data/categories";
@@ -124,7 +125,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
     }),
     prisma.product.findMany({
-      where: { status: "active" },
+      // Campaign kits redirect to their campaign page, which is listed above.
+      where: { status: "active", NOT: { occasionTags: { has: PROMO_KIT_TAG } } },
       select: { slug: true, updatedAt: true },
     }),
     getPublishedBlogPosts(),

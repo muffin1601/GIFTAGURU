@@ -32,6 +32,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ demo: true, message: "Lead validated. DATABASE_URL is not configured." });
   }
 
+  // Campaign forms are one tap from a double submit on mobile. The same
+  // person enquiring about the same kit from the same campaign within ten
+  // minutes is the same enquiry: answer with the original instead of creating
+  // a second lead, a second sales email and a second CRM record.
+  if (parsed.data.campaign) {
+    const duplicate = await prisma.lead.findFirst({
+      where: {
+        email: parsed.data.email,
+        source: parsed.data.source,
+        productSlug: parsed.data.productSlug ?? null,
+        createdAt: { gte: new Date(Date.now() - 10 * 60_000) },
+      },
+      select: { id: true },
+    });
+    if (duplicate) {
+      return NextResponse.json({ id: duplicate.id, duplicate: true, message: "Thanks. We already have your enquiry and will be in touch shortly." });
+    }
+  }
+
   const lead = await prisma.lead.create({
     data: {
       type: parsed.data.type,
@@ -55,7 +74,11 @@ export async function POST(request: Request) {
       brandingRequired: parsed.data.brandingRequired,
       brandingOptions: parsed.data.brandingOptions,
       logoUrl: parsed.data.logoUrl,
-      metadata: { requirementType: parsed.data.requirementType ?? null, productCode: parsed.data.productCode ?? null },
+      metadata: {
+        requirementType: parsed.data.requirementType ?? null,
+        productCode: parsed.data.productCode ?? null,
+        ...(parsed.data.campaign ? { campaign: parsed.data.campaign } : {}),
+      },
     },
   });
 
@@ -90,6 +113,9 @@ export async function POST(request: Request) {
         parsed.data.collectionName && `Collection: ${parsed.data.collectionName}`,
         parsed.data.quantity && `Quantity: ${parsed.data.quantity}`,
         parsed.data.budget && `Budget: ${parsed.data.budget}`,
+        parsed.data.campaign?.estimatedValue !== undefined && `Estimated order value: Rs ${parsed.data.campaign.estimatedValue}`,
+        parsed.data.campaign?.customization && `Customisation: ${parsed.data.campaign.customization}`,
+        parsed.data.campaign?.cycleSequence && `Offer cycle: ${parsed.data.campaign.cycleSequence}`,
         `Source: ${parsed.data.source}`,
       ].filter(Boolean).join(" | "),
     }),

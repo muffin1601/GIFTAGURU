@@ -41,6 +41,20 @@ export interface CartViewItem {
   logoUrl?: string;
   logoFileName?: string;
   giftWrap?: boolean;
+  logoBranding?: boolean;
+  /** Present only on campaign kit lines (New Year Mega Sale). */
+  offer?: CartLineOffer;
+}
+
+export interface CartLineOffer {
+  campaignName: string;
+  campaignPath: string;
+  /** False once the kit leaves the live offer cycle; checkout is blocked. */
+  eligible: boolean;
+  reason: string | null;
+  offerPrice: number;
+  originalPrice: number | null;
+  brandingCharge: number | null;
 }
 
 export interface CartView {

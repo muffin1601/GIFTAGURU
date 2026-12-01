@@ -7,13 +7,15 @@ import MobileNav from "@/components/layout/MobileNav";
 import CartLink from "@/components/cart/CartLink";
 import CollectionsDropdown from "@/components/layout/CollectionsDropdown";
 import { STORE_CONTACT } from "@/lib/config/store";
-import { newYearCampaign } from "@/lib/campaign/new-year";
+import { getCampaignFlags } from "@/lib/campaign/service";
 
-const mobileLinks = [
+type CampaignLink = { label: string; href: string } | null;
+
+const mobileLinksFor = (campaign: CampaignLink) => [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Collections", href: "/categories" },
-  ...(newYearCampaign.active ? [{ label: "New Year 2027", href: newYearCampaign.path }] : []),
+  ...(campaign ? [campaign] : []),
   { label: "Custom Branding", href: "/custom-gifts" },
   { label: "Bulk Orders", href: "/bulk-enquiry" },
   { label: "Corporate Gifting Blog", href: "/blog" },
@@ -26,15 +28,22 @@ const navLinkClass =
 const iconLinkClass =
   "inline-flex items-center justify-center p-2 text-navy-950 transition-colors duration-200 hover:text-gold-600";
 
-const quickLinks = [
+const quickLinksFor = (campaign: CampaignLink) => [
   { label: "Shop", href: "/shop" },
-  ...(newYearCampaign.active ? [{ label: "New Year 2027", href: newYearCampaign.path }] : []),
+  ...(campaign ? [campaign] : []),
   { label: "Gifting Guides", href: "/blog" },
   { label: "Track Order", href: "/track-order" },
   { label: "Bulk Enquiry", href: "/bulk-enquiry" },
 ];
 
-export default function Header() {
+export default async function Header() {
+  // Admin-controlled (New Year Offers management). While a cycle is live the
+  // link is labelled as the sale; otherwise it keeps the page's evergreen name.
+  const flags = await getCampaignFlags();
+  const campaign: CampaignLink = flags.showNavLink ? { label: flags.live ? "New Year Offers" : "New Year 2027", href: flags.path } : null;
+  const mobileLinks = mobileLinksFor(campaign);
+  const quickLinks = quickLinksFor(campaign);
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas">
       <div className="bg-navy-950 text-cream-100/80">
@@ -123,7 +132,7 @@ export default function Header() {
           <nav className="flex h-12 items-center justify-center gap-6 2xl:gap-9" aria-label="Main navigation">
             <Link href="/" className={navLinkClass}>Home</Link>
             <CollectionsDropdown />
-            {newYearCampaign.active && <Link href={newYearCampaign.path} className={`${navLinkClass} whitespace-nowrap`}>New Year 2027</Link>}
+            {campaign ? <Link href={campaign.href} className={`${navLinkClass} whitespace-nowrap`}>{campaign.label}</Link> : null}
             <Link href="/gifting/employee-onboarding" className={`${navLinkClass} whitespace-nowrap`}>Welcome Kits</Link>
             <Link href="/custom-gifts" className={navLinkClass}>Custom Gifts</Link>
             <Link href="/blog" className={navLinkClass}>Gifting Guides</Link>

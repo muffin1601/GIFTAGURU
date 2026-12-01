@@ -137,7 +137,7 @@ function BlogHighlights({ resources }: { resources: BlogPost[] }) {
   );
 }
 
-export default async function CorporateHomepage() {
+export default async function CorporateHomepage({ afterHero }: { afterHero?: React.ReactNode } = {}) {
   const [collections, products, galleryProducts, posts, banners] = await Promise.all([
     getFeaturedCollectionsAsCategories(), getFeaturedProducts(4),
     getProductsBySlugs(expandProductSlugs(gallerySlugs)),
@@ -148,6 +148,7 @@ export default async function CorporateHomepage() {
 
   return <div className="homepage-premium overflow-hidden">
     <CorporateHeroSlider slides={banners} />
+    {afterHero}
 
     <section aria-label="Gifta Guru service benefits" className="border-b border-line bg-navy-950 text-cream-100"><Container><ul className="grid grid-cols-2 lg:grid-cols-4">{servicePoints.map(({ label, icon: Icon }) => <li key={label} className="flex min-h-24 items-center gap-3 border-r border-cream-100/15 px-3 py-5 last:border-r-0 sm:px-6"><Icon className="h-5 w-5 shrink-0 text-gold-300" strokeWidth={1.4} aria-hidden="true" /><span className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-cream-100/80">{label}</span></li>)}</ul></Container></section>
 

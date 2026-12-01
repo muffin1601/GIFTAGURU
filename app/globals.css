@@ -944,3 +944,103 @@ button.pg-th-label:hover { color: var(--color-navy-950); text-decoration: underl
   .admin-experience textarea.field-input { border-radius: 8px; }
   .admin-experience .panel { border-radius: 12px; box-shadow: 0 1px 2px rgb(10 26 48 / 0.06); }
 }
+
+/* ==========================================================================
+   New Year 2027 Mega Gifting Sale (campaign pages and promos only).
+   Emerald ("pine"), champagne and ivory extend the navy/gold brand; nothing
+   here changes an existing token or selector.
+   ========================================================================== */
+@theme {
+  --color-pine-950: #04261c;
+  --color-pine-900: #073a2b;
+  --color-pine-800: #0b4f3a;
+  --color-pine-700: #11674c;
+  --color-pine-100: #e3f0ea;
+  --color-champagne-100: #fbf5e6;
+  --color-champagne-200: #f2e4bf;
+  --color-champagne-300: #e6cf95;
+  --color-ivory: #fdfaf2;
+}
+
+.ny-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(230 207 149 / 0.22), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 110%, rgb(17 103 76 / 0.55), transparent 60%),
+    linear-gradient(135deg, var(--color-pine-950), var(--color-pine-800));
+}
+
+/* Lightweight festive sparkle: a handful of CSS dots, no canvas, no JS. */
+.ny-sparkles {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ny-sparkles span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-champagne-300);
+  box-shadow: 0 0 10px 2px rgb(230 207 149 / 0.55);
+  opacity: 0.25;
+  animation: ny-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+.ny-card {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+.ny-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -22px rgb(4 38 28 / 0.45);
+  border-color: var(--color-champagne-300);
+}
+
+/* Scroll reveal only where the browser can drive it natively (no observers). */
+@supports (animation-timeline: view()) {
+  .ny-reveal {
+    animation: ny-fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@keyframes ny-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ny-dialog {
+  max-height: 100dvh;
+  max-width: 100vw;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ny-dialog::backdrop {
+  background: rgb(4 38 28 / 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.ny-scroll-row {
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.ny-scroll-row::-webkit-scrollbar { display: none; }
+.ny-scroll-row > * { scroll-snap-align: start; }
+
+/* The campaign's sticky mobile purchase bar sits where the floating chat and
+   WhatsApp buttons live; lift them above it instead of overlapping. */
+@media (max-width: 1023px) {
+  body.has-campaign-bar .floating-communication {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-sparkles span { animation: none; opacity: 0.5; }
+  .ny-card:hover { transform: none; }
+}

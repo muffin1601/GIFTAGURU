@@ -25,6 +25,7 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
+  Sparkles,
   ShoppingBag,
   Store,
   Sun,
@@ -94,6 +95,7 @@ const sections: NavSection[] = [
     title: "Marketing",
     Icon: BarChart3,
     links: [
+      { label: "New Year Offers", href: "/admin/campaigns", Icon: Sparkles },
       { label: "Email Campaigns", href: "/admin/email-campaigns", Icon: Mail },
       { label: "Subscribers", href: "/admin/subscribers", Icon: BarChart3 },
     ],
@@ -133,6 +135,8 @@ const CRUMB_LABELS: Record<string, string> = {
   subscribers: "Subscribers",
   settings: "Store Settings",
   "audit-logs": "Activity Log",
+  campaigns: "New Year Offers",
+  kits: "Kits",
 };
 
 const SEARCH_SCOPES = [

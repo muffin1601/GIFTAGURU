@@ -132,6 +132,8 @@ export default function CheckoutClient({
   const gstTotal = Math.round(((subtotal - discountTotal) * gstRatePercent) / 100);
   const grandTotal = subtotal - discountTotal + shippingTotal + gstTotal;
   const requiresSalesQuote = items.some((item) => item.requiresSalesQuote);
+  // A campaign kit that has left the live offer cycle cannot be paid for.
+  const endedOffer = items.find((item) => item.offer && !item.offer.eligible);
   const checkoutTracked = useRef(false);
 
   useEffect(() => {
@@ -192,6 +194,12 @@ export default function CheckoutClient({
       return;
     }
 
+    if (endedOffer) {
+      setError(`${endedOffer.name}: ${endedOffer.offer?.reason ?? "This offer has ended."} Remove it from your cart to continue.`);
+      setPending(false);
+      return;
+    }
+
     const formData = new FormData(event.currentTarget);
     const postalCode = String(formData.get("postalCode") ?? "");
     const billingPostalCode = billingSameAsShipping
@@ -231,7 +239,7 @@ export default function CheckoutClient({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        items: items.map(({ productId, quantity, addressId, personalizationText, logoUrl, logoFileName, giftWrap }) => ({
+        items: items.map(({ productId, quantity, addressId, personalizationText, logoUrl, logoFileName, giftWrap, logoBranding }) => ({
           productId,
           addressId,
           quantity,
@@ -239,8 +247,11 @@ export default function CheckoutClient({
           logoUrl,
           logoFileName,
           giftWrap,
+          logoBranding,
         })),
         checkout,
+        // Lets the server refuse to charge a total the customer never saw.
+        expectedTotal: grandTotal,
       }),
     });
     const payload = (await response.json()) as {
@@ -253,6 +264,7 @@ export default function CheckoutClient({
       error?: string;
       demo?: boolean;
       requiresAuth?: boolean;
+      priceChanged?: boolean;
     };
 
     if (!response.ok) {
@@ -267,6 +279,9 @@ export default function CheckoutClient({
 
       setError(payload.error ?? "Unable to create payment order.");
       setPending(false);
+      // Nothing was reserved or charged. Re-read the cart so the summary
+      // shows the new figures the customer is being asked to approve.
+      if (response.status === 409 || payload.priceChanged) router.refresh();
       return;
     }
 
@@ -445,7 +460,7 @@ export default function CheckoutClient({
 
           <button
             type="submit"
-            disabled={pending || items.length === 0 || requiresSalesQuote}
+            disabled={pending || items.length === 0 || requiresSalesQuote || Boolean(endedOffer)}
             className="btn btn-primary self-start"
           >
             {pending ? "Creating secure order…" : "Continue to Payment"}
@@ -472,6 +487,12 @@ export default function CheckoutClient({
                 {item.personalizationText ? <p className="text-xs text-ink-500">Text: {item.personalizationText}</p> : null}
                 {item.logoFileName ? <p className="text-xs text-ink-500">Logo: {item.logoFileName}</p> : null}
                 {item.giftWrap ? <p className="text-xs text-ink-500">Gift wrap: {formatPrice(giftWrapPrice)}</p> : null}
+                {item.logoBranding && item.offer?.brandingCharge != null ? (
+                  <p className="text-xs text-ink-500">Logo branding: {formatPrice(item.offer.brandingCharge)} / kit (included above)</p>
+                ) : null}
+                {item.offer && !item.offer.eligible ? (
+                  <p role="alert" className="field-error text-xs">{item.offer.reason} Remove it from your cart to continue.</p>
+                ) : null}
               </div>
             ))}
           </div>

@@ -41,6 +41,8 @@ export interface AddCartItemOptions {
   logoUrl?: string;
   logoFileName?: string;
   giftWrap?: boolean;
+  /** Paid logo branding on a campaign kit (ignored for other products). */
+  logoBranding?: boolean;
 }
 
 interface CartContextValue extends StoreSettings {
@@ -149,6 +151,7 @@ export function CartProvider({
               logoUrl: normalized.logoUrl,
               logoFileName: normalized.logoFileName,
               giftWrap: Boolean(normalized.giftWrap),
+              logoBranding: Boolean(normalized.logoBranding),
             },
           }),
         );

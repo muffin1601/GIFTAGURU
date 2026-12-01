@@ -25,6 +25,16 @@ export const leadSchema = z.object({
   brandingOptions: z.array(z.string().trim().max(80)).optional().default([]),
   logoUrl: z.string().trim().max(500).optional(),
   website: z.string().max(0).optional(),
+  /** Campaign attribution (e.g. New Year 2027 Mega Sale). Never contact data. */
+  campaign: z
+    .object({
+      slug: z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
+      kitId: z.string().uuid().optional(),
+      cycleSequence: z.number().int().positive().optional(),
+      estimatedValue: z.number().finite().min(0).max(100_000_000).optional(),
+      customization: z.string().trim().max(500).optional(),
+    })
+    .optional(),
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;

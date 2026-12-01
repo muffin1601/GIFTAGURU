@@ -28,6 +28,12 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
   } = useCart();
   const [quantityMessage, setQuantityMessage] = useState<string | null>(null);
   const requiresSalesQuote = items.some((item) => item.requiresSalesQuote);
+  const hasEndedOffer = items.some((item) => item.offer && !item.offer.eligible);
+  // Only verified original prices produce a saving; kits without one show none.
+  const offerSavings = items.reduce((sum, item) => {
+    const original = item.offer?.eligible ? item.offer.originalPrice : null;
+    return original && item.offer && original > item.offer.offerPrice ? sum + (original - item.offer.offerPrice) * item.quantity : sum;
+  }, 0);
 
   // Same formula as checkout and the server order route -- shipping and GST
   // only depend on the merchandise+gift-wrap subtotal, not the address, so
@@ -107,6 +113,20 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
                       {formatPrice(cartItemUnitPrice(item))} / unit
                     </p>
                   )}
+                  {item.offer ? (
+                    item.offer.eligible ? (
+                      <p className="type-meta mt-1">
+                        <Link href={item.offer.campaignPath} className="link-underline">{item.offer.campaignName}</Link>
+                        {item.logoBranding && item.offer.brandingCharge != null
+                          ? ` · includes logo branding (${formatPrice(item.offer.brandingCharge)} / kit)`
+                          : ""}
+                      </p>
+                    ) : (
+                      <p role="alert" className="field-error mt-1.5 text-xs">
+                        {item.offer.reason} Remove it to continue to checkout.
+                      </p>
+                    )
+                  ) : null}
                   {item.exceedsStock ? (
                     <p role="status" className="field-error mt-1.5 text-xs">
                       Only {item.maxQuantity} in stock — reduce the quantity to check out.
@@ -200,6 +220,12 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
                 <dd className="text-right text-navy-950">{value}</dd>
               </div>
             ))}
+            {offerSavings > 0 ? (
+              <div className="flex justify-between gap-4 border-b border-line py-3">
+                <dt className="text-ink-700">New Year offer savings</dt>
+                <dd className="text-right font-semibold text-emerald-800">{formatPrice(offerSavings)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-4 py-4">
               <dt className="font-semibold text-navy-950">Total</dt>
               <dd className="font-display text-xl text-navy-950">{formatPrice(grandTotal)}</dd>
@@ -211,7 +237,12 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
               straight to /login (rather than to /checkout, which would bounce
               them) keeps the step visible instead of surprising. The basket is
               merged into their account on sign-in, so nothing is lost. */}
-          {!requiresSalesQuote ? (
+          {!requiresSalesQuote && hasEndedOffer ? (
+            <p role="alert" className="field-error mt-3 text-sm">
+              An offer in your cart has ended. Remove that item to continue to checkout.
+            </p>
+          ) : null}
+          {!requiresSalesQuote && !hasEndedOffer ? (
             <Button href={signedIn ? "/checkout" : "/login?next=/checkout"} className="mt-3 w-full">
               {signedIn ? "Continue to Checkout" : "Sign in to Checkout"}
             </Button>

@@ -16,6 +16,8 @@ export interface CartCustomization {
   logoUrl?: string;
   logoFileName?: string;
   giftWrap?: boolean;
+  /** Paid logo branding on a campaign kit; artwork is collected after ordering. */
+  logoBranding?: boolean;
 }
 
 /** Canonical, comparable form: trimmed, empty-as-absent, fixed key order. */
@@ -29,6 +31,7 @@ export function normalizeCustomization(input: CartCustomization | null | undefin
   if (logoUrl) normalized.logoUrl = logoUrl;
   if (logoFileName) normalized.logoFileName = logoFileName;
   if (input?.giftWrap) normalized.giftWrap = true;
+  if (input?.logoBranding) normalized.logoBranding = true;
   return normalized;
 }
 
@@ -45,11 +48,14 @@ export function customizationKey(input: CartCustomization | null | undefined): s
   const normalized = normalizeCustomization(input);
   if (Object.keys(normalized).length === 0) return "";
 
+  // logoBranding is appended only when set, so every key minted before the
+  // flag existed hashes exactly as it did -- existing cart lines keep merging.
   const canonical = JSON.stringify([
     normalized.personalizationText ?? null,
     normalized.logoUrl ?? null,
     normalized.logoFileName ?? null,
     normalized.giftWrap ?? false,
+    ...(normalized.logoBranding ? [true] : []),
   ]);
   return createHash("sha256").update(canonical).digest("hex").slice(0, 32);
 }

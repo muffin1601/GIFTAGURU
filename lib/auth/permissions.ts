@@ -17,6 +17,8 @@ export const PERMISSIONS = [
   "seo.edit",
   "enquiries.manage",
   "content.manage",
+  /** New Year Offers management: campaigns, kits, offer cycles. */
+  "campaigns.manage",
   "users.manage",
 ] as const;
 

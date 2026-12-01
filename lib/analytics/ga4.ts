@@ -71,3 +71,13 @@ export function trackPurchase(input: { transactionId: string; value: number; tax
   if (sent) try { window.sessionStorage.setItem(storageKey, "1"); } catch {}
   return sent;
 }
+
+/**
+ * Campaign interaction events (promotion views, budget clicks, quick views,
+ * WhatsApp clicks, scroll depth). Parameters are kit ids, price bands and
+ * amounts only -- never contact details or anything typed into a form.
+ */
+export function trackCampaignEvent(eventName: string, parameters: Record<string, string | number | boolean | undefined>) {
+  const clean = Object.fromEntries(Object.entries(parameters).filter(([, value]) => value !== undefined));
+  return send(eventName, clean);
+}

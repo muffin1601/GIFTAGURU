@@ -16,7 +16,7 @@ export default function FloatingCommunication() {
   if (pathname.startsWith("/admin")) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="floating-communication fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       <ChatbotWidget />
       {open ? (
         <div className="w-[280px] border border-line bg-surface p-4">

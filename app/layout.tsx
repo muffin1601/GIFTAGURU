@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import StorefrontOnly from "@/components/layout/StorefrontOnly";
 import FloatingCommunication from "@/components/lead/FloatingCommunication";
+import { CampaignAnnouncementBar } from "@/components/campaign/CampaignPromos";
 import { siteUrl } from "@/lib/env";
 import { getStoreSettings } from "@/lib/data/store-settings";
 import { getCartView } from "@/lib/cart/service";
@@ -99,6 +100,7 @@ gtag('config', 'G-9BK35BLWT8');`}
         <AuthHashErrorWatcher />
         <CartProvider settings={storeSettings} initialCart={initialCart}>
           <StorefrontOnly>
+            <CampaignAnnouncementBar />
             <Header />
           </StorefrontOnly>
           <main className="flex-1">{children}</main>

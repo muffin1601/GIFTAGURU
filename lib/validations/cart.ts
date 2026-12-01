@@ -18,6 +18,7 @@ export const customizationSchema = z.object({
   logoUrl: z.string().trim().max(2048).optional(),
   logoFileName: z.string().trim().max(255).optional(),
   giftWrap: z.boolean().optional(),
+  logoBranding: z.boolean().optional(),
 });
 
 export const addToCartSchema = z.object({

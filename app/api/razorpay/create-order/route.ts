@@ -14,6 +14,8 @@ import { getStoreSettings } from "@/lib/data/store-settings";
 import { resolveUnitPrice } from "@/lib/pricing";
 import { isValidIndianPinCode } from "@/lib/services/delivery";
 import { sendAdminNewOrderEmail, sendCustomizationRequestEmail, sendOrderReceivedEmail } from "@/lib/email/service";
+import { getKitOffers } from "@/lib/campaign/service";
+import { kitUnitPrice } from "@/lib/campaign/engine";
 
 interface CreateOrderBody {
   items?: {
@@ -25,8 +27,12 @@ interface CreateOrderBody {
     logoUrl?: string;
     logoFileName?: string;
     giftWrap?: boolean;
+    /** Paid logo branding on a campaign kit. Only adds cost, so it is safe to accept. */
+    logoBranding?: boolean;
   }[];
   checkout?: Record<string, FormDataEntryValue | string>;
+  /** The grand total the customer was shown. A mismatch stops payment before anything is reserved. */
+  expectedTotal?: number;
 }
 
 function text(value: unknown): string {
@@ -153,6 +159,10 @@ async function handleCreateOrder(request: Request) {
     return NextResponse.json({ error: "One or more cart items are unavailable." }, { status: 400 });
   }
 
+  // Campaign kits: eligibility and price come from the live offer cycle, read
+  // fresh from the database here -- never from the request or a cached page.
+  const kitOffers = await getKitOffers(products);
+
   // Saved addresses the customer is allowed to route to. Scoped to the
   // signed-in profile, so an addressId belonging to anyone else resolves to
   // nothing and the line falls back to the primary destination rather than
@@ -196,9 +206,14 @@ async function handleCreateOrder(request: Request) {
       throw new CheckoutError(`${product.name} has only ${Math.max(available, 0)} unit(s) available.`);
     }
     claimedPerVariant.set(variant.id, alreadyClaimed + quantity);
+    const offer = kitOffers.get(product.id);
+    if (offer && !offer.eligible) {
+      throw new CheckoutError(`${product.name}: ${offer.reason ?? "This offer has ended."} Please remove it from your cart to continue.`);
+    }
+    const logoBranding = Boolean(offer && item.logoBranding && offer.brandingCharge !== null);
     const baseUnitPrice = Number(variant.priceOverride ?? product.basePrice);
     const tiers = product.priceTiers.map((tier) => ({ minQuantity: tier.minQuantity, unitPrice: Number(tier.unitPrice) }));
-    const unitPrice = resolveUnitPrice(baseUnitPrice, tiers, quantity);
+    const unitPrice = offer ? kitUnitPrice(offer, logoBranding) : resolveUnitPrice(baseUnitPrice, tiers, quantity);
     const giftWrapTotal = item.giftWrap ? settings.giftWrapPrice : 0;
     return {
       product,
@@ -211,6 +226,8 @@ async function handleCreateOrder(request: Request) {
       logoFileName: text(item.logoFileName),
       giftWrap: Boolean(item.giftWrap),
       giftWrapTotal,
+      logoBranding,
+      offer,
       lineTotal: unitPrice * quantity + giftWrapTotal,
     };
   });
@@ -258,6 +275,20 @@ async function handleCreateOrder(request: Request) {
   const shippingTotal = totalShipping(shipmentGroups);
   const taxTotal = Math.round(((subtotal - discountTotal) * settings.gstRatePercent) / 100);
   const total = subtotal - discountTotal + shippingTotal + taxTotal;
+
+  // An offer cycle can roll over while the checkout page sits open. If the
+  // server's total differs from what the customer was shown, stop here --
+  // before any stock is reserved or order written -- and make them review it.
+  if (typeof body.expectedTotal === "number" && Number.isFinite(body.expectedTotal) && Math.abs(body.expectedTotal - total) >= 0.5) {
+    return NextResponse.json(
+      {
+        error: `Your order total has changed to ₹${total.toLocaleString("en-IN")} since this page loaded (an offer may have changed). Please review your order before paying.`,
+        priceChanged: true,
+        total,
+      },
+      { status: 409 },
+    );
+  }
 
   const dbOrder = await prisma.$transaction(async (tx) => {
     for (const item of lineItems) {
@@ -330,6 +361,22 @@ async function handleCreateOrder(request: Request) {
               logoFileName: item.logoFileName || null,
               giftWrap: item.giftWrap,
               giftWrapPrice: item.giftWrap ? settings.giftWrapPrice : 0,
+              // Snapshot of the campaign terms this line was sold under, for
+              // admin reporting by cycle and for any later price question.
+              ...(item.offer
+                ? {
+                    logoBranding: item.logoBranding,
+                    brandingCharge: item.logoBranding ? item.offer.brandingCharge : 0,
+                    campaign: {
+                      slug: item.offer.campaignSlug,
+                      kitId: item.offer.kitId,
+                      cycleId: item.offer.cycleId,
+                      cycleSequence: item.offer.cycleSequence,
+                      offerPrice: item.offer.offerPrice,
+                      originalPrice: item.offer.originalPrice,
+                    },
+                  }
+                : {}),
             },
             lineTotal: item.lineTotal,
           })),
@@ -421,14 +468,20 @@ async function handleCreateOrder(request: Request) {
 
     for (const item of lineItems) {
       const orderItem = created.items.find((candidate) => candidate.productId === item.product.id && candidate.variantId === item.variant.id);
-      if ((item.logoUrl || item.personalizationText) && orderItem) {
+      if ((item.logoUrl || item.personalizationText || item.logoBranding) && orderItem) {
         await tx.customizationRequest.create({
           data: {
             productId: item.product.id,
             orderItemId: orderItem.id,
             companyName: text(checkout.company),
             logoUrl: item.logoUrl || null,
-            instructions: item.personalizationText ? `Personalization: ${item.personalizationText}` : null,
+            instructions:
+              [
+                item.personalizationText ? `Personalization: ${item.personalizationText}` : null,
+                item.logoBranding ? "Logo branding purchased on a New Year kit: collect the customer's artwork." : null,
+              ]
+                .filter(Boolean)
+                .join(" | ") || null,
             quantity: item.quantity,
             status: "pending",
           },
@@ -452,7 +505,7 @@ async function handleCreateOrder(request: Request) {
   await Promise.all([
     sendOrderReceivedEmail(dbOrder.id),
     sendAdminNewOrderEmail(dbOrder.id),
-    lineItems.some((item) => item.logoUrl || item.personalizationText) ? sendCustomizationRequestEmail(dbOrder.id) : Promise.resolve(null),
+    lineItems.some((item) => item.logoUrl || item.personalizationText || item.logoBranding) ? sendCustomizationRequestEmail(dbOrder.id) : Promise.resolve(null),
   ]);
 
   if (!isRazorpayConfigured()) {
