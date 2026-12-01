@@ -104,11 +104,12 @@ export default function CampaignEnquiryForm() {
         }),
       });
       const payload = (await response.json().catch(() => ({}))) as { error?: string; message?: string; duplicate?: boolean };
-      if (!response.ok) {
+      if (!response.ok || (payload as { demo?: boolean }).demo) {
         setStatus({ state: "error", message: payload.error ?? "We couldn't send your enquiry. Please try again or message us on WhatsApp." });
         return;
       }
       setStatus({ state: "sent", message: payload.message });
+      try { localStorage.setItem("gg_ny27_lead_submitted", "1"); } catch { /* Storage unavailable. */ }
       if (!payload.duplicate) {
         trackCampaign("enquiry_submit", { kitId: kit?.id ?? null, value: estimate ?? null, cycle: cycleSequence });
         trackGenerateLead({ formType: "campaign_bulk_enquiry", source: slug });
@@ -137,14 +138,14 @@ export default function CampaignEnquiryForm() {
       <Field label="Work email" name="email" type="email" autoComplete="email" required />
       <label className="grid gap-1.5 text-sm font-semibold text-pine-950">
         Gifting kit
-        <select value={kitId} onChange={(event) => setKitId(event.target.value)} className="field-input min-h-12 font-normal">
+        <select value={kitId} onChange={(event) => { setKitId(event.target.value); setQuantity((current) => Math.max(current, kitById.get(event.target.value)?.minQuantity ?? 1)); }} className="field-input min-h-12 font-normal">
           <option value="">Not sure yet / custom kit</option>
           {kits.map((option) => <option key={option.id} value={option.id}>{option.name} (₹{option.band})</option>)}
         </select>
       </label>
       <label className="grid gap-1.5 text-sm font-semibold text-pine-950">
         Quantity
-        <input type="number" inputMode="numeric" min={1} max={100000} required value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))} className="field-input min-h-12 font-normal" />
+        <input type="number" inputMode="numeric" min={kit?.minQuantity ?? 1} max={100000} required value={quantity} onChange={(event) => setQuantity(Math.max(kit?.minQuantity ?? 1, Number(event.target.value) || 1))} className="field-input min-h-12 font-normal" />
       </label>
       <Field label="Delivery city (optional)" name="city" autoComplete="address-level2" />
       <label className="flex min-h-12 items-center gap-3 self-end text-sm">

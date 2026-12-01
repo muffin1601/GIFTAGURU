@@ -1,3 +1,4 @@
+import { getPopupSettings } from "@/lib/campaign/popup-settings";
 import Image from "next/image";
 import Link from "next/link";
 import ActionForm, { AdminInput, AdminSelect, AdminTextarea } from "@/components/admin/ActionForm";
@@ -16,6 +17,7 @@ import {
   deletePlanAction,
   endCurrentCycleAction,
   updateCampaignAction,
+  updatePopupAction,
   updatePlanKitsAction,
 } from "@/lib/actions/campaign-admin";
 
@@ -86,13 +88,14 @@ export default async function AdminCampaignsPage() {
       select: { id: true, orderNumber: true, createdAt: true, total: true, paymentStatus: true, status: true },
     }),
     prisma.lead.findMany({
-      where: { source: CAMPAIGN_LEAD_SOURCE },
+      where: { source: { in: [CAMPAIGN_LEAD_SOURCE, "Giftaguru New Year 2027 Offer Page"] } },
       orderBy: { createdAt: "desc" },
       take: 10,
       select: { id: true, name: true, company: true, productName: true, quantity: true, totalBudget: true, status: true, createdAt: true },
     }),
   ]);
 
+  const popup = await getPopupSettings();
   const kitNames = new Map(campaign.kits.map((kit) => [kit.id, kit.product.name]));
   const drafts = campaign.kits.filter((kit) => kit.status === "draft");
   const unverified = drafts.filter((kit) => kit.adminNotes?.startsWith("System-proposed draft"));
@@ -187,6 +190,9 @@ export default async function AdminCampaignsPage() {
           <StatCard label="Quick views" value={analytics.events.quick_view ?? 0} />
           <StatCard label="Add to cart" value={analytics.events.add_to_cart ?? 0} />
           <StatCard label="Enquiries" value={analytics.enquiries} />
+          <StatCard label="Popup impressions" value={analytics.events.popup_impression ?? 0} />
+          <StatCard label="Popup submissions" value={analytics.events.popup_submit ?? 0} />
+          <StatCard label="Popup dismissals" value={analytics.events.popup_dismiss ?? 0} />
           <StatCard label="Checkout abandonment" value={analytics.checkoutAbandonment === null ? "Not measurable yet" : `${Math.round(analytics.checkoutAbandonment * 100)}%`} />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -282,8 +288,19 @@ export default async function AdminCampaignsPage() {
         <ActionForm action={createKitAction} submitLabel="Create draft kit" className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
           <input type="hidden" name="campaignId" value={campaign.id} />
           <label className={label}>New kit name<AdminInput name="name" required minLength={3} maxLength={120} placeholder="e.g. Desk Essentials Kit" /></label>
-          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue="99" options={["99", "129", "159"]} labels={{ "99": "₹99", "129": "₹129", "159": "₹159" }} /></label>
+          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue="99" options={["99", "149", "199"]} labels={{ "99": "₹99", "149": "₹149", "199": "₹199" }} /></label>
         </ActionForm>
+      </section>
+
+      <section className="panel p-5">
+        <h2 className="font-display text-xl text-navy-950">Customer offers popup</h2>
+        <ActionForm action={updatePopupAction} submitLabel="Save popup settings" className="mt-4 grid gap-4">
+          <label className={label}><input type="checkbox" name="enabled" defaultChecked={popup.enabled} /> Enable popup</label>
+          <label className={label}>Delay (5-10 seconds)<AdminInput type="number" name="delaySeconds" min={5} max={10} defaultValue={popup.delaySeconds} required /></label>
+          <label className={label}>Heading<AdminInput name="heading" defaultValue={popup.heading} maxLength={120} required /></label>
+          <label className={label}>Supporting text<AdminTextarea name="description" defaultValue={popup.description} maxLength={400} required /></label>
+        </ActionForm>
+        <p className="mt-3 text-sm text-ink-600">Shown once per session; submitted visitors are remembered in their browser. Captured contacts appear in Leads and the recent leads list.</p>
       </section>
 
       {/* Campaign settings */}

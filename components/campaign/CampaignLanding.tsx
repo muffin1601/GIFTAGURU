@@ -2,15 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, CreditCard, Headphones, Package, Palette, Truck } from "lucide-react";
 import Accordion from "@/components/ui/Accordion";
-import Container from "@/components/ui/Container";
 import JsonLd from "@/components/seo/JsonLd";
 import CampaignShop from "@/components/campaign/CampaignShop";
 import Countdown from "@/components/campaign/Countdown";
 import KitBrowser from "@/components/campaign/KitBrowser";
-import KitCard from "@/components/campaign/KitCard";
-import CompareKits from "@/components/campaign/CompareKits";
-import BudgetCalculator from "@/components/campaign/BudgetCalculator";
 import CampaignEnquiryForm from "@/components/campaign/CampaignEnquiryForm";
+import CampaignSeoContent from "@/components/campaign/CampaignSeoContent";
+import type { PopupSettings } from "@/lib/campaign/popup";
 import RecentlyViewed from "@/components/campaign/RecentlyViewed";
 import type { CampaignView, StorefrontKit } from "@/lib/campaign/service";
 import { newYearCampaign } from "@/lib/campaign/new-year";
@@ -33,22 +31,20 @@ export default function CampaignLanding({
   settings,
   preview,
   initialKitSlug,
+  popupSettings,
 }: {
+  popupSettings: PopupSettings;
   slug: string;
   view: CampaignView | null;
   settings: StoreSettings;
   preview: boolean;
   initialKitSlug: string | null;
 }) {
-  const kits = view?.kits ?? [];
+  const groups = PRICE_BANDS.map((band) => (view?.kits ?? []).filter((kit) => kit.band === band));
+  const kits = Array.from({ length: Math.max(0, ...groups.map((group) => group.length)) }, (_, index) => groups.flatMap((group) => group[index] ? [group[index]] : [])).flat();
   const live = view?.phase === "live";
   const purchasable = Boolean(view && live && !preview);
   const copy = view?.cycle ? cycleCopy({ renews: view.cycle.renews, justStarted: view.cycle.justStarted }) : null;
-  const featured = kits.filter((kit) => kit.isFeatured);
-  const diaryKits = kits.filter((kit) => /diar|planner|notebook|journal/i.test(`${kit.name} ${kit.items.map((item) => item.label).join(" ")}`));
-  const calendarKits = kits.filter((kit) => /calend[ae]r/i.test(`${kit.name} ${kit.items.map((item) => item.label).join(" ")}`));
-  const employeeKits = kits.filter((kit) => kit.occasions.some((occasion) => ["employees", "students", "events"].includes(occasion)));
-  const clientKits = kits.filter((kit) => kit.occasions.some((occasion) => ["clients", "partners", "leadership"].includes(occasion)));
   const faqs = buildFaqs(view, settings);
   const base = siteUrl();
 
@@ -68,14 +64,31 @@ export default function CampaignLanding({
             url: `${base}${PATH}`,
             isPartOf: { "@type": "WebSite", url: base },
           },
-          // An ItemList, not Product markup: kits have no standalone page, and
-          // Google's Product rich results are for single-product pages.
+          // Collection markup describes real kits and offers. A multi-product
+          // collection does not qualify for Google's single-product rich result.
           ...(kits.length > 0 && !preview
             ? [{
                 "@context": "https://schema.org",
                 "@type": "ItemList",
                 name: "New Year 2027 gifting kits",
-                itemListElement: kits.map((kit, index) => ({ "@type": "ListItem", position: index + 1, name: kit.name })),
+                itemListElement: kits.map((kit, index) => ({
+                  "@type": "ListItem", position: index + 1,
+                  item: {
+                    "@type": "Product", name: kit.name, sku: kit.id,
+                    description: kit.description || kit.items.map((item) => `${item.quantity} × ${item.label}`).join(", "),
+                    image: kit.images.map((image) => new URL(image.url, base).href),
+                    url: `${base}${PATH}#kit-${kit.id}`,
+                    ...(live ? { offers: {
+                      "@type": "Offer", price: kit.offerPrice, priceCurrency: "INR",
+                      availability: kit.stock >= kit.minQuantity ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                      eligibleQuantity: { "@type": "QuantitativeValue", minValue: kit.minQuantity, unitText: "kits" },
+                      url: `${base}${PATH}#kit-${kit.id}`,
+                      ...(view?.cycle ? { availabilityStarts: view.cycle.startsAt, availabilityEnds: view.cycle.endsAt } : {}),
+                      seller: { "@type": "Organization", name: "Giftaguru", url: base },
+                      priceSpecification: { "@type": "UnitPriceSpecification", price: kit.offerPrice, priceCurrency: "INR", valueAddedTaxIncluded: false },
+                    } } : {}),
+                  },
+                })),
               }]
             : []),
           faqPageSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
@@ -83,6 +96,7 @@ export default function CampaignLanding({
       />
 
       <CampaignShop
+        popupSettings={popupSettings}
         slug={slug}
         origin={base}
         countdown={view?.cycle && view.phase === "live" ? { endsAt: view.cycle.endsAt, serverNow: view.serverNow } : null}
@@ -112,133 +126,15 @@ export default function CampaignLanding({
           </div>
         ) : null}
 
-        {featured.length > 0 ? (
-          <section aria-labelledby="featured-title" className="bg-canvas py-12 sm:py-14">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="featured-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Featured New Year Deals</h2>
-              <div className="ny-scroll-row -mx-4 mt-6 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-                {featured.slice(0, 4).map((kit, index) => (
-                  <div key={kit.id} className="w-[70vw] max-w-72 shrink-0 sm:w-auto sm:max-w-none">
-                    <KitCard kit={kit} priority={index < 2} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null}
-
         {kits.length > 0 ? <KitBrowser kits={kits} /> : <NoOffers view={view} />}
 
-        {/* The New Year 2027 banner, mid-page between the offers and the
-            comparison, in the same frame as the homepage hero banner.
-            Admin-replaceable via the campaign banner. Below the fold, so it
-            loads lazily and never competes with the hero for LCP. */}
-        <section aria-label="New Year 2027 banner" className="bg-canvas">
-          <Container className="py-4 sm:py-6">
-            <a
-              href={kits.length > 0 ? "#offers" : "#enquiry"}
-              aria-label="Explore New Year 2027 gift kits"
-              className="relative block aspect-[8/3] overflow-hidden rounded-xl bg-sunken focus-visible:outline-offset-[-4px] sm:rounded-2xl"
-            >
-              <Image
-                src={view?.heroImageUrl ?? newYearCampaign.bannerImage}
-                alt="New Year 2027 corporate gift kits: joining, premium, luxury and eco-friendly kits"
-                fill
-                sizes="(min-width: 84rem) 78rem, (min-width: 64rem) calc(100vw - 6rem), (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
-                className="object-contain"
-              />
-            </a>
-          </Container>
-        </section>
-
-
-        {kits.length > 1 ? (
-          <section aria-labelledby="compare-title" className="bg-ivory py-12 sm:py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="compare-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Compare Gifting Kits</h2>
-              <p className="mt-2 max-w-2xl text-sm text-ink-700">Price, contents, customisation and the occasions each kit suits, side by side.</p>
-              <div className="mt-6"><CompareKits kits={kits} /></div>
-            </div>
-          </section>
-        ) : null}
-
-        {kits.length > 0 ? (
-          <section id="calculator" aria-labelledby="calculator-title" className="scroll-mt-40 bg-canvas py-12 sm:py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="calculator-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Corporate Gifting Budget Calculator</h2>
-              <p className="mt-2 max-w-2xl text-sm text-ink-700">
-                Pick a kit and your number of recipients to see your order value instantly.
-                Online orders go up to {MAX_DIRECT_PURCHASE_QUANTITY} kits per kit; larger orders are quoted by our team.
-              </p>
-              <div className="mt-6"><BudgetCalculator kits={kits} /></div>
-            </div>
-          </section>
-        ) : null}
-
-        {diaryKits.length > 0 || calendarKits.length > 0 ? (
-          <section id="diaries-calendars" aria-labelledby="dc-title" className="scroll-mt-40 border-y border-line bg-sunken py-12 sm:py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="dc-title" className="font-display text-3xl text-pine-950 sm:text-4xl">Corporate Diaries &amp; Calendars 2027</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-ink-700">
-                Planners and desk calendars stay on a desk all year, which makes them one of the most useful New Year corporate gifts.
-              </p>
-              {diaryKits.length > 0 ? (
-                <>
-                  <h3 className="mt-10 font-display text-2xl text-pine-950">New Year Diaries 2027</h3>
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {diaryKits.slice(0, 4).map((kit) => <KitCard key={kit.id} kit={kit} headingLevel={4} compact />)}
-                  </div>
-                </>
-              ) : null}
-              {calendarKits.length > 0 ? (
-                <>
-                  <h3 className="mt-12 font-display text-2xl text-pine-950">New Year Calendars 2027</h3>
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {calendarKits.slice(0, 4).map((kit) => <KitCard key={kit.id} kit={kit} headingLevel={4} compact />)}
-                  </div>
-                </>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
-
-        {employeeKits.length > 0 || clientKits.length > 0 ? (
-          <section aria-labelledby="ideas-title" className="bg-canvas py-12 sm:py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <h2 id="ideas-title" className="sr-only">Gifting ideas by recipient</h2>
-              {employeeKits.length > 0 ? (
-                <div>
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <h3 className="font-display text-3xl text-pine-950">Employee Gifting Ideas</h3>
-                    <Link href="/gifting/employee-appreciation" className="link-underline text-sm font-semibold text-pine-800">Employee appreciation gifts →</Link>
-                  </div>
-                  <p className="mt-2 max-w-2xl text-sm text-ink-700">Affordable New Year employee gifts for whole teams, new joiners, town halls and events.</p>
-                  <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {employeeKits.slice(0, 4).map((kit) => <KitCard key={kit.id} kit={kit} headingLevel={4} compact />)}
-                  </div>
-                </div>
-              ) : null}
-              {clientKits.length > 0 ? (
-                <div className={employeeKits.length > 0 ? "mt-14" : ""}>
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <h3 className="font-display text-3xl text-pine-950">Gifts for Clients &amp; Business Partners</h3>
-                    <Link href="/gifting/client-appreciation" className="link-underline text-sm font-semibold text-pine-800">Client appreciation gifts →</Link>
-                  </div>
-                  <p className="mt-2 max-w-2xl text-sm text-ink-700">Presentable New Year kits to thank clients and partners, with logo branding where available.</p>
-                  <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {clientKits.slice(0, 4).map((kit) => <KitCard key={kit.id} kit={kit} headingLevel={4} compact />)}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          </section>
-        ) : null}
+        <CampaignSeoContent />
 
         <RecentlyViewed />
 
         <TrustSection settings={settings} />
 
-        <section id="enquiry" aria-labelledby="enquiry-title" className="scroll-mt-40 bg-canvas py-12 sm:py-16">
+        <section id="enquiry" aria-labelledby="enquiry-title" className="scroll-mt-40 bg-canvas py-8 sm:py-10">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine-700">Bulk orders &amp; branding</p>
@@ -255,7 +151,7 @@ export default function CampaignLanding({
           </div>
         </section>
 
-        <section aria-labelledby="faq-title" className="bg-ivory py-12 sm:py-16">
+        <section aria-labelledby="faq-title" className="bg-ivory py-8 sm:py-10">
           <div className="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 lg:px-8">
             <div>
               <h2 id="faq-title" className="font-display text-3xl text-pine-950 sm:text-4xl">New Year Gifting FAQs</h2>
@@ -299,29 +195,21 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
       <div className="ny-sparkles" aria-hidden="true">
         {sparkles.map(([left, top], index) => <span key={index} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * 0.45}s` }} />)}
       </div>
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-5 sm:px-6 sm:pt-8 lg:gap-12 lg:px-8 lg:pb-16 lg:pt-12 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-5 sm:px-6 lg:gap-8 lg:px-8 lg:py-6 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
         <div>
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
             <Link href="/" className="hover:underline">Home</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">New Year 2027 Mega Sale</span>
           </nav>
-          <h1 id="campaign-title" className="mt-4 font-display text-[2.15rem] leading-[1.05] sm:text-5xl lg:text-6xl">
+          <h1 id="campaign-title" className="mt-4 font-display text-[2.15rem] leading-[1.05] sm:text-4xl lg:text-4xl">
             New Year 2027 <span className="text-champagne-300">Mega Gifting Sale</span>
           </h1>
-          <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{view?.heroTitle ?? "Big Celebrations. Small Prices."}</p>
-
-          {live && view?.startingPrice !== null && view?.startingPrice !== undefined ? (
-            <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-sm font-semibold uppercase tracking-[0.16em] text-champagne-200">New Year gifts starting at just</span>
-              <span className="font-display text-6xl leading-none text-champagne-300 sm:text-7xl">{formatInr(view.startingPrice)}</span>
-              <span className="text-sm text-champagne-100/75">per kit</span>
-            </p>
-          ) : null}
+          <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{live ? `Premium Gifts. Incredible Prices. Starting at Just ${formatInr(view!.startingPrice ?? 99)}!` : "Premium Gifts. Incredible Prices."}</p>
 
           <p className="mt-4 max-w-xl text-sm leading-6 text-champagne-100/85 sm:text-base">
             {live
-              ? `${view?.heroSubtitle ?? ""} Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
+              ? `Corporate gifting made affordable with exclusive New Year offers on selected products and gifting kits. Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
               : view?.phase === "upcoming"
                 ? `New Year gifting kits go on offer ${formatIst(view.startsAt)}. Need them in bulk sooner? Request a quote.`
                 : "New Year gifting kits for your team, clients and partners are coming soon. Request a bulk quote today."}
@@ -331,7 +219,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
             {live ? (
               <>
                 <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
-                <a href="#budgets" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Explore All Kits</a>
+                <a href="#offers" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Explore All Kits</a>
               </>
             ) : (
               <>
@@ -341,14 +229,14 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
           </div>
 
           {view?.cycle && copy && live ? (
-            <div className="mt-7">
-              <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label={copy.countdownLabel} />
+            <div className="mt-4">
+              <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="Current Offer Cycle Ends In" />
             </div>
           ) : null}
         </div>
 
         {collage.length > 0 ? (
-        <div className="relative mx-auto grid w-full max-w-md grid-cols-[1.2fr_1fr] grid-rows-2 gap-3 sm:max-w-lg lg:max-w-none">
+        <div className="relative mx-auto hidden w-full max-w-xs lg:grid grid-cols-[1.2fr_1fr] grid-rows-2 gap-3 sm:max-w-sm lg:max-w-sm">
           {collage.map((image, index) => (
             <div
               key={image.url}
@@ -359,7 +247,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
                 alt={image.alt}
                 fill
                 sizes={index === 0 ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 20vw, 42vw"}
-                priority={index === 0}
+                loading="eager"
                 className="object-contain p-2"
               />
             </div>
@@ -401,7 +289,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
     { Icon: CreditCard, title: "Secure online payments", body: "Checkout through Razorpay. Card details never touch our servers." },
     { Icon: Truck, title: "Delivery across India", body: `${settings.shippingMessage}. ${settings.shippingTimeline}.` },
     { Icon: Headphones, title: "Customer support", body: `Call or WhatsApp ${STORE_CONTACT.phone}, or email ${STORE_CONTACT.email}.` },
-    { Icon: BadgeCheck, title: "Quality checked", body: "Every order is prepared and checked before it leaves for delivery." },
+    { Icon: BadgeCheck, title: "Clear kit contents", body: "Compare the listed items, quantities and product images before choosing your gifts." },
   ];
   return (
     <section aria-labelledby="trust-title" className="bg-pine-950 py-12 text-ivory sm:py-16">
@@ -432,13 +320,18 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
     : "When the offer ends, kits are no longer sold at offer prices. Your cart flags any kit that is no longer on offer before checkout, so you are never charged a price you were not shown.";
 
   return [
+    { question: "What are the New Year offer prices and minimum quantities?", answer: "Kits cost Rs 99 with MOQ 20 (Rs 1,980), Rs 149 with MOQ 10 (Rs 1,490), or Rs 199 with MOQ 10 (Rs 1,990). These minimum order values exclude GST, delivery and any selected branding." },
+    { question: "Are GST and delivery included in the offer price?", answer: `GST at ${settings.gstRatePercent}% is additional. ${settings.shippingCharge === 0 ? "Delivery is currently free under the store shipping settings." : `Delivery is ${formatInr(settings.shippingCharge)} below ${formatInr(settings.freeShippingThreshold)}; orders meeting that threshold qualify for free shipping.`} Selected branding and gift wrap are additional. Checkout displays the full total before payment.` },
+    { question: "How do I pay for New Year gifts?", answer: "Use the cart and sign in to checkout through Razorpay. Available payment methods appear in the payment window. For a quotation, contact our team before paying." },
+    { question: "When will my bulk gifts be delivered?", answer: `${settings.shippingTimeline}. Share your delivery PIN code, quantity and required date for confirmation before placing a time-sensitive order. Branding approval can affect preparation time.` },
+    { question: "Can I mix different kits in one order?", answer: "Yes. Add several kits to your cart, observing the minimum quantity for each selected kit. Quick View shows its contents and calculates your selected quantity before you add it." },
     {
       question: "What is included in the gifting kits?",
-      answer: "Each kit lists its exact contents on its card and in Quick View. What you see listed is what is packed; nothing is substituted without asking you first.",
+      answer: "Each kit lists its contents on its card and in Quick View. Review the item quantities and available photographs; ask our team to clarify any details before ordering.",
     },
     {
       question: "Can I customize gifts with my company logo?",
-      answer: "Yes, on customisable kits. Where a per-kit branding charge is shown you can add logo branding in Quick View or the calculator, and we collect your artwork after you order. For other kits, ask about branding through the bulk enquiry form or WhatsApp.",
+      answer: "Yes, on customisable kits. Where a per-kit branding charge is shown you can add logo branding in Quick View. For other kits, ask about branding and artwork requirements through the bulk enquiry form or WhatsApp.",
     },
     {
       question: "When do I see my final amount?",
@@ -451,7 +344,7 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
     { question: "What happens when the current offer expires?", answer: expiry },
     {
       question: "Can I request a quotation?",
-      answer: "Yes. Use Request Bulk Quotation on any kit, in the calculator, or in the form on this page. Include your quantity, delivery city and branding needs and our team will reply with availability and pricing.",
+      answer: "Yes. Use Bulk Enquiry on any kit or the form on this page. Include your quantity, delivery city and branding needs and our team can confirm availability and pricing.",
     },
     {
       question: "Can 2027 diaries and calendars be personalised?",

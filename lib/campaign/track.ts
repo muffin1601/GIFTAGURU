@@ -15,6 +15,9 @@ import { trackCampaignEvent } from "@/lib/analytics/ga4";
  */
 
 export type CampaignEvent =
+  | "popup_impression"
+  | "popup_submit"
+  | "popup_dismiss"
   | "page_view"
   | "impression"
   | "budget_click"
@@ -33,6 +36,9 @@ export type CampaignEvent =
   | "engaged_60s";
 
 const GA_NAMES: Partial<Record<CampaignEvent, string>> = {
+  popup_impression: "campaign_popup_impression",
+  popup_submit: "campaign_popup_submit",
+  popup_dismiss: "campaign_popup_dismiss",
   page_view: "view_promotion",
   budget_click: "select_promotion",
   quick_view: "view_item",

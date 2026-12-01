@@ -102,11 +102,6 @@ async function handleCreateOrder(request: Request) {
   // bundled defaults, governs what the customer is actually charged.
   const settings = await getStoreSettings();
 
-  const invalidQuantity = body.items.some((item) => item.quantity < settings.minOrderQuantity);
-  if (invalidQuantity) {
-    return NextResponse.json({ error: settings.minOrderQuantityMessage }, { status: 400 });
-  }
-
   const quantityByProduct = new Map<string, number>();
   for (const item of body.items) {
     quantityByProduct.set(item.productId, (quantityByProduct.get(item.productId) ?? 0) + item.quantity);
@@ -199,14 +194,17 @@ async function handleCreateOrder(request: Request) {
     const variant = product.variants[0];
     if (!variant) throw new CheckoutError(`${product.name} is not available for purchase right now.`);
     if (!variant.inventory) throw new CheckoutError(`${product.name} is not available for purchase right now.`);
-    const quantity = Math.max(item.quantity, product.minOrderQuantity, settings.minOrderQuantity);
+    const offer = kitOffers.get(product.id);
+    const minimum = offer?.minQuantity ?? Math.max(product.minOrderQuantity, settings.minOrderQuantity);
+    if (offer && item.quantity < minimum) throw new CheckoutError(`${product.name} requires at least ${minimum} pieces.`);
+    if (!offer && item.quantity < settings.minOrderQuantity) throw new CheckoutError(settings.minOrderQuantityMessage);
+    const quantity = offer ? item.quantity : Math.max(item.quantity, minimum);
     const available = variant.inventory.quantityAvailable - variant.inventory.quantityReserved;
     const alreadyClaimed = claimedPerVariant.get(variant.id) ?? 0;
     if (available < alreadyClaimed + quantity) {
       throw new CheckoutError(`${product.name} has only ${Math.max(available, 0)} unit(s) available.`);
     }
     claimedPerVariant.set(variant.id, alreadyClaimed + quantity);
-    const offer = kitOffers.get(product.id);
     if (offer && !offer.eligible) {
       throw new CheckoutError(`${product.name}: ${offer.reason ?? "This offer has ended."} Please remove it from your cart to continue.`);
     }

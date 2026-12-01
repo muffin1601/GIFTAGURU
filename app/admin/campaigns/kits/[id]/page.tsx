@@ -93,8 +93,8 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
 
         <section className="panel grid gap-4 p-5 md:grid-cols-3">
           <h2 className="font-display text-xl text-navy-950 md:col-span-3">Pricing, quantity and stock</h2>
-          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue={String(kit.priceBand)} options={["99", "129", "159"]} labels={{ "99": "₹99 kits", "129": "₹129 kits", "159": "₹159 kits" }} /></label>
-          <label className={label}>Offer price (₹, ex-GST)<AdminInput name="offerPrice" type="number" step="0.01" min={1} required defaultValue={String(Number(kit.offerPrice))} /><span className={hint}>Cannot exceed the band.</span></label>
+          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue={String(kit.priceBand)} options={["99", "149", "199"]} labels={{ "99": "₹99 kits", "149": "₹149 kits", "199": "₹199 kits" }} /></label>
+          <label className={label}>Offer price (₹, ex-GST)<AdminInput name="offerPrice" type="number" step="0.01" min={1} required defaultValue={String(Number(kit.offerPrice))} /><span className={hint}>Must equal the selected band. MOQ: 20 for ₹99; 10 for ₹149 and ₹199.</span></label>
           <label className={label}>
             Verified original price (₹)
             <AdminInput name="originalPrice" type="number" step="0.01" min={1} defaultValue={kit.originalPrice ? String(Number(kit.originalPrice)) : ""} />

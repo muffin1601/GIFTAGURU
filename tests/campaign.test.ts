@@ -171,7 +171,7 @@ const validKit = {
   offerPrice: "99",
   originalPrice: "",
   brandingCharge: "",
-  minOrderQuantity: "10",
+  minOrderQuantity: "20",
   stock: "100",
   status: "draft",
   sortOrder: "1",

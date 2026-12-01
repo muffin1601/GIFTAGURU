@@ -1,3 +1,4 @@
+import { getPopupSettings } from "@/lib/campaign/popup-settings";
 import { cache } from "react";
 import type { Metadata } from "next";
 import CampaignLanding from "@/components/campaign/CampaignLanding";
@@ -62,10 +63,11 @@ export default async function NewYearMegaSalePage({ searchParams }: { searchPara
   // Preview is admin-only: the query flag alone never reveals drafts.
   const preview = params.preview === "1" && Boolean(await getAdminSession().catch(() => null));
   // Only campaign kits are shown on this page -- no other catalogue products.
-  const [view, settings] = await Promise.all([loadView(preview), getStoreSettings()]);
+  const [view, settings, popupSettings] = await Promise.all([loadView(preview), getStoreSettings(), getPopupSettings()]);
 
   return (
     <CampaignLanding
+      popupSettings={popupSettings}
       slug={NEW_YEAR_CAMPAIGN_SLUG}
       view={view}
       settings={settings}

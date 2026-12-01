@@ -1,5 +1,6 @@
 "use server";
 
+import { popupSettingsSchema, POPUP_SETTINGS_KEY } from "@/lib/campaign/popup";
 import { randomUUID } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Prisma } from "@prisma/client";
@@ -9,7 +10,7 @@ import { isSupabaseAdminConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CAMPAIGN_CACHE_TAG } from "@/lib/campaign/service";
-import { PROMO_KIT_TAG } from "@/lib/campaign/engine";
+import { campaignMinimum, PROMO_KIT_TAG } from "@/lib/campaign/engine";
 import { slugify } from "@/lib/utils";
 import {
   campaignSettingsSchema,
@@ -178,7 +179,7 @@ export async function createKitAction(_state: State, formData: FormData): Promis
         categoryId: category?.id ?? null,
         basePrice: priceBand,
         isCustomizable: true,
-        minOrderQuantity: 10,
+        minOrderQuantity: campaignMinimum(priceBand),
         occasionTags: [PROMO_KIT_TAG, campaign.slug],
         status: "draft",
       },
@@ -350,8 +351,7 @@ export async function updatePlanKitsAction(_state: State, formData: FormData): P
   for (const entry of parsed.data.entries) {
     const kit = kits.find((candidate) => candidate.id === entry.kitId);
     if (!kit) return { error: "A selected kit no longer exists." };
-    if (entry.offerPrice !== null && entry.offerPrice > kit.priceBand) return { error: `A cycle price cannot be above the kit's ₹${kit.priceBand} band.` };
-    if (entry.offerPrice !== null && kit.originalPrice !== null && entry.offerPrice >= Number(kit.originalPrice)) return { error: "A cycle price must be below the kit's verified original price." };
+    if (entry.offerPrice !== null && entry.offerPrice !== kit.priceBand) return { error: `A cycle price must equal the kit's ₹${kit.priceBand} band.` };
   }
 
   const before = await prisma.promoCyclePlanKit.findMany({ where: { planId } });
@@ -364,4 +364,16 @@ export async function updatePlanKitsAction(_state: State, formData: FormData): P
   await logAdminAction(auth.admin, { action: "campaign.plan_kits_update", entityType: "promo_cycle_plan", entityId: planId, before, after: parsed.data.entries });
   invalidate();
   return { success: "Plan kits saved." };
+}
+
+export async function updatePopupAction(_state: State, formData: FormData): Promise<State> {
+  const auth = await guard();
+  if (!auth.admin) return { error: auth.error };
+  const parsed = popupSettingsSchema.safeParse({ enabled: formData.get("enabled") === "on", delaySeconds: Number(formData.get("delaySeconds")), heading: formData.get("heading"), description: formData.get("description") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check popup settings." };
+  const before = await prisma.storeSetting.findUnique({ where: { key: POPUP_SETTINGS_KEY } });
+  const after = await prisma.storeSetting.upsert({ where: { key: POPUP_SETTINGS_KEY }, create: { key: POPUP_SETTINGS_KEY, value: parsed.data }, update: { value: parsed.data } });
+  await logAdminAction(auth.admin, { action: "campaign.popup_update", entityType: "store_setting", entityId: after.key, before, after });
+  invalidate();
+  return { success: "Popup settings saved." };
 }

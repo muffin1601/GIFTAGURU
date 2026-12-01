@@ -12,7 +12,8 @@ import {
   coversNow,
   discountPercent,
   isJustStarted,
-  isPriceBand,
+  campaignBand,
+  campaignMinimum,
   planNextCycle,
   savingsPerUnit,
   willRenew,
@@ -178,8 +179,9 @@ function asSpecs(value: unknown): { label: string; value: string }[] {
 }
 
 function toStorefrontKit(row: KitRow): StorefrontKit | null {
-  if (!isPriceBand(row.priceBand)) return null;
-  const offerPrice = Number(row.offerPrice);
+  const band = campaignBand(row.priceBand);
+  if (!band) return null;
+  const offerPrice = band;
   const originalPrice = row.originalPrice === null ? null : Number(row.originalPrice);
   const inventory = row.product.variants[0]?.inventory;
   const stock = inventory ? Math.max(inventory.quantityAvailable - inventory.quantityReserved, 0) : 0;
@@ -189,13 +191,13 @@ function toStorefrontKit(row: KitRow): StorefrontKit | null {
     slug: row.product.slug,
     name: row.product.name,
     description: row.product.description ?? "",
-    band: row.priceBand,
+    band,
     offerPrice,
     originalPrice,
     discountPercent: discountPercent({ offerPrice, originalPrice }),
     savingsPerUnit: savingsPerUnit({ offerPrice, originalPrice }),
     brandingCharge: row.brandingCharge === null ? null : Number(row.brandingCharge),
-    minQuantity: row.product.minOrderQuantity,
+    minQuantity: campaignMinimum(band),
     stock,
     isCustomizable: row.product.isCustomizable,
     isFeatured: row.isFeatured,
@@ -346,14 +348,7 @@ function kitsForCycle(config: CampaignConfig, cycle: StoredCycle | null): Storef
   return config.kits.flatMap(({ kit, planPrices }) => {
     if (cycle.planId === null) return [kit];
     if (!(cycle.planId in planPrices)) return [];
-    const override = planPrices[cycle.planId];
-    if (override === null || override === undefined) return [kit];
-    return [{
-      ...kit,
-      offerPrice: override,
-      discountPercent: discountPercent({ offerPrice: override, originalPrice: kit.originalPrice }),
-      savingsPerUnit: savingsPerUnit({ offerPrice: override, originalPrice: kit.originalPrice }),
-    }];
+    return [kit];
   });
 }
 
@@ -508,6 +503,7 @@ export interface KitOffer {
   offerPrice: number;
   originalPrice: number | null;
   brandingCharge: number | null;
+  minQuantity: number;
 }
 
 /**
@@ -538,6 +534,8 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
   const cycles = new Map<string, StoredCycle | null>();
   for (const kit of kits) {
     const campaign = kit.campaign;
+    const band = campaignBand(kit.priceBand);
+    if (!band) throw new Error("Invalid campaign price band.");
     if (!cycles.has(campaign.id)) {
       const config: CampaignConfig = {
         id: campaign.id,
@@ -580,7 +578,8 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
       cycleSequence: cycle?.sequence ?? null,
       eligible: reason === null,
       reason,
-      offerPrice: planEntry?.offerPrice != null ? Number(planEntry.offerPrice) : Number(kit.offerPrice),
+      offerPrice: band,
+      minQuantity: campaignMinimum(band),
       originalPrice: kit.originalPrice === null ? null : Number(kit.originalPrice),
       brandingCharge: kit.brandingCharge === null ? null : Number(kit.brandingCharge),
     });
@@ -593,6 +592,9 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
 /* ------------------------------------------------------------------ */
 
 export const CAMPAIGN_EVENTS = [
+  "popup_impression",
+  "popup_submit",
+  "popup_dismiss",
   "page_view",
   "impression",
   "budget_click",

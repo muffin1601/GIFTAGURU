@@ -42,7 +42,7 @@ export default function KitQuickView({
       aria-labelledby="kit-quick-view-title"
       onClose={() => {
         onClose();
-        if (opener.current instanceof HTMLElement) opener.current.focus();
+        if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
       }}
       onClick={(event) => {
         // Clicking the backdrop (the dialog element itself) closes it.
@@ -50,15 +50,16 @@ export default function KitQuickView({
       }}
       className="ny-dialog fixed inset-x-0 bottom-0 top-auto m-0 w-full sm:inset-0 sm:m-auto sm:h-fit sm:w-[min(64rem,calc(100vw-3rem))]"
     >
-      {kit ? <QuickViewBody kit={kit} onClose={() => dialogRef.current?.close()} onAdded={onAdded} /> : null}
+      {kit ? <QuickViewBody key={kit.id} kit={kit} onClose={() => dialogRef.current?.close()} onAdded={onAdded} /> : null}
     </dialog>
   );
 }
 
 function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose: () => void; onAdded: () => void }) {
   const [imageIndex, setImageIndex] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const { shippingTimeline, shippingMessage } = useCart();
-  const { preview, purchasable, startEnquiry, cycleSequence } = useCampaignShop();
+  const { preview, purchasable, startEnquiry, cycleSequence, kits, openKit } = useCampaignShop();
   const purchase = useKitPurchase(kit);
   const image = kit.images[imageIndex] ?? kit.images[0];
   const quote = purchase.quote!;
@@ -73,16 +74,17 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
         </button>
       </div>
 
+      <p className="px-4 py-2 text-xs text-ink-700">MOQ {purchase.minimum} pieces. GST, delivery and selected branding are additional; full total shown before payment.</p>
       <div className="grid overflow-y-auto sm:grid-cols-[1fr_1.1fr]">
         {/* Gallery */}
         <div className="bg-white p-4 sm:p-6">
-          <div className="relative aspect-square overflow-hidden rounded-xl bg-white">
+          <button type="button" aria-label={zoomed ? "Zoom out product image" : "Zoom product image"} aria-pressed={zoomed} onClick={() => setZoomed(!zoomed)} className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-xl bg-white">
             {image ? (
-              <Image src={image.url} alt={image.alt} fill sizes="(min-width: 640px) 30rem, 100vw" className="object-contain" />
+              <Image src={image.url} alt={image.alt} fill sizes="(min-width: 640px) 30rem, 100vw" className={`object-contain transition-transform ${zoomed ? "scale-150" : ""}`} />
             ) : (
               <span className="absolute inset-0 grid place-items-center text-sm text-ink-600">Image coming soon</span>
             )}
-          </div>
+          </button>
           {kit.images.length > 1 ? (
             <div className="mt-3 flex gap-2 overflow-x-auto" role="group" aria-label="Kit images">
               {kit.images.map((candidate, index) => (
@@ -94,7 +96,7 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
                   aria-pressed={index === imageIndex}
                   className={`relative size-16 shrink-0 overflow-hidden rounded-lg border-2 bg-white ${index === imageIndex ? "border-pine-800" : "border-transparent"}`}
                 >
-                  <Image src={candidate.url} alt="" fill sizes="4rem" className="object-contain" />
+                  <Image src={candidate.url} alt="" fill sizes="4rem" className="object-contain transition-transform hover:scale-150 focus:scale-150" />
                 </button>
               ))}
             </div>
@@ -261,6 +263,16 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
             >
               Bulk Enquiry
             </button>
+            <div className="mt-4 border-t border-line pt-4">
+              <h3 className="text-sm font-semibold text-pine-950">You may also like</h3>
+              <div className="mt-2 grid gap-2">
+                {kits.filter((candidate) => candidate.id !== kit.id).sort((a, b) => Number(b.band === kit.band) - Number(a.band === kit.band)).slice(0, 3).map((candidate) => (
+                  <button key={candidate.id} type="button" onClick={() => openKit(candidate.id)} className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-line bg-white px-3 py-2 text-left text-xs hover:border-pine-800">
+                    <span>{candidate.name}</span><strong>{formatInr(candidate.offerPrice)}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

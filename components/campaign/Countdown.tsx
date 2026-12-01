@@ -41,6 +41,8 @@ export default function Countdown({
   const [remaining, setRemaining] = useState(() => target - new Date(serverNow).getTime());
 
   useEffect(() => {
+    refreshed.current = false;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     if (skew.current === null) skew.current = new Date(serverNow).getTime() - Date.now();
     const tick = () => {
       const left = target - (Date.now() + (skew.current ?? 0));
@@ -51,18 +53,17 @@ export default function Countdown({
         refreshed.current = true;
         // Small delay so the first request after the boundary activates the
         // next cycle server-side before this page re-reads it.
-        setTimeout(() => router.refresh(), 1500);
+        refreshTimer = setTimeout(() => router.refresh(), 1500);
       }
     };
     tick();
     const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); clearTimeout(refreshTimer); };
   }, [inline, router, serverNow, target]);
 
   const parts = splitDuration(remaining);
   const units: [string, number][] = [
-    ["Days", parts.days],
-    ["Hours", parts.hours],
+    ["Hours", parts.days * 24 + parts.hours],
     ["Mins", parts.minutes],
     ["Secs", parts.seconds],
   ];

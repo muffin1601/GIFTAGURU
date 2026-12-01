@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formBoolean } from "@/lib/validations/form-boolean";
-import { KIT_BADGES, PRICE_BANDS } from "@/lib/campaign/engine";
+import { KIT_BADGES, PRICE_BANDS, campaignMinimum } from "@/lib/campaign/engine";
 
 /**
  * Admin input contracts for New Year Offers management. Every server action
@@ -131,7 +131,7 @@ export const kitFormSchema = z
     id: z.string().uuid(),
     name: z.string().trim().min(3).max(120),
     description: optionalText(600),
-    priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹99, ₹129 or ₹159."),
+    priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹99, ₹149 or ₹199."),
     offerPrice: z.coerce.number().positive("Offer price must be above zero.").max(100_000),
     originalPrice: optionalMoney,
     brandingCharge: optionalMoney,
@@ -146,10 +146,11 @@ export const kitFormSchema = z
     images: imageList,
     items: kitItemsJson,
   })
-  .refine((kit) => kit.offerPrice <= kit.priceBand, {
-    message: "The offer price cannot be above the kit's price band (a ₹99 kit must cost ₹99 or less).",
+  .refine((kit) => kit.offerPrice === kit.priceBand, {
+    message: "Selling price must match the selected offer band.",
     path: ["offerPrice"],
   })
+  .refine((kit) => kit.minOrderQuantity === campaignMinimum(kit.priceBand), { message: "MOQ must be 20 for 99, and 10 for 149 or 199.", path: ["minOrderQuantity"] })
   .refine((kit) => kit.originalPrice === null || kit.originalPrice > kit.offerPrice, {
     message: "The original price must be higher than the offer price, or left blank.",
     path: ["originalPrice"],
@@ -169,7 +170,7 @@ export function publishProblems(kit: Pick<KitFormInput, "items" | "images" | "of
 export const newKitSchema = z.object({
   campaignId: z.string().uuid(),
   name: z.string().trim().min(3).max(120),
-  priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹99, ₹129 or ₹159."),
+  priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹99, ₹149 or ₹199."),
 });
 
 export const planSchema = z.object({

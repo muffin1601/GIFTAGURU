@@ -28,6 +28,11 @@ export const leadSchema = z.object({
   /** Campaign attribution (e.g. New Year 2027 Mega Sale). Never contact data. */
   campaign: z
     .object({
+      name: z.string().trim().max(120).optional(),
+      popup: z.boolean().optional(),
+      marketingConsent: z.boolean().optional(),
+      landingUrl: z.string().url().max(500).optional(),
+      utm: z.record(z.string().regex(/^utm_(source|medium|campaign|content|term)$/), z.string().max(200)).optional(),
       slug: z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
       kitId: z.string().uuid().optional(),
       cycleSequence: z.number().int().positive().optional(),

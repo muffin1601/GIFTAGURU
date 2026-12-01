@@ -8,6 +8,8 @@ import { checkKitQuantity, formatInr, quoteKitOrder, type QuantityVerdict } from
 import { MAX_DIRECT_PURCHASE_QUANTITY, buildWhatsAppUrl } from "@/lib/config/store";
 import { useCart } from "@/components/cart/CartProvider";
 import { setCampaignSlug, trackCampaign } from "@/lib/campaign/track";
+import CampaignLeadPopup from "@/components/campaign/CampaignLeadPopup";
+import type { PopupSettings } from "@/lib/campaign/popup";
 import KitQuickView from "@/components/campaign/KitQuickView";
 import MiniCart from "@/components/campaign/MiniCart";
 import Countdown from "@/components/campaign/Countdown";
@@ -115,6 +117,7 @@ export default function CampaignShop({
   purchasable,
   cycleSequence,
   initialKitSlug,
+  popupSettings,
   children,
 }: {
   slug: string;
@@ -126,6 +129,7 @@ export default function CampaignShop({
   purchasable: boolean;
   cycleSequence: number | null;
   initialKitSlug?: string | null;
+  popupSettings: PopupSettings;
   children: React.ReactNode;
 }) {
   const kitById = useMemo(() => new Map(kits.map((kit) => [kit.id, kit])), [kits]);
@@ -207,6 +211,7 @@ export default function CampaignShop({
   return (
     <ShopContext.Provider value={value}>
       {children}
+      {!preview ? <CampaignLeadPopup settings={popupSettings} blocked={Boolean(openKitId) || cartOpen} image={kits[0]?.images[0]} /> : null}
       <KitQuickView kit={openKitData} onClose={() => setOpenKitId(null)} onAdded={() => setCartOpen(true)} />
       <MiniCart open={cartOpen} onClose={() => setCartOpen(false)} />
       {/* Sticky mobile purchase bar. Fixed height (4.5rem) is mirrored by the
@@ -214,7 +219,7 @@ export default function CampaignShop({
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-champagne-300/40 bg-pine-950/95 px-4 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 text-ivory backdrop-blur lg:hidden">
         {countdown && purchasable ? (
           <p className="mx-auto mb-1.5 max-w-xl text-center text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-champagne-300">
-            <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="Offer ends in" inline />
+            <Countdown endsAt={countdown.endsAt} serverNow={countdown.serverNow} label="Current Offer Cycle Ends In" inline />
           </p>
         ) : null}
         <div className="mx-auto flex max-w-xl items-center gap-3">
@@ -327,7 +332,7 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
   const router = useRouter();
   const cart = useCart();
   const { purchasable, cycleSequence, origin, slug } = useCampaignShop();
-  const minimum = kit ? Math.max(kit.minQuantity, cart.minOrderQuantity) : 1;
+  const minimum = kit ? kit.minQuantity : 1;
   const [quantity, setQuantity] = useState(initialQuantity ?? minimum);
   const [branding, setBranding] = useState(false);
   const [busy, setBusy] = useState<"add" | "buy" | null>(null);

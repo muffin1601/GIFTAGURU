@@ -249,7 +249,7 @@ function buildCartView(items: CartItemWithRelations[], settings: StoreSettings, 
         price,
         priceTiers,
         quantity: item.quantity,
-        minQuantity: Math.max(product.minOrderQuantity, settings.minOrderQuantity),
+        minQuantity: offer?.minQuantity ?? Math.max(product.minOrderQuantity, settings.minOrderQuantity),
         requiresSalesQuote: (productQuantities.get(product.id) ?? 0) > MAX_DIRECT_PURCHASE_QUANTITY,
         unitPrice,
         lineTotal: unitPrice * item.quantity + giftWrapTotal,
@@ -333,7 +333,8 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
     logoBranding: Boolean(input.customization?.logoBranding && offer && offer.brandingCharge !== null),
   };
 
-  const floor = Math.max(product.minOrderQuantity, settings.minOrderQuantity);
+  const floor = offer?.minQuantity ?? Math.max(product.minOrderQuantity, settings.minOrderQuantity);
+  if (offer && input.quantity !== undefined && input.quantity < floor) throw new CartError(`Minimum order is ${floor} pieces for this kit.`);
   const requested = Math.max(input.quantity ?? floor, floor);
   const key = customizationKey(requestedCustomization);
   const customization = normalizeCustomization(requestedCustomization);
@@ -351,6 +352,7 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
     ? Math.max(variant.inventory.quantityAvailable - variant.inventory.quantityReserved, 0)
     : 0;
   if (sellable <= 0) throw new CartError(`${product.name} is currently out of stock.`);
+  if (offer && sellable < floor) throw new CartError(`${product.name} has insufficient stock for its minimum order of ${floor} pieces.`);
 
   // The upsert is the whole point: the composite unique makes "add the same
   // line again" a quantity increment rather than a second row, atomically, so
@@ -405,7 +407,8 @@ export async function updateCartItemQuantity(lineId: string, quantity: number): 
 
   // Dropping below the minimum is treated as "remove", which is what the
   // decrement control at quantity == minimum is actually asking for.
-  const floor = Math.max(item.variant.product.minOrderQuantity, settings.minOrderQuantity);
+  const offer = (await getKitOffers([item.variant.product])).get(item.variant.product.id);
+  const floor = offer?.minQuantity ?? Math.max(item.variant.product.minOrderQuantity, settings.minOrderQuantity);
   if (quantity < floor) {
     if (quantity <= 0) return removeCartItem(lineId);
     throw new CartError(settings.minOrderQuantityMessage);

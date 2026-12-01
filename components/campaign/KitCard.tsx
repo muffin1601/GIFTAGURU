@@ -30,11 +30,11 @@ export default function KitCard({
 }) {
   const Heading = headingLevel === 4 ? "h4" : "h3";
   const { openKit, openCart, purchasable, startEnquiry, cycleSequence } = useCampaignShop();
-  const { addItem, minOrderQuantity } = useCart();
+  const { addItem, shippingCharge } = useCart();
   const router = useRouter();
   const [state, setState] = useState<{ busy: "add" | "buy" | null; error: string | null }>({ busy: null, error: null });
   const image = kit.images[0];
-  const minimum = Math.max(kit.minQuantity, minOrderQuantity);
+  const minimum = kit.minQuantity;
   const soldOut = kit.stock < minimum;
   const contents = kit.items.map((item) => (item.quantity > 1 ? `${item.quantity} × ${item.label}` : item.label));
 
@@ -53,7 +53,7 @@ export default function KitCard({
   }
 
   return (
-    <article data-kit-impression={kit.id} className="ny-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white">
+    <article id={`kit-${kit.id}`} data-kit-impression={kit.id} className="ny-card group relative flex h-full scroll-mt-32 flex-col overflow-hidden rounded-2xl border border-champagne-300/60 bg-white shadow-sm transition-shadow hover:shadow-lg">
       <button
         type="button"
         onClick={() => openKit(kit.id)}
@@ -66,13 +66,14 @@ export default function KitCard({
             alt={image.alt}
             fill
             sizes="(min-width: 1280px) 22rem, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 50vw"
-            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transform-none"
           />
         ) : (
           <span className="absolute inset-0 grid place-items-center text-sm text-ink-600">Image coming soon</span>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-pine-900 px-2.5 py-1 text-[0.7rem] font-bold text-champagne-200 sm:left-3 sm:top-3">₹{kit.band} Kit</span>
+        <span className="absolute left-2 top-2 rounded-full bg-pine-900 px-2.5 py-1 text-[0.7rem] font-bold text-champagne-200 sm:left-3 sm:top-3">₹{kit.band} New Year Special</span>
         {kit.discountPercent ? (
           <span className="absolute right-2 top-2 rounded-full bg-champagne-300 px-2.5 py-1 text-[0.7rem] font-bold text-pine-950 sm:right-3 sm:top-3">{kit.discountPercent}% off</span>
         ) : null}
@@ -82,6 +83,7 @@ export default function KitCard({
       </button>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {kit.isFeatured ? <p className="mb-1 text-xs font-semibold text-pine-700">Featured offer</p> : null}
         {kit.badges.length > 0 ? (
           <ul className="mb-1.5 flex flex-wrap gap-1" aria-label="Highlights">
             {kit.badges.slice(0, 2).map((badge) => (
@@ -105,6 +107,8 @@ export default function KitCard({
         </div>
         {kit.savingsPerUnit > 0 ? <p className="text-xs font-semibold text-pine-700">Save {formatInr(kit.savingsPerUnit)} per kit</p> : null}
 
+        <p className="mt-2 text-xs font-semibold text-pine-800">MOQ {minimum} pieces / Order from {formatInr(minimum * kit.offerPrice)}</p>
+        <p className="mt-1 text-[0.65rem] text-ink-600">GST extra. {shippingCharge === 0 ? "Delivery currently free." : "Delivery calculated at checkout."} Branding extra where priced.</p>
         <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.7rem] text-ink-600 sm:text-xs">
           <div className="flex gap-1"><dt className="sr-only">Stock</dt><dd className={soldOut ? "font-semibold text-red-700" : "text-ink-800"}>{soldOut ? "Out of stock" : kit.stock < 100 ? `${kit.stock} available` : "In stock"}</dd></div>
           {kit.brandingCharge !== null || kit.isCustomizable ? <div><dd>Logo branding</dd></div> : null}

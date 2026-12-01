@@ -69,7 +69,7 @@ export async function getCampaignAnalytics(campaignId: string): Promise<Campaign
       where k.campaign_id = ${campaignId}::uuid
       group by 1
       order by 1`,
-    prisma.lead.count({ where: { source: CAMPAIGN_LEAD_SOURCE } }),
+    prisma.lead.count({ where: { source: { in: [CAMPAIGN_LEAD_SOURCE, "Giftaguru New Year 2027 Offer Page"] } } }),
   ]);
 
   const events = Object.fromEntries(eventRows.map((row) => [row.event, row._count._all]));

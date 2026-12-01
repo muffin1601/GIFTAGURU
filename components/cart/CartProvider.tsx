@@ -137,7 +137,8 @@ export function CartProvider({
 
       async addItem(product, options) {
         const normalized = typeof options === "number" ? { quantity: options } : options ?? {};
-        const quantity = Math.max(normalized.quantity ?? minOrderQuantity, product.minQuantity, minOrderQuantity);
+        const minimum = product.category === "new-year-gifting-kits" ? product.minQuantity : Math.max(product.minQuantity, minOrderQuantity);
+        const quantity = Math.max(normalized.quantity ?? minimum, minimum);
 
         // No optimistic patch for adds: the line id is minted by the database,
         // and inventory may reject the add outright. The transition's `pending`

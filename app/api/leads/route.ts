@@ -5,6 +5,7 @@ import { leadSchema } from "@/lib/validations/lead";
 import { sendLeadEmails } from "@/lib/email/service";
 import { pushLeadToCrm } from "@/lib/crm";
 import { clientKey, consume, tooManyRequests } from "@/lib/rate-limit";
+import { campaignBand, campaignMinimum, kitUnitPrice } from "@/lib/campaign/engine";
 
 export async function POST(request: Request) {
   // Replaces a hand-rolled Map that was never pruned (one retained entry per
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     return tooManyRequests("Please wait a few seconds before submitting again.", limit.retryAfter);
   }
 
-  const payload = await request.json();
+  const payload = await request.json().catch(() => null);
   const parsed = leadSchema.safeParse(payload);
 
   if (!parsed.success) {
@@ -32,55 +33,77 @@ export async function POST(request: Request) {
     return NextResponse.json({ demo: true, message: "Lead validated. DATABASE_URL is not configured." });
   }
 
+  if (parsed.data.campaign?.kitId) {
+    const kit = await prisma.promoKit.findFirst({ where: { id: parsed.data.campaign.kitId, campaign: { slug: parsed.data.campaign.slug } } });
+    const band = kit ? campaignBand(kit.priceBand) : null;
+    if (!kit || !band) return NextResponse.json({ error: "Please select a valid campaign kit." }, { status: 400 });
+    const quantity = Number(parsed.data.quantity);
+    if (!Number.isInteger(quantity) || quantity < campaignMinimum(band)) return NextResponse.json({ error: `Minimum order for this kit is ${campaignMinimum(band)} pieces.` }, { status: 400 });
+    const estimatedValue = kitUnitPrice({ offerPrice: band, originalPrice: null, brandingCharge: kit.brandingCharge === null ? null : Number(kit.brandingCharge) }, parsed.data.brandingRequired) * quantity;
+    parsed.data.productId = kit.productId;
+    parsed.data.campaign.estimatedValue = estimatedValue;
+    parsed.data.totalBudget = String(estimatedValue);
+  }
+
   // Campaign forms are one tap from a double submit on mobile. The same
   // person enquiring about the same kit from the same campaign within ten
   // minutes is the same enquiry: answer with the original instead of creating
   // a second lead, a second sales email and a second CRM record.
-  if (parsed.data.campaign) {
-    const duplicate = await prisma.lead.findFirst({
-      where: {
-        email: parsed.data.email,
-        source: parsed.data.source,
-        productSlug: parsed.data.productSlug ?? null,
-        createdAt: { gte: new Date(Date.now() - 10 * 60_000) },
-      },
-      select: { id: true },
-    });
-    if (duplicate) {
-      return NextResponse.json({ id: duplicate.id, duplicate: true, message: "Thanks. We already have your enquiry and will be in touch shortly." });
-    }
-  }
+  const saved = await prisma.$transaction(async (tx) => {
+    if (parsed.data.campaign) {
+      // Serializes retries for this campaign/contact so concurrent requests
+      // cannot both pass the duplicate lookup and send two CRM notifications.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${parsed.data.source}), hashtext(${parsed.data.email}))`;
 
-  const lead = await prisma.lead.create({
-    data: {
-      type: parsed.data.type,
-      source: parsed.data.source,
-      name: parsed.data.name,
-      company: parsed.data.company,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      message: parsed.data.message,
-      productId: parsed.data.productId || null,
-      productName: parsed.data.productName,
-      productSlug: parsed.data.productSlug,
-      productUrl: parsed.data.productUrl,
-      collectionId: parsed.data.collectionId || null,
-      collectionName: parsed.data.collectionName,
-      quantity: parsed.data.quantity,
-      budget: parsed.data.budget,
-      totalBudget: parsed.data.totalBudget,
-      deliveryDate: parsed.data.deliveryDate ? new Date(parsed.data.deliveryDate) : null,
-      deliveryLocation: parsed.data.deliveryLocation,
-      brandingRequired: parsed.data.brandingRequired,
-      brandingOptions: parsed.data.brandingOptions,
-      logoUrl: parsed.data.logoUrl,
-      metadata: {
-        requirementType: parsed.data.requirementType ?? null,
-        productCode: parsed.data.productCode ?? null,
-        ...(parsed.data.campaign ? { campaign: parsed.data.campaign } : {}),
+      const duplicate = await tx.lead.findFirst({
+        where: {
+          email: parsed.data.email,
+          source: parsed.data.source,
+          productSlug: parsed.data.productSlug ?? null,
+          createdAt: { gte: new Date(Date.now() - 10 * 60_000) },
+        },
+        select: { id: true },
+      });
+      if (duplicate) {
+        return { lead: null, duplicateId: duplicate.id };
+      }
+    }
+
+    const lead = await tx.lead.create({
+      data: {
+        type: parsed.data.type,
+        source: parsed.data.source,
+        name: parsed.data.name,
+        company: parsed.data.company,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        message: parsed.data.message,
+        productId: parsed.data.productId || null,
+        productName: parsed.data.productName,
+        productSlug: parsed.data.productSlug,
+        productUrl: parsed.data.productUrl,
+        collectionId: parsed.data.collectionId || null,
+        collectionName: parsed.data.collectionName,
+        quantity: parsed.data.quantity,
+        budget: parsed.data.budget,
+        totalBudget: parsed.data.totalBudget,
+        deliveryDate: parsed.data.deliveryDate ? new Date(parsed.data.deliveryDate) : null,
+        deliveryLocation: parsed.data.deliveryLocation,
+        brandingRequired: parsed.data.brandingRequired,
+        brandingOptions: parsed.data.brandingOptions,
+        logoUrl: parsed.data.logoUrl,
+        metadata: {
+          requirementType: parsed.data.requirementType ?? null,
+          productCode: parsed.data.productCode ?? null,
+          ...(parsed.data.campaign ? { campaign: parsed.data.campaign } : {}),
+        },
       },
-    },
+    });
+
+    return { lead, duplicateId: null };
   });
+  if (!saved.lead) return NextResponse.json({ id: saved.duplicateId, duplicate: true, message: "Thanks. We already have your enquiry and will be in touch shortly." });
+  const lead = saved.lead;
 
   if (parsed.data.type === "bulk_order") {
     await prisma.bulkQuoteRequest.create({
@@ -117,6 +140,8 @@ export async function POST(request: Request) {
         parsed.data.campaign?.customization && `Customisation: ${parsed.data.campaign.customization}`,
         parsed.data.campaign?.cycleSequence && `Offer cycle: ${parsed.data.campaign.cycleSequence}`,
         `Source: ${parsed.data.source}`,
+        parsed.data.campaign?.popup && `Campaign attribution: ${JSON.stringify(parsed.data.campaign)}`,
+        parsed.data.campaign?.popup && `Submitted at: ${lead.createdAt.toISOString()}`,
       ].filter(Boolean).join(" | "),
     }),
   ]);

@@ -10,7 +10,17 @@
 /** Occasion tag on every campaign kit product; storefront listings exclude it. */
 export const PROMO_KIT_TAG = "promo-kit";
 
-export const PRICE_BANDS = [99, 129, 159] as const;
+export const PRICE_BANDS = [99, 149, 199] as const;
+export function campaignMinimum(price: number): number {
+  return price === 99 ? 20 : 10;
+}
+
+/** Supports existing rows while the additive migration is being applied. */
+export function campaignBand(price: number): PriceBand | null {
+  const band = price === 129 ? 149 : price === 159 ? 199 : price;
+  return isPriceBand(band) ? band : null;
+}
+
 export type PriceBand = (typeof PRICE_BANDS)[number];
 
 export const KIT_BADGES = ["new-arrival", "best-seller", "best-value", "customizable", "new-year-special"] as const;
@@ -30,14 +40,14 @@ export const BAND_COPY: Record<PriceBand, { title: string; tagline: string; desc
     tagline: "₹99 Kits",
     description: "Affordable gifting options for events, employees, students and promotional campaigns.",
   },
-  129: {
+  149: {
     title: "Best Value Gifts",
-    tagline: "₹129 Kits",
+    tagline: "₹149 Kits",
     description: "Practical and attractive gifting combinations.",
   },
-  159: {
+  199: {
     title: "Premium Value Gifts",
-    tagline: "₹159 Kits",
+    tagline: "₹199 Kits",
     description: "Elevated gifting combinations at affordable prices.",
   },
 };
