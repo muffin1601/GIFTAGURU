@@ -16,7 +16,7 @@ import { PRICE_BANDS, cycleCopy, formatInr, formatIst } from "@/lib/campaign/eng
 import type { StoreSettings } from "@/lib/data/store-settings";
 import { breadcrumbSchema, faqPageSchema } from "@/lib/seo/schema";
 import { siteUrl } from "@/lib/env";
-import { MAX_DIRECT_PURCHASE_QUANTITY, STORE_CONTACT } from "@/lib/config/store";
+import { STORE_CONTACT } from "@/lib/config/store";
 
 const PATH = newYearCampaign.path;
 
@@ -140,7 +140,7 @@ export default function CampaignLanding({
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-pine-700">Bulk orders &amp; branding</p>
               <h2 id="enquiry-title" className="mt-2 font-display text-3xl text-pine-950 sm:text-4xl">Request a Bulk Quotation</h2>
               <p className="mt-3 text-sm leading-6 text-ink-700">
-                Ordering more than {MAX_DIRECT_PURCHASE_QUANTITY} kits, need logo branding, or want a custom combination? Tell us what you need and our corporate gifting team will reply with availability and pricing.
+                Need logo branding or a custom gifting combination? Tell us what you need and our corporate gifting team will reply with availability and pricing.
               </p>
               <ul className="mt-5 space-y-2 text-sm text-ink-800">
                 <li>Call <a className="link-underline" href={`tel:${STORE_CONTACT.phoneHref}`}>{STORE_CONTACT.phone}</a></li>
@@ -284,7 +284,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
   // Only services the store demonstrably runs today. Taxes and delivery
   // charges are deliberately shown at checkout only (business decision).
   const items = [
-    { Icon: Package, title: "Corporate bulk orders", body: `Order up to ${MAX_DIRECT_PURCHASE_QUANTITY} kits online, or get a quotation for larger quantities.` },
+    { Icon: Package, title: "Corporate bulk orders", body: "Explore ready-to-order kits or request a quotation for your team." },
     { Icon: Palette, title: "Custom logo branding", body: "Logo branding on customisable kits, priced upfront where shown or on enquiry." },
     { Icon: CreditCard, title: "Secure online payments", body: "Checkout through Razorpay. Card details never touch our servers." },
     { Icon: Truck, title: "Delivery across India", body: `${settings.shippingMessage}. ${settings.shippingTimeline}.` },
@@ -320,11 +320,11 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
     : "When the offer ends, kits are no longer sold at offer prices. Your cart flags any kit that is no longer on offer before checkout, so you are never charged a price you were not shown.";
 
   return [
-    { question: "What are the New Year offer prices and minimum quantities?", answer: "Kits cost Rs 99 with MOQ 20 (Rs 1,980), Rs 149 with MOQ 10 (Rs 1,490), or Rs 199 with MOQ 10 (Rs 1,990). These minimum order values exclude GST, delivery and any selected branding." },
-    { question: "Are GST and delivery included in the offer price?", answer: `GST at ${settings.gstRatePercent}% is additional. ${settings.shippingCharge === 0 ? "Delivery is currently free under the store shipping settings." : `Delivery is ${formatInr(settings.shippingCharge)} below ${formatInr(settings.freeShippingThreshold)}; orders meeting that threshold qualify for free shipping.`} Selected branding and gift wrap are additional. Checkout displays the full total before payment.` },
+    { question: "How can I compare New Year gifting offers?", answer: "Browse the offers, compare kit contents and product images, and open Quick View for a closer look at your favourites." },
+    { question: "Where can I review my order details?", answer: "Your cart and checkout show the order requirements and full price breakdown before payment." },
     { question: "How do I pay for New Year gifts?", answer: "Use the cart and sign in to checkout through Razorpay. Available payment methods appear in the payment window. For a quotation, contact our team before paying." },
     { question: "When will my bulk gifts be delivered?", answer: `${settings.shippingTimeline}. Share your delivery PIN code, quantity and required date for confirmation before placing a time-sensitive order. Branding approval can affect preparation time.` },
-    { question: "Can I mix different kits in one order?", answer: "Yes. Add several kits to your cart, observing the minimum quantity for each selected kit. Quick View shows its contents and calculates your selected quantity before you add it." },
+    { question: "Can I mix different kits in one order?", answer: "Yes. Add several kits to your cart, then review your selected quantities in the cart before proceeding to checkout." },
     {
       question: "What is included in the gifting kits?",
       answer: "Each kit lists its contents on its card and in Quick View. Review the item quantities and available photographs; ask our team to clarify any details before ordering.",
@@ -339,7 +339,7 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
     },
     {
       question: "How can I place a bulk order?",
-      answer: `Add kits to your cart and pay online for up to ${MAX_DIRECT_PURCHASE_QUANTITY} of each kit. For larger quantities, branding or several delivery locations, use the bulk quotation form, WhatsApp us, or call ${STORE_CONTACT.phone}.`,
+      answer: `Choose your kits and review your order at checkout. For custom requirements, use the bulk quotation form, WhatsApp us, or call ${STORE_CONTACT.phone}.`,
     },
     { question: "What happens when the current offer expires?", answer: expiry },
     {

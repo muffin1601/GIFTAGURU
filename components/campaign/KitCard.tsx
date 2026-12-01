@@ -30,7 +30,7 @@ export default function KitCard({
 }) {
   const Heading = headingLevel === 4 ? "h4" : "h3";
   const { openKit, openCart, purchasable, startEnquiry, cycleSequence } = useCampaignShop();
-  const { addItem, shippingCharge } = useCart();
+  const { addItem } = useCart();
   const router = useRouter();
   const [state, setState] = useState<{ busy: "add" | "buy" | null; error: string | null }>({ busy: null, error: null });
   const image = kit.images[0];
@@ -107,8 +107,6 @@ export default function KitCard({
         </div>
         {kit.savingsPerUnit > 0 ? <p className="text-xs font-semibold text-pine-700">Save {formatInr(kit.savingsPerUnit)} per kit</p> : null}
 
-        <p className="mt-2 text-xs font-semibold text-pine-800">MOQ {minimum} pieces / Order from {formatInr(minimum * kit.offerPrice)}</p>
-        <p className="mt-1 text-[0.65rem] text-ink-600">GST extra. {shippingCharge === 0 ? "Delivery currently free." : "Delivery calculated at checkout."} Branding extra where priced.</p>
         <dl className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.7rem] text-ink-600 sm:text-xs">
           <div className="flex gap-1"><dt className="sr-only">Stock</dt><dd className={soldOut ? "font-semibold text-red-700" : "text-ink-800"}>{soldOut ? "Out of stock" : kit.stock < 100 ? `${kit.stock} available` : "In stock"}</dd></div>
           {kit.brandingCharge !== null || kit.isCustomizable ? <div><dd>Logo branding</dd></div> : null}

@@ -74,7 +74,6 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
         </button>
       </div>
 
-      <p className="px-4 py-2 text-xs text-ink-700">MOQ {purchase.minimum} pieces. GST, delivery and selected branding are additional; full total shown before payment.</p>
       <div className="grid overflow-y-auto sm:grid-cols-[1fr_1.1fr]">
         {/* Gallery */}
         <div className="bg-white p-4 sm:p-6">

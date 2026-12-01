@@ -487,6 +487,7 @@ export default function CheckoutClient({
                 {item.personalizationText ? <p className="text-xs text-ink-500">Text: {item.personalizationText}</p> : null}
                 {item.logoFileName ? <p className="text-xs text-ink-500">Logo: {item.logoFileName}</p> : null}
                 {item.giftWrap ? <p className="text-xs text-ink-500">Gift wrap: {formatPrice(giftWrapPrice)}</p> : null}
+                {item.offer ? <p className="mt-1 text-xs text-ink-500">Minimum order: {item.minQuantity} kits. Product value from {formatPrice(item.offer.offerPrice * item.minQuantity)}.</p> : null}
                 {item.logoBranding && item.offer?.brandingCharge != null ? (
                   <p className="text-xs text-ink-500">Logo branding: {formatPrice(item.offer.brandingCharge)} / kit (included above)</p>
                 ) : null}
