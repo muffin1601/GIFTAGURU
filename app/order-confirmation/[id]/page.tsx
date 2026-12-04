@@ -9,6 +9,9 @@ import { isDatabaseConfigured } from "@/lib/env";
 import { formatPrice } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo/metadata";
 import PurchaseTracker from "@/components/analytics/PurchaseTracker";
+import OrderProgress from "@/components/orders/OrderProgress";
+import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
+import { getOrderProgress } from "@/lib/orders/progress";
 
 export function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   return params.then(({ id }) =>
@@ -50,6 +53,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
           paymentStatus: true,
           deliveryStatus: true,
           createdAt: true,
+          statusHistory: { orderBy: { createdAt: "asc" }, select: { toStatus: true, toPaymentStatus: true, toDeliveryStatus: true, createdAt: true } },
           items: {
             select: {
               id: true, productName: true, productCode: true, variantName: true, unitPrice: true, quantity: true, lineTotal: true,
@@ -98,7 +102,10 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
               </div>
             </div>
 
-            <ul className="mt-5 space-y-2 text-sm">
+            <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
+            <LiveOrderRefresh active={!getOrderProgress({ ...order, history: order.statusHistory }).final} />
+
+            <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4">
                   <span className="text-ink-700">
@@ -111,7 +118,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
             </ul>
 
             <div className="mt-4 flex justify-between gap-4 border-t border-line pt-4">
-              <span className="font-semibold text-navy-950">Total paid</span>
+              <span className="font-semibold text-navy-950">{order.paymentStatus === "paid" ? "Total paid" : "Order total"}</span>
               <span className="font-display text-xl text-navy-950">{formatPrice(Number(order.total))}</span>
             </div>
           </div>

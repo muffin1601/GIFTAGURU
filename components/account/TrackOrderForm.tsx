@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import OrderProgress from "@/components/orders/OrderProgress";
+import { getOrderProgress } from "@/lib/orders/progress";
 import StatusBadge from "@/components/account/StatusBadge";
 import { formatPrice } from "@/lib/utils";
 
@@ -27,6 +29,7 @@ interface TrackedOrder {
   total: number;
   createdAt: string;
   items: { productName: string; quantity: number; variant: { sku: string } | null }[];
+  statusHistory: { toStatus: string; toPaymentStatus: string | null; toDeliveryStatus: string | null; createdAt: string }[];
 }
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -41,6 +44,25 @@ export default function TrackOrderForm() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const lookup = useRef<string | null>(null);
+
+  // Live tracking: once an order is shown, re-check it every 20 seconds while
+  // the tab is visible (the endpoint allows 10 lookups a minute per client),
+  // until it reaches a state that can no longer change.
+  const live = order ? !getOrderProgress({ ...order, history: order.statusHistory }).final : false;
+  useEffect(() => {
+    if (!live) return;
+    const timer = window.setInterval(async () => {
+      if (document.visibilityState !== "visible" || !lookup.current) return;
+      try {
+        const response = await fetch(`/api/track-order?${lookup.current}`);
+        if (response.ok) setOrder((await response.json()) as TrackedOrder);
+      } catch {
+        /* Keep showing the last known state. */
+      }
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [live]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,6 +88,7 @@ export default function TrackOrderForm() {
         return;
       }
 
+      lookup.current = params.toString();
       setOrder(payload as TrackedOrder);
     } catch {
       setError("We couldn't reach the tracking service. Please try again in a moment.");
@@ -124,7 +147,10 @@ export default function TrackOrderForm() {
             </div>
           </div>
 
-          <ul className="mt-5 space-y-2 text-sm">
+          <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
+          {live ? <p className="type-meta mt-4">Updates automatically while this page is open.</p> : null}
+
+          <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
             {order.items.map((item, index) => (
               <li key={`${item.productName}-${index}`} className="text-ink-700">
                 {item.productName} &times; {item.quantity}

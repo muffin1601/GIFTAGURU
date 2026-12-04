@@ -35,7 +35,7 @@ export async function GET(request: Request) {
       total: true,
       createdAt: true,
       items: { select: { productName: true, quantity: true, variant: { select: { sku: true } } } },
-      statusHistory: { orderBy: { createdAt: "asc" }, select: { toStatus: true, toDeliveryStatus: true, createdAt: true } },
+      statusHistory: { orderBy: { createdAt: "asc" }, select: { toStatus: true, toPaymentStatus: true, toDeliveryStatus: true, createdAt: true } },
     },
   });
 

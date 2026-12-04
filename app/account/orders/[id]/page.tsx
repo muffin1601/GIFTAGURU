@@ -5,6 +5,9 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
+import OrderProgress from "@/components/orders/OrderProgress";
+import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
+import { getOrderProgress } from "@/lib/orders/progress";
 
 export default async function AccountOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,18 +28,12 @@ export default async function AccountOrderDetailPage({ params }: { params: Promi
         <section className="page-card p-6">
           <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Order tracking</p>
           <h1 className="mt-2 font-display text-4xl text-navy-950">{order.orderNumber}</h1>
-          <div className="mt-6 space-y-3">
-            <Timeline title="Order placed" detail={order.createdAt.toLocaleString("en-IN")} />
-            {order.statusHistory.map((entry) => (
-              <Timeline key={entry.id} title={entry.toStatus.replaceAll("_", " ")} detail={entry.createdAt.toLocaleString("en-IN")} />
-            ))}
-          </div>
+          <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
+          <LiveOrderRefresh active={!getOrderProgress({ ...order, history: order.statusHistory }).final} />
         </section>
         <aside className="page-card p-6">
           <h2 className="font-display text-2xl text-navy-950">Delivery</h2>
-          <p className="mt-4 text-sm">Order status: {order.status}</p>
-          <p className="text-sm">Delivery: {order.deliveryStatus}</p>
-          <p className="text-sm">Courier: {order.courierName ?? "Pending"}</p>
+                    <p className="text-sm">Courier: {order.courierName ?? "Pending"}</p>
           <p className="text-sm">Tracking: {order.trackingNumber ?? "Pending"}</p>
           {order.trackingUrl ? <Link href={order.trackingUrl} target="_blank" className="btn btn-primary mt-4">Track shipment</Link> : null}
           <h3 className="mt-6 font-semibold text-navy-950">Items</h3>
@@ -60,11 +57,3 @@ export default async function AccountOrderDetailPage({ params }: { params: Promi
   );
 }
 
-function Timeline({ title, detail }: { title: string; detail: string }) {
-  return (
-    <div className="hanna-soft border border-navy-950/10 bg-sunken p-4 text-sm">
-      <p className="font-semibold capitalize text-navy-950">{title}</p>
-      <p className="mt-1 text-ink-600">{detail}</p>
-    </div>
-  );
-}

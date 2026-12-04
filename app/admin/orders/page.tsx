@@ -4,6 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import PrintOrderDocuments from "@/components/admin/PrintOrderDocuments";
 import DeleteOrderButton from "@/components/admin/DeleteOrderButton";
+import ActionForm, { AdminSelect } from "@/components/admin/ActionForm";
+import { OrderProgressCompact } from "@/components/orders/OrderProgress";
+import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
+import { updateOrderStatusAction } from "@/lib/actions/admin";
+import { NEXT_ORDER_STATUS } from "@/lib/orders/progress";
 
 const orderStatuses: OrderStatus[] = ["pending", "confirmed", "processing", "ready_to_ship", "shipped", "out_for_delivery", "delivered", "cancelled", "refunded"];
 const paymentStatuses: PaymentStatus[] = ["pending", "paid", "failed", "refunded"];
@@ -44,6 +49,7 @@ export default async function AdminOrdersPage({
         user: { select: { fullName: true } },
         items: { select: { productName: true, variantName: true, productCode: true, quantity: true } },
         shipments: { include: { items: { select: { productName: true, quantity: true } } } },
+        statusHistory: { select: { toStatus: true, toPaymentStatus: true, toDeliveryStatus: true, createdAt: true } },
       },
     }),
     prisma.order.count({ where }),
@@ -51,6 +57,8 @@ export default async function AdminOrdersPage({
 
   return (
     <div className="space-y-6">
+      {/* New orders and payments confirmed by Razorpay appear without a reload. */}
+      <LiveOrderRefresh intervalMs={30_000} />
       <div>
         <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Sales</p>
         <h1 className="mt-2 font-display text-4xl text-navy-950">Orders</h1>
@@ -77,9 +85,8 @@ export default async function AdminOrdersPage({
                 <th className="px-4 py-3">Order ID</th>
                 <th className="px-4 py-3">Customer</th>
                 <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Payment</th>
-                <th className="px-4 py-3">Order</th>
-                <th className="px-4 py-3">Delivery</th>
+                <th className="px-4 py-3">Progress</th>
+                <th className="px-4 py-3">Update status</th>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
               </tr>
@@ -96,9 +103,24 @@ export default async function AdminOrdersPage({
                       <p className="text-ink-500">{order.phone}</p>
                     </td>
                     <td className="px-4 py-3">{formatPrice(Number(order.total))}</td>
-                    <td className="px-4 py-3">{order.paymentStatus}</td>
-                    <td className="px-4 py-3">{order.status}</td>
-                    <td className="px-4 py-3">{order.deliveryStatus}</td>
+                    <td className="px-4 py-3"><OrderProgressCompact order={{ ...order, history: order.statusHistory }} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex min-w-48 flex-col gap-2">
+                        {order.paymentStatus === "paid" && NEXT_ORDER_STATUS[order.status] ? (
+                          <ActionForm action={updateOrderStatusAction} submitLabel={`${NEXT_ORDER_STATUS[order.status]!.label} →`} className="space-y-1">
+                            <input type="hidden" name="orderId" value={order.id} />
+                            <input type="hidden" name="status" value={NEXT_ORDER_STATUS[order.status]!.status} />
+                          </ActionForm>
+                        ) : null}
+                        <details className="text-xs">
+                          <summary className="cursor-pointer text-ink-600">Change status…</summary>
+                          <ActionForm action={updateOrderStatusAction} submitLabel="Update" className="mt-2 space-y-2">
+                            <input type="hidden" name="orderId" value={order.id} />
+                            <AdminSelect name="status" defaultValue={order.status} options={orderStatuses} />
+                          </ActionForm>
+                        </details>
+                      </div>
+                    </td>
                     <td className="px-4 py-3">{order.createdAt.toLocaleDateString("en-IN")}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col items-start gap-2">

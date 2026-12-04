@@ -6,6 +6,9 @@ import { updateDeliveryAction, updateOrderStatusAction } from "@/lib/actions/adm
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { GIFT_WRAP_PRICE } from "@/lib/config/store";
+import OrderProgress from "@/components/orders/OrderProgress";
+import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
+import { NEXT_ORDER_STATUS, getOrderProgress } from "@/lib/orders/progress";
 
 const orderStatuses = ["pending", "confirmed", "paid", "processing", "ready_to_ship", "shipped", "out_for_delivery", "delivered", "fulfilled", "cancelled", "refunded"];
 const deliveryStatuses = ["pending", "ready_to_ship", "shipped", "out_for_delivery", "delivered", "failed", "returned", "cancelled"];
@@ -46,8 +49,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     return sum + (customization?.giftWrap ? Number(customization.giftWrapPrice ?? GIFT_WRAP_PRICE) : 0);
   }, 0);
 
+  const progress = getOrderProgress({ ...order, history: order.statusHistory });
+  const nextStep = order.paymentStatus === "paid" ? NEXT_ORDER_STATUS[order.status] : undefined;
+
   return (
     <div className="space-y-8">
+      {/* Picks up a payment confirmed by Razorpay while this page is open. */}
+      <LiveOrderRefresh active={progress.awaitingPayment} intervalMs={20_000} />
       <div>
         <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Order details</p>
         <h1 className="mt-2 font-display text-4xl text-navy-950">{order.orderNumber}</h1>
@@ -229,7 +237,24 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
         <aside className="space-y-6">
           <section className="panel p-5">
-            <h2 className="font-display text-xl text-navy-950">Update status</h2>
+            <h2 className="font-display text-xl text-navy-950">Order progress</h2>
+            <OrderProgress className="mt-4" order={{ ...order, history: order.statusHistory }} />
+            {nextStep ? (
+              <ActionForm action={updateOrderStatusAction} submitLabel={`${nextStep.label} →`} className="mt-5 space-y-3 border-t border-line pt-4">
+                <input type="hidden" name="orderId" value={order.id} />
+                <input type="hidden" name="status" value={nextStep.status} />
+                <AdminTextarea name="note" rows={2} placeholder="Note (optional)" />
+                <p className="text-xs text-ink-600">The customer is emailed and their tracking page updates.</p>
+              </ActionForm>
+            ) : progress.awaitingPayment ? (
+              <p className="mt-5 border-t border-line pt-4 text-sm text-ink-700">
+                Awaiting payment. The order is accepted automatically once Razorpay confirms the payment.
+              </p>
+            ) : null}
+          </section>
+
+          <section className="panel p-5">
+            <h2 className="font-display text-xl text-navy-950">Update status (manual)</h2>
             <ActionForm action={updateOrderStatusAction} submitLabel="Update order">
               <input type="hidden" name="orderId" value={order.id} />
               <AdminSelect name="status" defaultValue={order.status} options={orderStatuses} />
