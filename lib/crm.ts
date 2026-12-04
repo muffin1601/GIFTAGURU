@@ -36,7 +36,9 @@ export async function pushLeadToCrm(lead: CrmLead): Promise<boolean> {
         phone: clip(lead.phone, 30),
         location: clip(lead.location, 200),
         productCode: clip(lead.productCode, 100),
-        requirements: clip(lead.requirements, 5000),
+        // The live CRM files these under a shared web-portal endpoint, so tag
+        // the origin or GiftaGuru leads are indistinguishable from others.
+        requirements: clip(`[GiftaGuru] ${lead.requirements ?? ""}`, 5000),
       }),
       signal: AbortSignal.timeout(8000),
     });

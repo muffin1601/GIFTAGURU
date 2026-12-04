@@ -53,7 +53,9 @@ export async function POST(request: Request) {
     if (parsed.data.campaign) {
       // Serializes retries for this campaign/contact so concurrent requests
       // cannot both pass the duplicate lookup and send two CRM notifications.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${parsed.data.source}), hashtext(${parsed.data.email}))`;
+      // $executeRaw, not $queryRaw: pg_advisory_xact_lock returns `void`, which
+      // $queryRaw cannot deserialize -- it threw on every campaign lead.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${parsed.data.source}), hashtext(${parsed.data.email}))`;
 
       const duplicate = await tx.lead.findFirst({
         where: {
