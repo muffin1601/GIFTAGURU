@@ -206,9 +206,11 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
             <dl className="space-y-1.5 border-t border-line pt-3 text-sm">
               <Row term={`Kits (${purchase.quantity} × ${formatInr(kit.offerPrice)})`} value={formatInr(quote.productSubtotal)} />
               {quote.brandingTotal > 0 ? <Row term="Logo branding" value={formatInr(quote.brandingTotal)} /> : null}
+              {quote.gst > 0 ? <Row term="GST" value={formatInr(quote.gst)} /> : null}
+              <Row term="Shipping" value={quote.shipping > 0 ? formatInr(quote.shipping) : "Free"} />
               <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-semibold text-pine-950">
-                <dt>Order value</dt>
-                <dd className="tabular-nums">{formatInr(quote.subtotal)}</dd>
+                <dt>Total payable</dt>
+                <dd className="tabular-nums">{formatInr(quote.total)}</dd>
               </div>
               {quote.savings > 0 ? <p className="text-xs font-semibold text-pine-700">You save {formatInr(quote.savings)} on this order.</p> : null}
             </dl>

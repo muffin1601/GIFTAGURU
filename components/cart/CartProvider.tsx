@@ -43,6 +43,8 @@ export interface AddCartItemOptions {
   giftWrap?: boolean;
   /** Paid logo branding on a campaign kit (ignored for other products). */
   logoBranding?: boolean;
+  /** Set the product's cart quantity to exactly `quantity` (Buy Now) rather than adding to it. */
+  replace?: boolean;
 }
 
 interface CartContextValue extends StoreSettings {
@@ -154,6 +156,7 @@ export function CartProvider({
               giftWrap: Boolean(normalized.giftWrap),
               logoBranding: Boolean(normalized.logoBranding),
             },
+            replace: Boolean(normalized.replace),
           }),
         );
         if (!result.error) {

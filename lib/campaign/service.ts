@@ -13,7 +13,7 @@ import {
   discountPercent,
   isJustStarted,
   campaignBand,
-  campaignMinimum,
+  kitPricing,
   planNextCycle,
   savingsPerUnit,
   willRenew,
@@ -181,7 +181,7 @@ function asSpecs(value: unknown): { label: string; value: string }[] {
 function toStorefrontKit(row: KitRow): StorefrontKit | null {
   const band = campaignBand(row.priceBand);
   if (!band) return null;
-  const offerPrice = band;
+  const { offerPrice, minQuantity } = kitPricing(row.product.slug, band);
   const originalPrice = row.originalPrice === null ? null : Number(row.originalPrice);
   const inventory = row.product.variants[0]?.inventory;
   const stock = inventory ? Math.max(inventory.quantityAvailable - inventory.quantityReserved, 0) : 0;
@@ -197,7 +197,7 @@ function toStorefrontKit(row: KitRow): StorefrontKit | null {
     discountPercent: discountPercent({ offerPrice, originalPrice }),
     savingsPerUnit: savingsPerUnit({ offerPrice, originalPrice }),
     brandingCharge: row.brandingCharge === null ? null : Number(row.brandingCharge),
-    minQuantity: campaignMinimum(band),
+    minQuantity,
     stock,
     isCustomizable: row.product.isCustomizable,
     isFeatured: row.isFeatured,
@@ -526,7 +526,7 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
 
   const kits = await prisma.promoKit.findMany({
     where: { productId: { in: ids } },
-    include: { campaign: { include: { plans: { orderBy: { position: "asc" }, select: { id: true } } } }, planEntries: true },
+    include: { campaign: { include: { plans: { orderBy: { position: "asc" }, select: { id: true } } } }, planEntries: true, product: { select: { slug: true } } },
   });
   if (kits.length === 0) return offers;
 
@@ -578,8 +578,7 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
       cycleSequence: cycle?.sequence ?? null,
       eligible: reason === null,
       reason,
-      offerPrice: band,
-      minQuantity: campaignMinimum(band),
+      ...kitPricing(kit.product.slug, band),
       originalPrice: kit.originalPrice === null ? null : Number(kit.originalPrice),
       brandingCharge: kit.brandingCharge === null ? null : Number(kit.brandingCharge),
     });

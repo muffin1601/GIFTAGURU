@@ -11,6 +11,22 @@
 export const PROMO_KIT_TAG = "promo-kit";
 
 export const PRICE_BANDS = [99, 149, 199] as const;
+
+/**
+ * TEMPORARY TEST OVERRIDE (added 2026-12-04) -- REMOVE BEFORE THE SALE GOES LIVE.
+ * Charges this one kit a tiny price with a small MOQ so a real end-to-end
+ * payment can be tested cheaply. Applied to the storefront, cart and checkout
+ * (all read price/MOQ through kitPricing below), so shown == charged.
+ * To revert: empty this object.
+ */
+export const TEST_KIT_OVERRIDES: Record<string, { offerPrice: number; minQuantity: number }> = {
+  "new-year-2027-desk-calendar-focus-kit": { offerPrice: 10, minQuantity: 5 },
+};
+
+/** Offer price and MOQ for a kit: its band, unless a test override applies. */
+export function kitPricing(productSlug: string, band: number): { offerPrice: number; minQuantity: number } {
+  return TEST_KIT_OVERRIDES[productSlug] ?? { offerPrice: band, minQuantity: campaignMinimum(band) };
+}
 export function campaignMinimum(price: number): number {
   return price === 99 ? 20 : 10;
 }

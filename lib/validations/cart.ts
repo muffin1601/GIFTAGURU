@@ -29,6 +29,8 @@ export const addToCartSchema = z.object({
   // absurd quantity; stock is the real ceiling, applied in the service.
   quantity: z.number().int().positive().max(MAX_DIRECT_PURCHASE_QUANTITY, SALES_QUOTE_MESSAGE).optional(),
   customization: customizationSchema.optional(),
+  /** Buy Now: set this product's cart quantity to exactly `quantity` instead of adding to it. */
+  replace: z.boolean().optional(),
 });
 
 /**

@@ -73,9 +73,11 @@ export default function BudgetCalculator({ kits }: { kits: StorefrontKit[] }) {
           <Line term="Quantity" value={`${purchase.quantity}`} />
           <Line term="Product subtotal" value={formatInr(quote.productSubtotal)} />
           <Line term="Branding" value={quote.brandingTotal > 0 ? formatInr(quote.brandingTotal) : "–"} />
+          {quote.gst > 0 ? <Line term="GST" value={formatInr(quote.gst)} /> : null}
+          <Line term="Shipping" value={quote.shipping > 0 ? formatInr(quote.shipping) : "Free"} />
           <div className="flex items-baseline justify-between gap-4 border-t border-champagne-300 pt-3">
-            <dt className="font-semibold text-pine-950">Order value</dt>
-            <dd className="font-display text-3xl tabular-nums text-pine-950" aria-live="polite">{formatInr(quote.subtotal)}</dd>
+            <dt className="font-semibold text-pine-950">Total payable</dt>
+            <dd className="font-display text-3xl tabular-nums text-pine-950" aria-live="polite">{formatInr(quote.total)}</dd>
           </div>
           {quote.savings > 0 ? <Line term="Your savings" value={formatInr(quote.savings)} strong /> : null}
         </dl>

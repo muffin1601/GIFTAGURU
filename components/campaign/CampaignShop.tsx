@@ -375,7 +375,8 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
     if (!kit || !canBuy) return false;
     setBusy(intent);
     setMessage(null);
-    const result = await cart.addItem(kitAsProduct(kit), { quantity, logoBranding: branding && brandingOffered });
+    // Buy Now checks out exactly the quantity on screen; Add to Cart adds to it.
+    const result = await cart.addItem(kitAsProduct(kit), { quantity, logoBranding: branding && brandingOffered, replace: intent === "buy" });
     setBusy(null);
     if (result.error) {
       setMessage({ tone: "error", text: result.error });

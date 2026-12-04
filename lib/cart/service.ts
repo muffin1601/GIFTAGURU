@@ -315,6 +315,12 @@ export interface AddToCartInput {
   variantId?: string;
   quantity?: number;
   customization?: CartCustomization;
+  /**
+   * Buy Now semantics: the product ends up in the cart at exactly `quantity`
+   * (other lines of the same product are dropped) instead of being added on
+   * top of what an earlier click already put there.
+   */
+  replace?: boolean;
 }
 
 export async function addToCart(input: AddToCartInput): Promise<CartView> {
@@ -340,12 +346,20 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
   const customization = normalizeCustomization(requestedCustomization);
   const cartId = await ensureCart();
 
-  const existingQuantity = await prisma.cartItem.aggregate({
-    where: { cartId, variant: { productId: product.id } },
-    _sum: { quantity: true },
-  });
-  if ((existingQuantity._sum.quantity ?? 0) + requested > MAX_DIRECT_PURCHASE_QUANTITY) {
-    throw new CartError(SALES_QUOTE_MESSAGE);
+  const existingQuantity = input.replace
+    ? 0
+    : ((
+        await prisma.cartItem.aggregate({
+          where: { cartId, variant: { productId: product.id } },
+          _sum: { quantity: true },
+        })
+      )._sum.quantity ?? 0);
+  if (existingQuantity + requested > MAX_DIRECT_PURCHASE_QUANTITY) {
+    throw new CartError(
+      existingQuantity > 0
+        ? `You already have ${existingQuantity} of this in your cart. Online orders go up to ${MAX_DIRECT_PURCHASE_QUANTITY} per product - update the quantity in your cart, or contact our sales team for a custom quote.`
+        : SALES_QUOTE_MESSAGE,
+    );
   }
 
   const sellable = variant.inventory
@@ -362,6 +376,13 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
   // adds both land instead of one overwriting the other. Clamping to stock
   // therefore happens in a follow-up write.
   try {
+    if (input.replace) {
+      // Drop the product's other lines (e.g. a different branding choice) so
+      // checkout carries exactly the quantity the customer just picked.
+      await prisma.cartItem.deleteMany({
+        where: { cartId, variant: { productId: product.id }, NOT: { variantId: variant.id, customizationKey: key } },
+      });
+    }
     await prisma.cartItem.upsert({
       where: { cartId_variantId_customizationKey: { cartId, variantId: variant.id, customizationKey: key } },
       create: {
@@ -371,7 +392,7 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
         customizationKey: key,
         customization: customization as Prisma.InputJsonValue,
       },
-      update: { quantity: { increment: requested } },
+      update: input.replace ? { quantity: Math.min(requested, sellable) } : { quantity: { increment: requested } },
     });
   } catch (error) {
     logger.error("cart.add_failed", { productId: product.id, variantId: variant.id, message: errorMessage(error) });

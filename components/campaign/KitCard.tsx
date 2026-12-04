@@ -40,7 +40,7 @@ export default function KitCard({
 
   async function quickAdd(intent: "add" | "buy") {
     setState({ busy: intent, error: null });
-    const result = await addItem(kitAsProduct(kit), { quantity: minimum });
+    const result = await addItem(kitAsProduct(kit), { quantity: minimum, replace: intent === "buy" });
     setState({ busy: null, error: result.error ?? null });
     if (result.error) return;
     trackCampaign(intent === "buy" ? "buy_now" : "add_to_cart", { kitId: kit.id, band: kit.band, kitName: kit.name, value: kit.offerPrice * minimum, cycle: cycleSequence });
