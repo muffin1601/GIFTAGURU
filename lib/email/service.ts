@@ -192,19 +192,51 @@ export async function sendAdminNewOrderEmail(orderId: string) {
   const order = await getEmailOrder(orderId);
   if (!order) return null;
 
+  // Sent when checkout creates the order, before the customer pays, so it is
+  // labelled as awaiting payment. sendAdminPaymentReceivedEmail follows once
+  // the payment is captured, so the inbox separates real orders from
+  // abandoned checkouts.
   return sendTransactionalEmail({
     eventKey: `order:${orderId}:received:admin`,
     type: "admin_new_order",
     to: process.env.ADMIN_EMAIL || STORE_CONTACT.email,
-    subject: `New order ${order.orderNumber}`,
+    subject: `New order ${order.orderNumber} - ${formatNumber(order.total)} (awaiting payment)`,
     orderId,
-    html: adminNotificationTemplate("New order received", [
-      `Order: ${escapeHtml(order.orderNumber)}`,
-      `Customer: ${escapeHtml(order.email)} / ${escapeHtml(order.phone)}`,
-      `Amount: ${formatNumber(order.total)}`,
-      `Admin link: ${siteUrl()}/admin/orders/${encodeURIComponent(order.orderNumber)}`,
-    ]),
+    html: adminNotificationTemplate("New order placed - awaiting payment", adminOrderLines(order)),
   });
+}
+
+/** Admin notice that an order's payment was captured -- the order is real. */
+export async function sendAdminPaymentReceivedEmail(orderId: string) {
+  const order = await getEmailOrder(orderId);
+  if (!order) return null;
+
+  return sendTransactionalEmail({
+    eventKey: `order:${orderId}:paid:admin`,
+    type: "admin_order_paid",
+    to: process.env.ADMIN_EMAIL || STORE_CONTACT.email,
+    subject: `PAID: order ${order.orderNumber} - ${formatNumber(order.total)}`,
+    orderId,
+    html: adminNotificationTemplate("Payment received - ready to process", adminOrderLines(order)),
+  });
+}
+
+function adminOrderLines(order: EmailOrder) {
+  const address = order.shippingAddress ?? {};
+  const field = (key: string) => (typeof address[key] === "string" ? (address[key] as string).trim() : "");
+  const shipTo = [field("line1"), field("line2"), field("city"), field("state"), field("postalCode")].filter(Boolean).join(", ");
+
+  return [
+    `<strong>Order:</strong> ${escapeHtml(order.orderNumber)}`,
+    `<strong>Amount:</strong> ${formatNumber(order.total)} (payment: ${escapeHtml((order.paymentStatus ?? "pending").replaceAll("_", " "))})`,
+    `<strong>Customer:</strong> ${escapeHtml(field("name") || "N/A")}${field("company") ? ` (${escapeHtml(field("company"))})` : ""}`,
+    `<strong>Contact:</strong> ${escapeHtml(order.email)} / ${escapeHtml(order.phone)}`,
+    `<strong>Ship to:</strong> ${shipTo ? escapeHtml(shipTo) : "N/A"}`,
+    `<strong>Items:</strong><br>${(order.items ?? [])
+      .map((item) => `${escapeHtml(item.productName)} x ${item.quantity} = ${formatNumber(item.lineTotal)}`)
+      .join("<br>")}`,
+    `<strong>Admin link:</strong> ${siteUrl()}/admin/orders/${encodeURIComponent(order.orderNumber)}`,
+  ];
 }
 
 export async function sendBulkEnquiryEmail(enquiryId: string) {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { sendOrderStatusEmail } from "@/lib/email/service";
+import { sendAdminPaymentReceivedEmail, sendOrderStatusEmail } from "@/lib/email/service";
 import { logger } from "@/lib/logger";
 
 export async function markPaymentCaptured({
@@ -86,7 +86,10 @@ export async function markPaymentCaptured({
     });
   });
 
-  await sendOrderStatusEmail(payment.orderId, "payment_successful");
+  await Promise.all([
+    sendOrderStatusEmail(payment.orderId, "payment_successful"),
+    sendAdminPaymentReceivedEmail(payment.orderId),
+  ]);
   return updated;
 }
 
