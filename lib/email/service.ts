@@ -184,9 +184,22 @@ export async function sendOrderStatusEmail(orderId: string, status: string) {
     to: order.email,
     subject,
     orderId,
-    html: orderEmailTemplate(subject, "Your order status has been updated.", order),
+    html: orderEmailTemplate(subject, STATUS_EMAIL_INTRO[status] ?? "Your order status has been updated.", order),
   });
 }
+
+const STATUS_EMAIL_INTRO: Record<string, string> = {
+  payment_successful: "Payment received. Your order is accepted and our team will start preparing it.",
+  processing: "Your gifts are now being prepared.",
+  ready_to_ship: "Your order is packed and ready for courier pickup.",
+  shipped: "Your order has been shipped.",
+  out_for_delivery: "Your order is out for delivery and should arrive today.",
+  delivered: "Your order has been delivered. Thank you for gifting with Gifta Guru.",
+  cancelled:
+    "Your order has been cancelled. If you already paid, your refund will be processed to the original payment method within 5-7 working days.",
+  refunded: "Your refund has been issued to the original payment method. It may take a few working days to show in your account.",
+  payment_failed: "Your payment did not go through. If any amount was deducted, it is reversed automatically by your bank. You can place the order again from your cart.",
+};
 
 export async function sendAdminNewOrderEmail(orderId: string) {
   const order = await getEmailOrder(orderId);
@@ -218,6 +231,50 @@ export async function sendAdminPaymentReceivedEmail(orderId: string) {
     subject: `PAID: order ${order.orderNumber} - ${formatNumber(order.total)}`,
     orderId,
     html: adminNotificationTemplate("Payment received - ready to process", adminOrderLines(order)),
+  });
+}
+
+/** Admin notice that an order was cancelled, flagging any refund still owed. */
+export async function sendAdminOrderCancelledEmail(
+  orderId: string,
+  { by, reason, refundDue }: { by: "customer" | "admin"; reason?: string; refundDue: boolean },
+) {
+  const order = await getEmailOrder(orderId);
+  if (!order) return null;
+
+  return sendTransactionalEmail({
+    eventKey: `order:${orderId}:cancelled:admin`,
+    type: "admin_order_cancelled",
+    to: process.env.ADMIN_EMAIL || STORE_CONTACT.email,
+    subject: `CANCELLED${by === "customer" ? " by customer" : ""}: order ${order.orderNumber}${refundDue ? ` - refund ${formatNumber(order.total)} due` : ""}`,
+    orderId,
+    html: adminNotificationTemplate(`Order cancelled by ${by}`, [
+      reason ? `<strong>Reason:</strong> ${escapeHtml(reason)}` : "",
+      refundDue
+        ? `<strong>Refund due:</strong> ${formatNumber(order.total)}. Issue it from the Razorpay dashboard, then set the order to "refunded" in the admin panel.`
+        : "<strong>No refund needed:</strong> the order was not paid.",
+      "Stock for this order has been returned to inventory.",
+      ...adminOrderLines(order),
+    ].filter(Boolean)),
+  });
+}
+
+/** A payment was captured for an order that had already been cancelled. */
+export async function sendAdminLatePaymentEmail(orderId: string) {
+  const order = await getEmailOrder(orderId);
+  if (!order) return null;
+
+  return sendTransactionalEmail({
+    eventKey: `order:${orderId}:paid-after-cancel:admin`,
+    type: "admin_order_paid_after_cancel",
+    to: process.env.ADMIN_EMAIL || STORE_CONTACT.email,
+    subject: `REFUND DUE: payment received for cancelled order ${order.orderNumber} - ${formatNumber(order.total)}`,
+    orderId,
+    html: adminNotificationTemplate("Payment received for a cancelled order", [
+      `The customer cancelled this order, but their payment of ${formatNumber(order.total)} went through afterwards.`,
+      'Issue the refund from the Razorpay dashboard, then set the order to "refunded" in the admin panel.',
+      ...adminOrderLines(order),
+    ]),
   });
 }
 

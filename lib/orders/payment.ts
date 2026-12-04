@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { sendAdminPaymentReceivedEmail, sendOrderStatusEmail } from "@/lib/email/service";
+import { sendAdminLatePaymentEmail, sendAdminPaymentReceivedEmail, sendOrderStatusEmail } from "@/lib/email/service";
 import { logger } from "@/lib/logger";
 
 export async function markPaymentCaptured({
@@ -29,6 +29,38 @@ export async function markPaymentCaptured({
   if (!payment) throw new Error("Payment record not found.");
 
   if (payment.status === "captured" && payment.razorpayPaymentId === razorpayPaymentId) return payment;
+
+  // The customer cancelled while the payment was still in flight. The money is
+  // real, so record it, but keep the order cancelled (its stock reservation
+  // was already released) and tell the admin a refund is owed.
+  if (payment.order.status === "cancelled") {
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: payment.orderId,
+          fromStatus: "cancelled",
+          toStatus: "cancelled",
+          fromPaymentStatus: payment.order.paymentStatus,
+          toPaymentStatus: "paid",
+          note: "Payment received after the order was cancelled. Refund due.",
+        },
+      });
+      await tx.order.update({ where: { id: payment.orderId }, data: { paymentStatus: "paid" } });
+      return tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          razorpayPaymentId,
+          razorpaySignature,
+          webhookEventId,
+          status: "captured",
+          rawResponse: rawResponse ? JSON.parse(JSON.stringify(rawResponse)) : payment.rawResponse,
+        },
+      });
+    });
+    logger.warn("payment.captured_after_cancel", { orderId: payment.orderId, razorpayOrderId });
+    await sendAdminLatePaymentEmail(payment.orderId);
+    return updated;
+  }
 
   const updated = await prisma.$transaction(async (tx) => {
     for (const item of payment.order.items) {
@@ -137,7 +169,8 @@ export async function markPaymentFailed({
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    if (payment.order.paymentStatus !== "failed") {
+    // A cancelled order already released its reservation in cancelOrder.
+    if (payment.order.paymentStatus !== "failed" && payment.order.status !== "cancelled") {
       for (const item of payment.order.items) {
         if (!item.variantId) continue;
         await tx.$executeRaw`

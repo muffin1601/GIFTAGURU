@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
 import OrderProgress from "@/components/orders/OrderProgress";
 import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
-import { getOrderProgress } from "@/lib/orders/progress";
+import { CUSTOMER_CANCELLABLE_STATUSES, getOrderProgress } from "@/lib/orders/progress";
+import CancelOrderButton from "@/components/orders/CancelOrderButton";
 
 export default async function AccountOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,10 +31,18 @@ export default async function AccountOrderDetailPage({ params }: { params: Promi
           <h1 className="mt-2 font-display text-4xl text-navy-950">{order.orderNumber}</h1>
           <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
           <LiveOrderRefresh active={!getOrderProgress({ ...order, history: order.statusHistory }).final} />
+          {CUSTOMER_CANCELLABLE_STATUSES.includes(order.status) ? (
+            <CancelOrderButton orderNumber={order.orderNumber} paid={order.paymentStatus === "paid"} />
+          ) : ["ready_to_ship", "shipped", "out_for_delivery"].includes(order.status) ? (
+            <p className="mt-6 text-sm text-ink-600">
+              This order is already packed or on its way, so it can&apos;t be cancelled online.{" "}
+              <Link href="/contact" className="font-semibold text-navy-950 underline">Contact us</Link> and we&apos;ll help.
+            </p>
+          ) : null}
         </section>
         <aside className="page-card p-6">
           <h2 className="font-display text-2xl text-navy-950">Delivery</h2>
-                    <p className="text-sm">Courier: {order.courierName ?? "Pending"}</p>
+          <p className="text-sm">Courier: {order.courierName ?? "Pending"}</p>
           <p className="text-sm">Tracking: {order.trackingNumber ?? "Pending"}</p>
           {order.trackingUrl ? <Link href={order.trackingUrl} target="_blank" className="btn btn-primary mt-4">Track shipment</Link> : null}
           <h3 className="mt-6 font-semibold text-navy-950">Items</h3>

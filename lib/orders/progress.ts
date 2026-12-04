@@ -25,7 +25,21 @@ export const NEXT_ORDER_STATUS: Record<string, { status: string; label: string }
   ready_to_ship: { status: "shipped", label: "Mark shipped" },
   shipped: { status: "out_for_delivery", label: "Mark out for delivery" },
   out_for_delivery: { status: "delivered", label: "Mark delivered" },
+  // Only offered while payment_status is paid, i.e. a refund is still owed.
+  cancelled: { status: "refunded", label: "Mark refunded (after Razorpay refund)" },
 };
+
+/** Statuses a customer may cancel from themselves (mirrors lib/orders/cancel.ts). */
+export const CUSTOMER_CANCELLABLE_STATUSES = ["pending", "confirmed", "paid", "processing"];
+
+export const CANCEL_REASONS = [
+  "Ordered by mistake",
+  "Need to change items or quantity",
+  "Delivery date does not work for us",
+  "Found a better price",
+  "Event or requirement cancelled",
+  "Other",
+] as const;
 
 type When = Date | string;
 
@@ -100,10 +114,12 @@ export function getOrderProgress(order: OrderProgressInput): OrderProgress {
   }));
 
   let halted: OrderProgress["halted"] = null;
-  if (order.status === "cancelled" || order.deliveryStatus === "cancelled") {
-    halted = { title: "Order cancelled", detail: "This order was cancelled. Contact us if you have any questions." };
-  } else if (order.status === "refunded" || order.paymentStatus === "refunded") {
-    halted = { title: "Refunded", detail: "This order has been refunded." };
+  if (order.status === "refunded" || order.paymentStatus === "refunded") {
+    halted = { title: "Cancelled · Refunded", detail: "This order was cancelled and the refund has been issued to the original payment method." };
+  } else if ((order.status === "cancelled" || order.deliveryStatus === "cancelled") && order.paymentStatus === "paid") {
+    halted = { title: "Cancelled · Refund in progress", detail: "This order was cancelled. Your refund will be processed to the original payment method within 5-7 working days." };
+  } else if (order.status === "cancelled" || order.deliveryStatus === "cancelled") {
+    halted = { title: "Order cancelled", detail: "This order was cancelled. No payment was taken." };
   } else if (order.paymentStatus === "failed" && current === 0) {
     halted = { title: "Payment failed", detail: "The payment did not go through, so the order is on hold. You can place it again from your cart." };
   } else if (order.deliveryStatus === "failed" || order.deliveryStatus === "returned") {
@@ -113,7 +129,7 @@ export function getOrderProgress(order: OrderProgressInput): OrderProgress {
   return {
     steps,
     halted,
-    final: terminal || (halted !== null && halted.title !== "Delivery attempt failed"),
+    final: terminal || (halted !== null && halted.title !== "Delivery attempt failed" && halted.title !== "Cancelled · Refund in progress"),
     awaitingPayment: current === 0 && !halted,
   };
 }

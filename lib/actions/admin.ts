@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { logAdminAction } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { sendOrderStatusEmail } from "@/lib/email/service";
+import { cancelOrder } from "@/lib/orders/cancel";
 import { MIN_ORDER_QUANTITY } from "@/lib/config/store";
 
 const statusFlow = {
@@ -19,7 +20,7 @@ const statusFlow = {
   out_for_delivery: ["delivered"],
   delivered: ["refunded"],
   fulfilled: ["refunded"],
-  cancelled: [],
+  cancelled: ["refunded"],
   refunded: [],
 } as const;
 
@@ -108,6 +109,29 @@ export async function updateOrderStatusAction(_state: { error?: string; success?
     return { error: `Cannot change order from ${order.status} to ${parsed.data.status}.` };
   }
 
+  // Cancelling returns stock and flags any refund owed; shared with the
+  // customer's own cancel so both paths behave identically.
+  if (parsed.data.status === "cancelled" && order.status !== "cancelled") {
+    const result = await cancelOrder({ orderId: order.id, by: "admin", actorId: admin.id, reason: parsed.data.note });
+    if (!result.ok) return { error: result.error };
+    await logAdminAction(admin, {
+      action: "order.status_changed",
+      entityType: "order",
+      entityId: order.id,
+      before: { status: order.status },
+      after: { status: "cancelled", note: parsed.data.note, refundDue: result.refundDue },
+    });
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${order.orderNumber}`);
+    return {
+      success: result.refundDue
+        ? "Order cancelled and stock returned. A refund is due: issue it in Razorpay, then mark the order refunded."
+        : "Order cancelled and stock returned.",
+    };
+  }
+
+  const refunding = parsed.data.status === "refunded" && order.status !== "refunded";
+
   await prisma.$transaction([
     prisma.order.update({
       where: { id: order.id },
@@ -115,6 +139,7 @@ export async function updateOrderStatusAction(_state: { error?: string; success?
         status: parsed.data.status,
         deliveryStatus: statusToDelivery(parsed.data.status, order.deliveryStatus),
         deliveredAt: parsed.data.status === "delivered" ? new Date() : order.deliveredAt,
+        ...(refunding ? { paymentStatus: "refunded" as const } : {}),
       },
     }),
     prisma.orderStatusHistory.create({
@@ -122,6 +147,7 @@ export async function updateOrderStatusAction(_state: { error?: string; success?
         orderId: order.id,
         fromStatus: order.status,
         toStatus: parsed.data.status,
+        ...(refunding ? { fromPaymentStatus: order.paymentStatus, toPaymentStatus: "refunded" as const } : {}),
         fromDeliveryStatus: order.deliveryStatus,
         toDeliveryStatus: statusToDelivery(parsed.data.status, order.deliveryStatus),
         actorId: admin.id,
