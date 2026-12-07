@@ -10,7 +10,7 @@
 /** Occasion tag on every campaign kit product; storefront listings exclude it. */
 export const PROMO_KIT_TAG = "promo-kit";
 
-export const PRICE_BANDS = [99, 149, 199] as const;
+export const PRICE_BANDS = [89, 99, 149, 199] as const;
 
 /**
  * TEMPORARY TEST OVERRIDE (added 2026-12-04) -- REMOVE BEFORE THE SALE GOES LIVE.
@@ -28,7 +28,7 @@ export function kitPricing(productSlug: string, band: number): { offerPrice: num
   return TEST_KIT_OVERRIDES[productSlug] ?? { offerPrice: band, minQuantity: campaignMinimum(band) };
 }
 export function campaignMinimum(price: number): number {
-  return price === 99 ? 20 : 10;
+  return price === 89 || price === 99 ? 20 : 10;
 }
 
 /** Supports existing rows while the additive migration is being applied. */
@@ -51,6 +51,11 @@ export const BADGE_LABELS: Record<KitBadge, string> = {
 };
 
 export const BAND_COPY: Record<PriceBand, { title: string; tagline: string; description: string }> = {
+  89: {
+    title: "Everyday Notebook Offers",
+    tagline: "₹89 Notebooks",
+    description: "Colourful notebooks at our lowest bulk-gifting price for teams, events and giveaways.",
+  },
   99: {
     title: "Budget-Friendly Gifts",
     tagline: "₹99 Kits",

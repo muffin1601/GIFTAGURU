@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, Phone, Search, UserRound } from "lucide-react";
+import { Search, UserRound } from "lucide-react";
 import SocialIcon from "@/components/ui/SocialIcon";
 import Container from "@/components/ui/Container";
 import MobileNav from "@/components/layout/MobileNav";
@@ -61,19 +61,10 @@ export default async function Header() {
             ))}
           </nav>
           <div className="flex flex-wrap items-center justify-center gap-x-3">
-            <a href={`mailto:${STORE_CONTACT.email}`} className="inline-flex items-center gap-1.5 py-2 hover:text-gold-300">
-              <Mail className="size-3.5" aria-hidden="true" />
-              {STORE_CONTACT.email}
+            <a href={`https://wa.me/${STORE_CONTACT.whatsappNumber}`} aria-label="Chat with Gifta Guru on WhatsApp" className="inline-flex items-center gap-1.5 py-2 hover:text-gold-300">
+              <SocialIcon platform="whatsapp" className="size-4 text-[#25D366]" />
+              {STORE_CONTACT.phone}
             </a>
-            <div className="flex items-center gap-1">
-              <a href={`tel:${STORE_CONTACT.phoneHref}`} className="inline-flex items-center gap-1.5 py-2 hover:text-gold-300">
-                <Phone className="size-3.5" aria-hidden="true" />
-                {STORE_CONTACT.phone}
-              </a>
-              <a href={`https://wa.me/${STORE_CONTACT.whatsappNumber}`} aria-label="Chat with Gifta Guru on WhatsApp" className="inline-flex p-1.5 text-[#25D366] hover:text-white">
-                <SocialIcon platform="whatsapp" className="size-4" />
-              </a>
-            </div>
           </div>
         </Container>
       </div>
