@@ -110,7 +110,7 @@ export default async function CategoryPage({
       <section id="products" className="section">
         <Container>
           {products.length > 0 ? (
-            <div className="catalogue-grid grid sm:grid-cols-2 lg:grid-cols-4">
+            <div className="catalogue-grid grid grid-cols-2 lg:grid-cols-4">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

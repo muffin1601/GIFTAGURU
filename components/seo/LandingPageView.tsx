@@ -121,7 +121,7 @@ export default async function LandingPageView({
         {products.length > 0 ? (
           <section className="mt-16 border-t border-line pt-10">
             <h2 className="type-h2">Recommended gift sets</h2>
-            <div className="catalogue-grid mt-10 grid sm:grid-cols-2 lg:grid-cols-4">
+            <div className="catalogue-grid mt-10 grid grid-cols-2 lg:grid-cols-4">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

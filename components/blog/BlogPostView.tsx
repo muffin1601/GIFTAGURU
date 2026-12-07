@@ -62,7 +62,7 @@ export default async function BlogPostView({ post, related }: { post: BlogPost; 
             {products.length ? (
               <section className="mt-16 border-t border-line pt-10">
                 <p className="type-eyebrow">Shop the guide</p><h2 className="type-h2 mt-3">Relevant gift sets</h2>
-                <div className="catalogue-grid mt-8 grid sm:grid-cols-2">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
+                <div className="catalogue-grid mt-8 grid grid-cols-2">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
               </section>
             ) : null}
 

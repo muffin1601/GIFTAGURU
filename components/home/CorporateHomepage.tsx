@@ -204,7 +204,7 @@ export default async function CorporateHomepage({ afterHero }: { afterHero?: Rea
           <ArrowLink href="/shop">Browse all gifts</ArrowLink>
         </div>
         {products.length ? (
-          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {products.map((product) => <HomeProductCard key={product.id} product={product} />)}
           </div>
         ) : (

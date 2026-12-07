@@ -440,7 +440,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
         <section className="mt-16 border-t border-line pt-10">
           <h2 className="type-h2">Related products</h2>
-          <div className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-4">
             {related.filter((item) => item.slug !== product.slug).slice(0, 4).map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

@@ -55,7 +55,7 @@ export default async function SearchPage({
 
           <div className="mt-12">
             {products.length > 0 ? (
-              <><div className="flex items-end justify-between gap-6 border-b border-line pb-6"><div><p className="type-eyebrow">Search results</p><h2 className="type-h2 mt-2">{params.q ? `Gifts matching “${params.q}”` : "Explore corporate gifts"}</h2></div><p className="type-meta">{products.length} result{products.length === 1 ? "" : "s"}</p></div><div className="catalogue-grid mt-8 grid sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div></>
+              <><div className="flex items-end justify-between gap-6 border-b border-line pb-6"><div><p className="type-eyebrow">Search results</p><h2 className="type-h2 mt-2">{params.q ? `Gifts matching “${params.q}”` : "Explore corporate gifts"}</h2></div><p className="type-meta">{products.length} result{products.length === 1 ? "" : "s"}</p></div><div className="catalogue-grid mt-8 grid grid-cols-2 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div></>
             ) : (
               <div className="page-card mx-auto max-w-3xl p-10 text-center sm:p-14"><p className="font-script text-lg text-gold-700">No exact match</p><h2 className="type-h2 mt-3">Let us help build the right gift box</h2><p className="type-body mx-auto mt-4 max-w-xl">Try a broader keyword, browse the complete catalogue, or share your recipient and budget requirements for a curated recommendation.</p><div className="mt-7 flex flex-wrap justify-center gap-3"><Button href="/shop">Browse all gifts</Button><Button href="/bulk-enquiry" variant="secondary">Request a quote</Button></div></div>
             )}

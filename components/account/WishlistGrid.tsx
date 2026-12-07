@@ -33,7 +33,7 @@ export default function WishlistGrid({ entries }: { entries: WishlistEntry[] }) 
   }
 
   return (
-    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {entries.map((entry) => (
         <WishlistCard key={entry.product.id} entry={entry} />
       ))}
@@ -51,7 +51,7 @@ function WishlistCard({ entry }: { entry: WishlistEntry }) {
   const outOfStock = available <= 0;
 
   return (
-    <div className="panel flex flex-col p-5">
+    <div className="panel flex flex-col p-3 sm:p-5">
       <Link
         href={`/products/${product.slug}`}
         className="relative block aspect-square overflow-hidden border border-line bg-surface"
@@ -66,7 +66,7 @@ function WishlistCard({ entry }: { entry: WishlistEntry }) {
         ) : null}
       </Link>
 
-      <Link href={`/products/${product.slug}`} className="link-underline mt-4 font-display text-lg text-navy-950">
+      <Link href={`/products/${product.slug}`} className="link-underline mt-3 font-display text-base text-navy-950 sm:mt-4 sm:text-lg">
         {product.name}
       </Link>
       <p className="mt-1.5 text-sm font-semibold text-navy-950">
@@ -82,7 +82,7 @@ function WishlistCard({ entry }: { entry: WishlistEntry }) {
         ) : null}
       </div>
 
-      <div className="mt-auto flex items-center gap-3 pt-5">
+      <div className="mt-auto flex items-center gap-2 pt-4 sm:gap-3 sm:pt-5">
         <button
           type="button"
           // Out-of-stock items stay visible and removable, but can't be added:
@@ -92,7 +92,7 @@ function WishlistCard({ entry }: { entry: WishlistEntry }) {
             addItem(product);
             setAdded(true);
           }}
-          className="btn btn-primary flex-1 disabled:opacity-50"
+          className="btn btn-primary min-w-0 flex-1 px-2 text-xs disabled:opacity-50 sm:px-7 sm:text-[0.8125rem]"
         >
           {outOfStock ? "Unavailable" : added ? "Added to cart" : "Add to cart"}
         </button>
