@@ -13,7 +13,7 @@ import type { PopupSettings } from "@/lib/campaign/popup";
 import RecentlyViewed from "@/components/campaign/RecentlyViewed";
 import type { CampaignView, StorefrontKit } from "@/lib/campaign/service";
 import { newYearCampaign } from "@/lib/campaign/new-year";
-import { PRICE_BANDS, cycleCopy, formatInr, formatIst } from "@/lib/campaign/engine";
+import { OFFER_PACKET_CHARGE, OFFER_PACKET_SIZE, PRICE_BANDS, cycleCopy, formatInr, formatIst } from "@/lib/campaign/engine";
 import type { StoreSettings } from "@/lib/data/store-settings";
 import { breadcrumbSchema, faqPageSchema } from "@/lib/seo/schema";
 import { siteUrl } from "@/lib/env";
@@ -61,7 +61,7 @@ export default function CampaignLanding({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: "New Year 2027 Mega Gifting Sale",
-            description: "New Year 2027 corporate gifting kits, 2027 diaries and desk calendars for employees, clients and events.",
+            description: "New Year 2027 corporate gifting kits, 2027 diaries and notebooks for employees, clients and events.",
             url: `${base}${PATH}`,
             isPartOf: { "@type": "WebSite", url: base },
           },
@@ -278,7 +278,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
     { Icon: Package, title: "Corporate bulk orders", body: "Explore ready-to-order kits or request a quotation for your team." },
     { Icon: Palette, title: "Custom logo branding", body: "Logo branding on customisable kits, priced upfront where shown or on enquiry." },
     { Icon: CreditCard, title: "Secure online payments", body: "Checkout through Razorpay. Card details never touch our servers." },
-    { Icon: Truck, title: "Delivery across India", body: `${settings.shippingMessage}. ${settings.shippingTimeline}.` },
+    { Icon: Truck, title: "Delivery across India", body: `Offer kits ship at ${formatInr(OFFER_PACKET_CHARGE)} per packet of ${OFFER_PACKET_SIZE} pieces. ${settings.shippingTimeline}.` },
     { Icon: Headphones, title: "Customer support", body: `Call or WhatsApp ${STORE_CONTACT.phone}, or email ${STORE_CONTACT.email}.` },
     { Icon: BadgeCheck, title: "Clear kit contents", body: "Compare the listed items, quantities and product images before choosing your gifts." },
   ];
@@ -338,7 +338,7 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
       answer: "Yes. Use Bulk Enquiry on any kit or the form on this page. Include your quantity, delivery city and branding needs and our team can confirm availability and pricing.",
     },
     {
-      question: "Can 2027 diaries and calendars be personalised?",
+      question: "Can 2027 diaries and notebooks be personalised?",
       answer: "Many can. Personalisation options depend on the item, so share your artwork and preferences when you enquire and the team will confirm what is possible.",
     },
   ];

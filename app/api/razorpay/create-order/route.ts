@@ -258,7 +258,12 @@ async function handleCreateOrder(request: Request) {
   // free-shipping threshold is evaluated against each destination's own
   // subtotal -- three cities is three deliveries to pay for.
   const shipmentGroups = groupIntoShipments({
-    lines: lineItems.map((item) => ({ addressId: item.addressId, lineTotal: item.lineTotal, item })),
+    lines: lineItems.map((item) => ({
+      addressId: item.addressId,
+      lineTotal: item.lineTotal,
+      offerQuantity: item.offer ? item.quantity : undefined,
+      item,
+    })),
     addresses: new Map(
       savedAddresses.map((address) => [
         address.id,

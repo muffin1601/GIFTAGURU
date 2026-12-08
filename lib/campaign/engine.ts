@@ -13,15 +13,29 @@ export const PROMO_KIT_TAG = "promo-kit";
 export const PRICE_BANDS = [89, 99, 149, 199] as const;
 
 /**
- * TEMPORARY TEST OVERRIDE (added 2026-12-04) -- REMOVE BEFORE THE SALE GOES LIVE.
- * Charges this one kit a tiny price with a small MOQ so a real end-to-end
- * payment can be tested cheaply. Applied to the storefront, cart and checkout
- * (all read price/MOQ through kitPricing below), so shown == charged.
- * To revert: empty this object.
+ * Per-kit price/MOQ overrides keyed by product slug. Empty in normal running;
+ * the 2026-12-04 ₹10 payment-test override was removed with the calendar kits.
  */
-export const TEST_KIT_OVERRIDES: Record<string, { offerPrice: number; minQuantity: number }> = {
-  "new-year-2027-desk-calendar-focus-kit": { offerPrice: 10, minQuantity: 5 },
-};
+export const TEST_KIT_OVERRIDES: Record<string, { offerPrice: number; minQuantity: number }> = {};
+
+/**
+ * Calendars are withdrawn from the offer. Any kit whose slug or name mentions
+ * a calendar (either spelling) is hidden from the offer page and refused at
+ * cart and checkout. Code-level so it holds whatever the DB rows say.
+ */
+export function isCalendarKit(kit: { slug?: string | null; name?: string | null }): boolean {
+  return /calend[ae]r/i.test(`${kit.slug ?? ""} ${kit.name ?? ""}`);
+}
+
+/** Offer kits ship in packets of 10 pieces at a flat charge per packet started. */
+export const OFFER_PACKET_SIZE = 10;
+export const OFFER_PACKET_CHARGE = 160;
+
+/** Shipping for `quantity` offer-kit pieces: ₹160 per packet, 1–10 pcs = 1 packet. */
+export function offerPacketShipping(quantity: number): number {
+  const pieces = Math.max(0, Math.floor(quantity));
+  return Math.ceil(pieces / OFFER_PACKET_SIZE) * OFFER_PACKET_CHARGE;
+}
 
 /** Offer price and MOQ for a kit: its band, unless a test override applies. */
 export function kitPricing(productSlug: string, band: number): { offerPrice: number; minQuantity: number } {
@@ -259,8 +273,6 @@ export interface OrderQuoteInput {
   quantity: number;
   withBranding: boolean;
   gstRatePercent: number;
-  shippingCharge: number;
-  freeShippingThreshold: number;
 }
 
 export interface OrderQuote {
@@ -276,8 +288,8 @@ export interface OrderQuote {
 
 /**
  * Single-destination estimate using the exact formulas of the order route:
- * GST is rounded to the rupee on the subtotal, and shipping is waived once the
- * subtotal reaches the free-shipping threshold.
+ * GST is rounded to the rupee on the subtotal, and shipping is ₹160 per packet
+ * of 10 pieces (see offerPacketShipping).
  */
 export function quoteKitOrder(input: OrderQuoteInput): OrderQuote {
   const quantity = Math.max(0, Math.floor(input.quantity));
@@ -286,7 +298,7 @@ export function quoteKitOrder(input: OrderQuoteInput): OrderQuote {
   const subtotal = roundMoney(unitPrice * quantity);
   const brandingTotal = roundMoney(subtotal - productSubtotal);
   const gst = Math.round((subtotal * input.gstRatePercent) / 100);
-  const shipping = quantity === 0 || subtotal >= input.freeShippingThreshold ? 0 : input.shippingCharge;
+  const shipping = offerPacketShipping(quantity);
   return {
     unitPrice,
     productSubtotal,

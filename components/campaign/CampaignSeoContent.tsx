@@ -5,7 +5,7 @@ const sections = [
   {
     title: "Affordable New Year Corporate Gifts 2027",
     paragraphs: [
-      "Planning New Year gifts for clients and employees starts with a clear budget and a useful choice. Giftaguru’s New Year corporate gifts 2027 collection brings selected products and corporate gifting kits together on one page, so you can compare the contents, prices and presentation before ordering. Look for something that fits the recipient’s working day: a desk calendar for planning, a diary for meeting notes or a practical stationery combination when available in the current selection.",
+      "Planning New Year gifts for clients and employees starts with a clear budget and a useful choice. Giftaguru’s New Year corporate gifts 2027 collection brings selected products and corporate gifting kits together on one page, so you can compare the contents, prices and presentation before ordering. Look for something that fits the recipient’s working day: a diary for meeting notes, a notebook for planning or a practical stationery combination when available in the current selection.",
       "Affordable corporate gifts in India can serve several purposes, from welcoming a new team to thanking regular clients or preparing for a business event. Choose the kit for the occasion, rather than price alone. The product photographs and contents list help you understand the presentation, while Quick View lets you review the available images and order calculation without losing your place in the offers.",
     ],
   },
@@ -20,7 +20,7 @@ const sections = [
     title: "New Year Gifting Kits for Employees and Clients",
     paragraphs: [
       "New Year gift combos make it easier to choose related items together. For employee New Year gifts, think about everyday use, desk space and whether everyone should receive the same combination. For clients, consider how the gift will be presented and whether the recipient will use each item. Each card lists the included items; open Quick View for quantities, further photographs and any available specifications. The contents of the chosen kit, rather than a general category description, determine what you are ordering.",
-      "New Year diary and calendar gifts can suit teams that plan meetings, track appointments or prefer handwritten notes. Availability depends on the kits published in the current offer cycle. Browse the mixed grid to compare these with other promotional gifting products rather than assuming that every combination includes stationery. Recently viewed kits help you return to a shortlisted option as you explore.",
+      "New Year diary and notebook gifts can suit teams that plan meetings, track tasks or prefer handwritten notes. Availability depends on the kits published in the current offer cycle. Browse the mixed grid to compare these with other promotional gifting products rather than assuming that every combination includes stationery. Recently viewed kits help you return to a shortlisted option as you explore.",
     ],
   },
   {

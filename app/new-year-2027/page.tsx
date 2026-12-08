@@ -29,10 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
   // offer at them, so search snippets never advertise an ended price.
   const title = live && view!.startingPrice !== null
     ? `New Year Corporate Gifts 2027 from ${formatInr(view!.startingPrice)} | Giftaguru`
-    : "New Year Corporate Gifts 2027 | Gifting Kits, Diaries & Calendars | Giftaguru";
+    : "New Year Corporate Gifts 2027 | Gifting Kits, Diaries & Notebooks | Giftaguru";
   const description = live
-    ? `Explore affordable New Year 2027 corporate gifting kits from ${bands.map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")}. Discover customized employee gifts, diaries, calendars and bulk gifting offers at Giftaguru.`
-    : "Explore New Year 2027 corporate gifting kits, customized employee gifts, 2027 diaries and desk calendars, and bulk gifting offers at Giftaguru.";
+    ? `Explore affordable New Year 2027 corporate gifting kits from ${bands.map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")}. Discover customized employee gifts, diaries, notebooks and bulk gifting offers at Giftaguru.`
+    : "Explore New Year 2027 corporate gifting kits, customized employee gifts, 2027 diaries and notebooks, and bulk gifting offers at Giftaguru.";
   const image = `${siteUrl()}/new-year-2027-share.jpg`;
   const base = pageMetadata({ title, description, path: PATH, image, imageAlt: "New Year 2027 corporate gifting kits by Giftaguru" });
   return {
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "affordable corporate gifts India",
       "New Year employee gifts",
       "bulk New Year gifts",
-      "corporate diary and calendar gifts 2027",
+      "corporate diary and notebook gifts 2027",
     ],
     openGraph: {
       ...base.openGraph,

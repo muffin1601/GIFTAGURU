@@ -1,5 +1,7 @@
 import type { Address } from "@prisma/client";
 import type { StoreSettings } from "@/lib/data/store-settings";
+// Pure module (no I/O, no server-only), so client and server still share it.
+import { offerPacketShipping } from "@/lib/campaign/engine";
 
 /**
  * Groups order lines by destination and prices shipping per destination.
@@ -31,6 +33,8 @@ export interface ShipmentLine<T> {
   /** Null means "the order's primary address". */
   addressId: string | null;
   lineTotal: number;
+  /** Pieces, when the line is a New Year offer kit (packet-based shipping). */
+  offerQuantity?: number;
   item: T;
 }
 
@@ -41,6 +45,32 @@ export interface ShipmentGroup<T> {
   items: T[];
   subtotal: number;
   shippingTotal: number;
+}
+
+type ShippingSettings = Pick<StoreSettings, "freeShippingThreshold" | "shippingCharge">;
+
+/**
+ * Shipping for one destination. Offer-kit pieces ship at ₹160 per packet of
+ * 10 (counted across all offer lines to that destination); everything else
+ * keeps the store's flat charge with the free-shipping threshold, judged on
+ * the non-offer subtotal only.
+ */
+export function shippingForLines(
+  lines: { lineTotal: number; offerQuantity?: number }[],
+  settings: ShippingSettings,
+): number {
+  let offerPieces = 0;
+  let regularSubtotal = 0;
+  let hasRegular = false;
+  for (const line of lines) {
+    if (line.offerQuantity !== undefined) offerPieces += line.offerQuantity;
+    else {
+      hasRegular = true;
+      regularSubtotal += line.lineTotal;
+    }
+  }
+  const regular = !hasRegular || regularSubtotal >= settings.freeShippingThreshold ? 0 : settings.shippingCharge;
+  return regular + offerPacketShipping(offerPieces);
 }
 
 export function toAddressSnapshot(address: Address, company?: string): AddressSnapshot {
@@ -81,9 +111,10 @@ export function groupIntoShipments<T>({
   primaryLabel: string | null;
   /** Narrowed to the two fields that affect shipping, so the client preview
    *  can call this without constructing a full settings object. */
-  settings: Pick<StoreSettings, "freeShippingThreshold" | "shippingCharge">;
+  settings: ShippingSettings;
 }): ShipmentGroup<T>[] {
   const groups = new Map<string, ShipmentGroup<T>>();
+  const groupLines = new Map<string, ShipmentLine<T>[]>();
 
   for (const line of lines) {
     const resolved = line.addressId ? addresses.get(line.addressId) : undefined;
@@ -104,15 +135,16 @@ export function groupIntoShipments<T>({
         shippingTotal: 0,
       };
       groups.set(key, group);
+      groupLines.set(key, []);
     }
+    groupLines.get(key)!.push(line);
 
     group.items.push(line.item);
     group.subtotal += line.lineTotal;
   }
 
-  for (const group of groups.values()) {
-    group.shippingTotal =
-      group.subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingCharge;
+  for (const [key, group] of groups) {
+    group.shippingTotal = shippingForLines(groupLines.get(key)!, settings);
   }
 
   return [...groups.values()];

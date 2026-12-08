@@ -361,8 +361,6 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
         quantity,
         withBranding: branding && brandingOffered,
         gstRatePercent: cart.gstRatePercent,
-        shippingCharge: cart.shippingCharge,
-        freeShippingThreshold: cart.freeShippingThreshold,
       })
     : null;
   const verdict: QuantityVerdict = kit

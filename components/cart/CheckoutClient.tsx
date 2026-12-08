@@ -91,6 +91,7 @@ export default function CheckoutClient({
     lines: items.map((item) => ({
       addressId: item.addressId,
       lineTotal: item.lineTotal,
+      offerQuantity: item.offer ? item.quantity : undefined,
       item,
     })),
     addresses: new Map(

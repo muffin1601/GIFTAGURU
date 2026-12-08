@@ -10,6 +10,8 @@ import {
   kitUnitPrice,
   planNextCycle,
   quoteKitOrder,
+  offerPacketShipping,
+  isCalendarKit,
   savingsPerUnit,
   splitDuration,
   willRenew,
@@ -128,16 +130,30 @@ test("branding is added per unit only when chosen and offered", () => {
   assert.equal(kitUnitPrice({ ...kit, brandingCharge: null }, true), 99);
 });
 
-test("order quote uses checkout's formulas: GST rounded to the rupee, free shipping threshold", () => {
-  const quote = quoteKitOrder({ kit, quantity: 25, withBranding: true, gstRatePercent: 18, shippingCharge: 500, freeShippingThreshold: 50_000 });
+test("order quote uses checkout's formulas: GST rounded to the rupee, ₹160 per packet of 10", () => {
+  const quote = quoteKitOrder({ kit, quantity: 25, withBranding: true, gstRatePercent: 18 });
   assert.equal(quote.productSubtotal, 2475);
   assert.equal(quote.brandingTotal, 375);
   assert.equal(quote.subtotal, 2850);
   assert.equal(quote.gst, Math.round((2850 * 18) / 100)); // 513, as in create-order
-  assert.equal(quote.shipping, 500);
-  assert.equal(quote.total, 2850 + 513 + 500);
-  const free = quoteKitOrder({ kit, quantity: 99, withBranding: false, gstRatePercent: 18, shippingCharge: 0, freeShippingThreshold: 50_000 });
-  assert.equal(free.shipping, 0);
+  assert.equal(quote.shipping, 480); // 25 pcs = 3 packets
+  assert.equal(quote.total, 2850 + 513 + 480);
+  assert.equal(quoteKitOrder({ kit, quantity: 0, withBranding: false, gstRatePercent: 18 }).shipping, 0);
+});
+
+test("offer packet shipping: ₹160 per started packet of 10 pieces", () => {
+  assert.equal(offerPacketShipping(0), 0);
+  assert.equal(offerPacketShipping(1), 160);
+  assert.equal(offerPacketShipping(10), 160);
+  assert.equal(offerPacketShipping(11), 320);
+  assert.equal(offerPacketShipping(20), 320);
+  assert.equal(offerPacketShipping(99), 1600);
+});
+
+test("calendar kits are recognised by slug or name, either spelling", () => {
+  assert.equal(isCalendarKit({ slug: "new-year-2027-desk-calendar-focus-kit" }), true);
+  assert.equal(isCalendarKit({ slug: "x", name: "2027 Calender and Diary Set" }), true);
+  assert.equal(isCalendarKit({ slug: "new-year-2027-diary-and-pen-combo", name: "Diary and Pen Combo" }), false);
 });
 
 test("quantity rules mirror the cart service", () => {

@@ -10,7 +10,7 @@ for (const [price, minimum, subtotal] of [[99, 20, 1980], [149, 10, 1490], [199,
     assert.equal(campaignMinimum(price), minimum);
     assert.equal(checkKitQuantity({ quantity: minimum - 1, minimum: campaignMinimum(price), maxDirect: 99, available: 100 }).ok, false);
     assert.equal(checkKitQuantity({ quantity: minimum, minimum: campaignMinimum(price), maxDirect: 99, available: minimum - 1 }).ok, false);
-    const quote = quoteKitOrder({ kit: { offerPrice: price, originalPrice: null, brandingCharge: null }, quantity: minimum, withBranding: false, gstRatePercent: 18, shippingCharge: 99, freeShippingThreshold: 5000 });
+    const quote = quoteKitOrder({ kit: { offerPrice: price, originalPrice: null, brandingCharge: null }, quantity: minimum, withBranding: false, gstRatePercent: 18 });
     assert.equal(quote.productSubtotal, subtotal);
     assert.ok(quote.total > subtotal);
   });

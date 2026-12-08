@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import { cartItemUnitPrice, useCart } from "@/components/cart/CartProvider";
 import { MAX_DIRECT_PURCHASE_QUANTITY, SALES_QUOTE_MESSAGE } from "@/lib/config/store";
 import { formatPrice } from "@/lib/utils";
+import { shippingForLines } from "@/lib/checkout/shipments";
 
 export default function CartPageClient({ signedIn = false }: { signedIn?: boolean }) {
   const {
@@ -38,7 +39,10 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
   // Same formula as checkout and the server order route -- shipping and GST
   // only depend on the merchandise+gift-wrap subtotal, not the address, so
   // there's no reason to make the shopper wait until checkout to see them.
-  const shippingTotal = subtotal >= freeShippingThreshold ? 0 : shippingCharge;
+  const shippingTotal = shippingForLines(
+    items.map((item) => ({ lineTotal: item.lineTotal, offerQuantity: item.offer ? item.quantity : undefined })),
+    { freeShippingThreshold, shippingCharge },
+  );
   const gstTotal = Math.round((subtotal * gstRatePercent) / 100);
   const grandTotal = subtotal + shippingTotal + gstTotal;
 

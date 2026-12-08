@@ -11,6 +11,7 @@ import {
   campaignPhase,
   coversNow,
   discountPercent,
+  isCalendarKit,
   isJustStarted,
   campaignBand,
   kitPricing,
@@ -181,6 +182,8 @@ function asSpecs(value: unknown): { label: string; value: string }[] {
 function toStorefrontKit(row: KitRow): StorefrontKit | null {
   const band = campaignBand(row.priceBand);
   if (!band) return null;
+  // Calendars are withdrawn from the offer (page, banner price, admin preview).
+  if (isCalendarKit({ slug: row.product.slug, name: row.product.name })) return null;
   const { offerPrice, minQuantity } = kitPricing(row.product.slug, band);
   const originalPrice = row.originalPrice === null ? null : Number(row.originalPrice);
   const inventory = row.product.variants[0]?.inventory;
@@ -526,7 +529,7 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
 
   const kits = await prisma.promoKit.findMany({
     where: { productId: { in: ids } },
-    include: { campaign: { include: { plans: { orderBy: { position: "asc" }, select: { id: true } } } }, planEntries: true, product: { select: { slug: true } } },
+    include: { campaign: { include: { plans: { orderBy: { position: "asc" }, select: { id: true } } } }, planEntries: true, product: { select: { slug: true, name: true } } },
   });
   if (kits.length === 0) return offers;
 
@@ -564,7 +567,8 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
     const inCycle = Boolean(cycle) && (cycle!.planId === null || Boolean(planEntry));
 
     let reason: string | null = null;
-    if (campaign.status !== "published" || kit.status !== "published") reason = "This New Year offer is not available right now.";
+    if (isCalendarKit(kit.product)) reason = "Calendars are no longer part of the New Year offer.";
+    else if (campaign.status !== "published" || kit.status !== "published") reason = "This New Year offer is not available right now.";
     else if (!cycle) reason = "This New Year offer has ended.";
     else if (!inCycle) reason = "This kit is not part of the current offer cycle.";
 

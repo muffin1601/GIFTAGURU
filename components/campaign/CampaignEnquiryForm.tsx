@@ -48,8 +48,6 @@ export default function CampaignEnquiryForm() {
         quantity,
         withBranding: branding && kit.brandingCharge !== null,
         gstRatePercent: cart.gstRatePercent,
-        shippingCharge: cart.shippingCharge,
-        freeShippingThreshold: cart.freeShippingThreshold,
       }).subtotal
     : null;
 

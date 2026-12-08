@@ -37,7 +37,7 @@ const PRIMARY: AddressSnapshot = {
   country: "IN",
 };
 
-function build(lines: { addressId: string | null; lineTotal: number }[], saved: string[] = []) {
+function build(lines: { addressId: string | null; lineTotal: number; offerQuantity?: number }[], saved: string[] = []) {
   return groupIntoShipments({
     lines: lines.map((line) => ({ ...line, item: line })),
     addresses: new Map(saved.map((id) => [id, address(id)])),
@@ -141,4 +141,30 @@ test("an empty cart produces no groups and no shipping", () => {
   const groups = build([]);
   assert.equal(groups.length, 0);
   assert.equal(totalShipping(groups), 0);
+});
+
+test("offer kits ship at ₹160 per packet of 10, regular items keep the flat rule", () => {
+  // 25 offer pcs = 3 packets; regular 5,000 is under the threshold => +500.
+  const mixed = build([
+    { addressId: null, lineTotal: 2_475, offerQuantity: 25 },
+    { addressId: null, lineTotal: 5_000 },
+  ]);
+  assert.equal(totalShipping(mixed), 480 + 500);
+
+  // Offer-only: no flat charge, and the free-shipping threshold never waives packets.
+  const offerOnly = build([
+    { addressId: null, lineTotal: 60_000, offerQuantity: 10 },
+    { addressId: null, lineTotal: 1_000, offerQuantity: 1 },
+  ]);
+  assert.equal(totalShipping(offerOnly), 320); // 11 pcs = 2 packets
+
+  // Packets are counted per destination.
+  const split = build(
+    [
+      { addressId: "mumbai", lineTotal: 990, offerQuantity: 10 },
+      { addressId: null, lineTotal: 990, offerQuantity: 10 },
+    ],
+    ["mumbai"],
+  );
+  assert.equal(totalShipping(split), 320);
 });

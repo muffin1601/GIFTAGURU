@@ -50,7 +50,7 @@ export async function CampaignHomeBanner() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">New Year 2027 Mega Gifting Sale</p>
             <p className="mt-2 font-display text-3xl sm:text-4xl">{headline(flags.startingPrice)}</p>
-            <p className="mt-2 max-w-xl text-sm text-champagne-100/80">Ready-to-gift diaries, calendars and stationery kits for employees, clients and events.</p>
+            <p className="mt-2 max-w-xl text-sm text-champagne-100/80">Ready-to-gift diaries, notebooks and stationery kits for employees, clients and events.</p>
           </div>
           <span className="inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-champagne-300 px-6 font-semibold text-pine-950 sm:self-auto">
             Shop Offers <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
