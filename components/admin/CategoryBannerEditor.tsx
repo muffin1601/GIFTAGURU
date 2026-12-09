@@ -7,7 +7,7 @@ export default async function CategoryBannerEditor({ category }: { category?: Ba
   const categoryBanner = await getCategoryBanner(category);
   return (
     <>
-      {categoryBanner.imageUrl && <div className={`relative mt-3 max-w-xl overflow-hidden rounded-lg bg-sunken ${category ? "aspect-[2/1]" : "aspect-[8/3]"}`}>
+      {categoryBanner.imageUrl && <div className={`relative mt-3 max-w-xl overflow-hidden rounded-lg bg-sunken aspect-[8/3]`}>
         <Image src={categoryBanner.imageUrl} alt={categoryBanner.label} fill sizes="(min-width: 640px) 36rem, 90vw" className={category ? "object-cover" : "object-contain"} />
       </div>}
       <ActionForm key={category?.slug ?? ""} action={updateCategoryBannerAction} submitLabel="Save category banner" className="mt-4 grid gap-3 sm:grid-cols-2">

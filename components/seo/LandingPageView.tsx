@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import Container from "@/components/ui/Container";
+import HeroArch, { heroGridClass } from "@/components/ui/HeroArch";
 import ProductCard from "@/components/ui/ProductCard";
 import Button from "@/components/ui/Button";
 import JsonLd from "@/components/seo/JsonLd";
@@ -72,7 +72,7 @@ export default async function LandingPageView({
             <span className="text-navy-950">{content.h1}</span>
           </nav>
         </Container>
-        <Container className="grid gap-10 pb-16 pt-8 sm:pb-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(22rem,1.1fr)] lg:items-center lg:gap-16">
+        <Container className={`${heroGridClass} pb-14 pt-8 lg:pb-16`}>
           <div className="max-w-3xl">
             <span className="type-eyebrow">{config.label}</span>
             <h1 className="type-h1 mt-4">{content.h1}</h1>
@@ -83,16 +83,7 @@ export default async function LandingPageView({
               Request a Custom Quote
             </Button>
           </div>
-          <div className="hanna-arch-frame relative order-first aspect-[4/3] bg-surface lg:order-none">
-            <Image
-              src={hero.src}
-              alt={hero.alt}
-              fill
-              preload
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover object-center"
-            />
-          </div>
+          <HeroArch src={hero.src} alt={hero.alt} />
         </Container>
       </section>
 

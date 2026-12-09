@@ -55,7 +55,7 @@ export default function CorporateHeroSlider({ slides }: { slides: HeroSlide[] })
                 className={`absolute inset-0 focus-visible:outline-offset-[-4px] motion-safe:transition-opacity motion-safe:duration-500 ${current === index ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}>
                 <Image src={slide.src} alt="" fill preload={index === 0}
                   sizes="(min-width: 84rem) 78rem, (min-width: 64rem) calc(100vw - 6rem), (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
-                  className="object-contain" />
+                  className="object-cover" />
               </Link>
             ))}
           </div>

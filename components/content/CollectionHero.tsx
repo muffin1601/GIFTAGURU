@@ -36,7 +36,7 @@ export default async function CollectionHero({
         </nav>
 
         {imageUrl ? (
-          <div className="relative mt-4 aspect-[2/1] overflow-hidden lg:aspect-[5/2] rounded-2xl border border-line bg-sunken">
+          <div className="relative mt-4 aspect-[8/3] overflow-hidden rounded-xl bg-sunken sm:rounded-2xl">
             <Image
               src={imageUrl}
               alt={banner?.label || category.name}

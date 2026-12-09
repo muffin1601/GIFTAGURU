@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Container from "@/components/ui/Container";
+import HeroArch, { heroGridClass } from "@/components/ui/HeroArch";
 
 function headerImage(eyebrow: string | undefined, title: string) {
   const context = `${eyebrow ?? ""} ${title}`.toLowerCase();
@@ -61,23 +61,20 @@ export default function PageHeader({
           </nav>
         </Container>
       ) : null}
-      <Container className={`grid min-h-[27rem] gap-10 pb-14 lg:grid-cols-[minmax(0,0.88fr)_minmax(22rem,1.12fr)] lg:items-center lg:gap-16 lg:pb-16 ${breadcrumbs?.length ? "pt-8" : "pt-12 sm:pt-14 lg:pt-16"}`}>
+      <Container className={`${heroGridClass} pb-14 lg:pb-16 ${breadcrumbs?.length ? "pt-8" : "pt-12 sm:pt-14 lg:pt-16"}`}>
         <div className="relative z-10 flex max-w-3xl flex-col gap-4">
           {eyebrow && <span className="type-eyebrow">{eyebrow}</span>}
           <h1 className="type-h1 max-w-[12ch]">{title}</h1>
           {description && <p className="type-lead">{description}</p>}
           {actions ? <div className="mt-3 flex flex-wrap gap-3">{actions}</div> : null}
         </div>
-        <div className={`relative order-first mx-auto w-full lg:order-none ${square ? "max-w-[30rem]" : "max-w-[36rem]"}`}>
-          <div className={`hanna-arch-frame relative bg-surface ${square ? "aspect-square" : "aspect-[4/3]"}`}>
-            <Image src={image} alt={headerImageAlt(image)} fill preload sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-center" />
-          </div>
+        <HeroArch src={image} alt={headerImageAlt(image)} contain={square}>
           {square ? null : (
             <div className="absolute -bottom-5 -left-3 flex h-24 w-24 items-center justify-center rounded-full border border-gold-400 bg-navy-950 px-3 text-center font-script text-base leading-tight text-cream-100 shadow-[0_10px_40px_-5px_rgba(10,26,48,0.25)] sm:h-28 sm:w-28">
               Curated for business
             </div>
           )}
-        </div>
+        </HeroArch>
       </Container>
     </section>
   );

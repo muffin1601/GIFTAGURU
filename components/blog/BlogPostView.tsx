@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, UserRound } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
+import HeroArch, { heroGridClass } from "@/components/ui/HeroArch";
 import JsonLd from "@/components/seo/JsonLd";
 import ProductCard from "@/components/ui/ProductCard";
 import { breadcrumbSchema, blogPostingSchema, faqPageSchema } from "@/lib/seo/schema";
@@ -30,7 +30,7 @@ export default async function BlogPostView({ post, related }: { post: BlogPost; 
             <Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/blog">Gifting Guides</Link><span aria-hidden="true">/</span><span className="text-navy-950">{post.title}</span>
           </nav>
         </Container>
-        <Container className="grid gap-10 pb-14 pt-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 lg:pb-20">
+        <Container className={`${heroGridClass} pb-14 pt-8 lg:pb-16`}>
           <div>
             <p className="font-script text-lg text-gold-700">{post.category}</p>
             <h1 className="mt-4 font-display text-[clamp(2.75rem,6vw,5.75rem)] font-bold leading-[0.96] tracking-[-0.04em] text-navy-950">{post.title}</h1>
@@ -40,9 +40,7 @@ export default async function BlogPostView({ post, related }: { post: BlogPost; 
               <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-gold-600" strokeWidth={1.5} aria-hidden="true" /><time dateTime={post.publishedAt.toISOString()}>{dateFormat.format(post.publishedAt)}</time></span>
             </div>
           </div>
-          <div className="hanna-arch-frame relative order-first aspect-[4/3] bg-surface lg:order-none">
-            <Image src={post.featuredImageUrl} alt={post.featuredImageAlt} fill priority sizes="(min-width: 1024px) 52vw, 100vw" className="object-cover" />
-          </div>
+          <HeroArch src={post.featuredImageUrl} alt={post.featuredImageAlt} />
         </Container>
       </header>
 
