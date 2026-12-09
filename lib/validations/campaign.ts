@@ -131,7 +131,7 @@ export const kitFormSchema = z
     id: z.string().uuid(),
     name: z.string().trim().min(3).max(120),
     description: optionalText(600),
-    priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹89, ₹99, ₹149, ₹199 or ₹399."),
+    priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹89, ₹99, ₹149, ₹199 or ₹349."),
     offerPrice: z.coerce.number().positive("Offer price must be above zero.").max(100_000),
     originalPrice: optionalMoney,
     brandingCharge: optionalMoney,
@@ -170,7 +170,7 @@ export function publishProblems(kit: Pick<KitFormInput, "items" | "images" | "of
 export const newKitSchema = z.object({
   campaignId: z.string().uuid(),
   name: z.string().trim().min(3).max(120),
-  priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹89, ₹99, ₹149, ₹199 or ₹399."),
+  priceBand: z.coerce.number().refine((band) => (PRICE_BANDS as readonly number[]).includes(band), "Choose ₹89, ₹99, ₹149, ₹199 or ₹349."),
 });
 
 export const planSchema = z.object({

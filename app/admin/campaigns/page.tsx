@@ -288,7 +288,7 @@ export default async function AdminCampaignsPage() {
         <ActionForm action={createKitAction} submitLabel="Create draft kit" className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
           <input type="hidden" name="campaignId" value={campaign.id} />
           <label className={label}>New kit name<AdminInput name="name" required minLength={3} maxLength={120} placeholder="e.g. Desk Essentials Kit" /></label>
-          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue="99" options={["89", "99", "149", "199", "399"]} labels={{ "89": "₹89", "99": "₹99", "149": "₹149", "199": "₹199", "399": "₹399" }} /></label>
+          <label className={label}>Price band<AdminSelect name="priceBand" defaultValue="99" options={["89", "99", "149", "199", "349"]} labels={{ "89": "₹89", "99": "₹99", "149": "₹149", "199": "₹199", "349": "₹349" }} /></label>
         </ActionForm>
       </section>
 

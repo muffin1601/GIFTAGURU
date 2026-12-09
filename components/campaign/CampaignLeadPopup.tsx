@@ -73,7 +73,7 @@ export default function CampaignLeadPopup({ settings, blocked, image }: { settin
           <p className="text-xs font-semibold uppercase tracking-widest">New Year 2027</p>
           <p className="mt-3 font-display text-4xl">A thoughtful start.<br />An affordable gift.</p>
           {image ? <div className="relative mt-6 aspect-square overflow-hidden rounded-xl bg-white"><Image src={image.url} alt={image.alt} fill sizes="20rem" className="object-contain p-3" /></div> : null}
-          <p className="mt-4 text-sm">₹89 · ₹99 · ₹149 · ₹199 · ₹399 per kit</p>
+          <p className="mt-4 text-sm">₹89 · ₹99 · ₹149 · ₹199 · ₹349 per kit</p>
         </div>
         <div className="p-6 pt-14 sm:p-7 sm:pt-14">
           <h2 id="ny-lead-title" className="font-display text-2xl text-pine-950">{status === "success" ? "Thank you for your interest!" : settings.heading}</h2>

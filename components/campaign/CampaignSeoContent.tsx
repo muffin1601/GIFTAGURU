@@ -12,7 +12,7 @@ const sections = [
   {
     title: "Premium Corporate Gifts Starting at ₹99",
     paragraphs: [
-      "If you are comparing New Year gifts under ₹100 or corporate gifts under ₹100, the ₹99 tier offers a simple starting point for bulk planning. Explore the 149-rupee tier for corporate gifts under 150 rupees, the 199-rupee selection for corporate gifts under 200 rupees, or the 399-rupee executive diary and pen gift sets for corporate gifts under 400 rupees. Each tier brings together practical choices for different business gifting budgets. These are per-kit promotional prices for the listed selection, not prices for every item in the wider catalogue.",
+      "If you are comparing New Year gifts under ₹100 or corporate gifts under ₹100, the ₹99 tier offers a simple starting point for bulk planning. Explore the 149-rupee tier for corporate gifts under 150 rupees, the 199-rupee selection for corporate gifts under 200 rupees, or the 349-rupee executive notebook and pen gift sets for corporate gifts under 350 rupees. Each tier brings together practical choices for different business gifting budgets. These are per-kit promotional prices for the listed selection, not prices for every item in the wider catalogue.",
       "Review the complete order details in your cart and at checkout before payment. A verified original price, discount percentage and saving appear only when the kit has an original price recorded. If no comparison price is shown, use the selling price and exact contents to evaluate the offer. This makes it easier to compare budget-friendly employee gifts on a consistent basis.",
     ],
   },

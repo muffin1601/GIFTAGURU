@@ -21,6 +21,13 @@ import { STORE_CONTACT } from "@/lib/config/store";
 
 const PATH = newYearCampaign.path;
 
+/** Static hero showcase images in /public (file names contain spaces, so they are URL-encoded). */
+const HERO_BANNERS = [
+  { src: "/banner-image%20(2).webp", position: "left", alt: "Branded corporate gifting collection: notebooks, mugs, pens and gift boxes" },
+  { src: "/banner-image%20(3).webp", position: "right", alt: "Customised corporate desk calendars" },
+  { src: "/banner-image%20(1).webp", position: "front", alt: "Premium notebook and pen gift set in a presentation box" },
+] as const;
+
 /**
  * The New Year 2027 Mega Gifting Sale page body. Pure presentation over the
  * data the route fetches (app/new-year-2027/page.tsx), so all primary content
@@ -175,8 +182,6 @@ export default function CampaignLanding({
 
 function Hero({ view, kits, copy }: { view: CampaignView | null; kits: StorefrontKit[]; copy: ReturnType<typeof cycleCopy> | null }) {
   const live = view?.phase === "live" && kits.length > 0;
-  const collage = (kits.length > 0 ? kits.flatMap((kit) => kit.images.slice(0, 1).map((image) => ({ ...image, name: kit.name }))) : [])
-    .slice(0, 3);
   const sparkles = [[8, 18], [22, 72], [38, 10], [55, 84], [70, 24], [86, 60], [93, 14], [14, 90]];
 
   return (
@@ -184,7 +189,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
         <div className="ny-sparkles" aria-hidden="true">
           {sparkles.map(([left, top], index) => <span key={index} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * 0.45}s` }} />)}
         </div>
-        <Container className={`relative grid items-center gap-8 py-8 sm:py-10 lg:py-12 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+        <Container className="relative grid items-center gap-10 py-8 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-12">
           <div>
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
               <Link href="/" className="hover:underline">Home</Link>
@@ -224,25 +229,29 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
             ) : null}
           </div>
 
-          {collage.length > 0 ? (
-          <div className="relative mx-auto hidden w-full max-w-xs lg:grid grid-cols-[1.2fr_1fr] grid-rows-2 gap-3 sm:max-w-sm lg:max-w-sm">
-            {collage.map((image, index) => (
-              <div
-                key={image.url}
-                className={`relative overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-champagne-300/40 ${index === 0 ? "row-span-2 aspect-[3/4]" : "aspect-square"}`}
-              >
+          <div className="ny-fan mx-auto w-full max-w-sm sm:max-w-md lg:max-w-[29rem]">
+            <div className="ny-fan-halo" aria-hidden="true" />
+            <div className="ny-fan-ring" aria-hidden="true" />
+            {HERO_BANNERS.map((banner) => (
+              <div key={banner.src} className={`ny-fan-card ny-fan-card--${banner.position}`}>
                 <Image
-                  src={image.url}
-                  alt={image.alt}
+                  src={banner.src}
+                  alt={banner.alt}
                   fill
-                  sizes={index === 0 ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 20vw, 42vw"}
+                  sizes={banner.position === "front" ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 22vw, 45vw"}
                   loading="eager"
-                  className="object-contain p-2"
+                  fetchPriority={banner.position === "front" ? "high" : "auto"}
+                  className="object-cover"
                 />
               </div>
             ))}
+            {live ? (
+              <div className="ny-fan-seal" aria-hidden="true">
+                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em]">From</span>
+                <span className="font-display text-2xl font-semibold">{formatInr(view!.startingPrice ?? 99)}</span>
+              </div>
+            ) : null}
           </div>
-          ) : null}
         </Container>
     </section>
   );

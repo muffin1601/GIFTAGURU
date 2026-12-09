@@ -991,6 +991,85 @@ button.pg-th-label:hover { color: var(--color-navy-950); text-decoration: underl
   50% { opacity: 0.95; transform: scale(1.15); }
 }
 
+/* Hero banner showcase: three fanned cards over a champagne halo. */
+.ny-fan {
+  position: relative;
+  aspect-ratio: 6 / 5;
+}
+.ny-fan-halo {
+  position: absolute;
+  inset: 6% 4% 0;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(230 207 149 / 0.45), rgb(230 207 149 / 0.12) 55%, transparent 75%);
+  filter: blur(8px);
+  animation: ny-glow 5s ease-in-out infinite;
+}
+.ny-fan-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92%;
+  aspect-ratio: 1;
+  translate: -50% -48%;
+  border-radius: 9999px;
+  border: 1px dashed rgb(230 207 149 / 0.35);
+  animation: ny-spin 60s linear infinite;
+}
+.ny-fan-card {
+  position: absolute;
+  width: 50%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(230 207 149 / 0.45);
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 300ms ease;
+}
+.ny-fan-card--left { left: 0; top: 4%; transform: rotate(-9deg); }
+.ny-fan-card--right { right: 0; top: 4%; transform: rotate(9deg); }
+.ny-fan-card--front {
+  left: 50%;
+  bottom: 0;
+  width: 58%;
+  z-index: 2;
+  transform: translateX(-50%);
+  box-shadow: 0 40px 70px -25px rgb(0 0 0 / 0.75), 0 0 0 2px rgb(230 207 149 / 0.8);
+  animation: ny-float 6s ease-in-out infinite;
+}
+.ny-fan:hover .ny-fan-card--left { transform: rotate(-13deg) translate(-6%, -3%); }
+.ny-fan:hover .ny-fan-card--right { transform: rotate(13deg) translate(6%, -3%); }
+.ny-fan-card:hover { box-shadow: 0 40px 70px -20px rgb(0 0 0 / 0.8), 0 0 0 2px var(--color-champagne-300); }
+.ny-fan-seal {
+  position: absolute;
+  right: 14%;
+  bottom: 44%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.25rem;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  text-align: center;
+  line-height: 1.05;
+  color: var(--color-pine-950);
+  background: radial-gradient(circle at 30% 25%, #fff6dc, var(--color-champagne-300) 55%, #c9a65a);
+  box-shadow: 0 10px 25px -8px rgb(0 0 0 / 0.6), inset 0 0 0 3px rgb(255 255 255 / 0.45);
+  rotate: 12deg;
+}
+@keyframes ny-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+@keyframes ny-glow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes ny-spin {
+  to { rotate: 360deg; }
+}
+
 .ny-card {
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
@@ -1043,4 +1122,6 @@ button.pg-th-label:hover { color: var(--color-navy-950); text-decoration: underl
 @media (prefers-reduced-motion: reduce) {
   .ny-sparkles span { animation: none; opacity: 0.5; }
   .ny-card:hover { transform: none; }
+  .ny-fan-halo, .ny-fan-ring, .ny-fan-card--front { animation: none; }
+  .ny-fan-card { transition: none; }
 }
