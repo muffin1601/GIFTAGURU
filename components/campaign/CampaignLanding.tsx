@@ -23,9 +23,9 @@ const PATH = newYearCampaign.path;
 
 /** Static hero showcase images in /public (file names contain spaces, so they are URL-encoded). */
 const HERO_BANNERS = [
-  { src: "/banner-image%20(2).webp", position: "left", alt: "Branded corporate gifting collection: notebooks, mugs, pens and gift boxes" },
-  { src: "/banner-image%20(3).webp", position: "right", alt: "Customised corporate desk calendars" },
-  { src: "/banner-image%20(1).webp", position: "front", alt: "Premium notebook and pen gift set in a presentation box" },
+  { src: "/banner-image%20(2).webp", position: "left", alt: "Black notebook and pen gift set in a presentation box" },
+  { src: "/banner-image%20(3).webp", position: "right", alt: "Tan leather notebook and pen gift set in a presentation box" },
+  { src: "/banner-image%20(1).webp", position: "front", alt: "Blue notebook and pen gift set in a presentation box" },
 ] as const;
 
 /**
@@ -241,7 +241,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
                   sizes={banner.position === "front" ? "(min-width: 1024px) 26vw, 55vw" : "(min-width: 1024px) 22vw, 45vw"}
                   loading="eager"
                   fetchPriority={banner.position === "front" ? "high" : "auto"}
-                  className="object-cover"
+                  className="object-contain"
                 />
               </div>
             ))}
