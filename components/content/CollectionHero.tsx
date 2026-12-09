@@ -26,7 +26,7 @@ export default async function CollectionHero({
 
   return (
     <section className="border-b border-line bg-canvas">
-      <Container className="pt-5 pb-8 sm:pt-6 sm:pb-10">
+      <Container className="py-4">
         <nav className="type-meta flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-navy-950">Home</Link>
           <span aria-hidden="true">/</span>
@@ -34,29 +34,22 @@ export default async function CollectionHero({
           <span aria-hidden="true">/</span>
           <span className="text-navy-950">{category.name}</span>
         </nav>
+      </Container>
 
-        {imageUrl ? (
-          <div className="relative mt-4 aspect-[8/3] overflow-hidden rounded-xl bg-sunken sm:rounded-2xl">
-            <Image
-              src={imageUrl}
-              alt={banner?.label || category.name}
-              fill
-              preload
-              sizes="(min-width: 84rem) 78rem, (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
-              className="object-cover"
-            />
-          </div>
-        ) : null}
-
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 sm:mt-8">
-          <div className="max-w-3xl">
-            <span className="type-eyebrow">{category.name}</span>
-            <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-navy-950 sm:text-4xl lg:text-5xl">
-              {title}
-            </h1>
-          </div>
-          {actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
+      {imageUrl ? (
+        <div className="relative block aspect-[8/3] max-h-[45rem] w-full overflow-hidden bg-sunken">
+          <Image src={imageUrl} alt={banner?.label || category.name} fill preload sizes="100vw" className="object-cover object-center" />
         </div>
+      ) : null}
+
+      <Container className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-6 pb-8 sm:pt-8 sm:pb-10">
+        <div className="max-w-3xl">
+          <span className="type-eyebrow">{category.name}</span>
+          <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-navy-950 sm:text-4xl lg:text-5xl">
+            {title}
+          </h1>
+        </div>
+        {actions ? <div className="flex flex-wrap items-center gap-4">{actions}</div> : null}
       </Container>
     </section>
   );

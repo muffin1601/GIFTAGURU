@@ -43,50 +43,50 @@ export default function CorporateHeroSlider({ slides }: { slides: HeroSlide[] })
 
   return (
     <section className="border-b border-line bg-canvas">
-      <Container className="py-4 sm:py-6">
-        <div role="region" aria-roledescription="carousel" aria-label="Featured gift collections"
-          onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-          onFocus={(event) => { if (event.target.matches(":focus-visible")) setFocused(true); }}
-          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
-          <div className="relative aspect-[8/3] overflow-hidden rounded-xl bg-sunken sm:rounded-2xl">
-            {slides.map((slide, index) => (
-              <Link key={slide.id} href={slide.href} aria-label={`Explore ${slide.label}`}
-                aria-hidden={current !== index} tabIndex={current === index ? 0 : -1}
-                className={`absolute inset-0 focus-visible:outline-offset-[-4px] motion-safe:transition-opacity motion-safe:duration-500 ${current === index ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}>
-                <Image src={slide.src} alt="" fill preload={index === 0}
-                  sizes="(min-width: 84rem) 78rem, (min-width: 64rem) calc(100vw - 6rem), (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
-                  className="object-cover" />
-              </Link>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2">
-            <span className="text-sm font-semibold text-navy-950" aria-live={paused ? "polite" : "off"}>{slides[current].label}</span>
-            {count > 1 ? (
-              <div className="flex items-center gap-1">
-                <button type="button" className={controlClass} aria-label="Previous banner" onClick={() => selectSlide(current - 1)}><ArrowLeft size={16} /></button>
-                {slides.map((slide, index) => (
-                  <button key={slide.id} type="button" className="grid h-9 w-5 place-items-center" aria-label={`Show ${slide.label}`} aria-current={current === index} onClick={() => selectSlide(index)}>
-                    <span className={`h-1.5 rounded-full motion-safe:transition-all ${index === current ? "w-4 bg-gold-600" : "w-1.5 bg-navy-950/30"}`} />
-                  </button>
-                ))}
-                <button type="button" className={controlClass} aria-label="Next banner" onClick={() => selectSlide(current + 1)}><ArrowRight size={16} /></button>
-                <button type="button" className={controlClass} aria-label={paused ? "Play carousel" : "Pause carousel"} onClick={() => setPaused((value) => !value)}>
-                  {paused ? <Play size={15} /> : <Pause size={15} />}
-                </button>
-              </div>
-            ) : null}
-          </div>
+      <div role="region" aria-roledescription="carousel" aria-label="Featured gift collections"
+        onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+        onFocus={(event) => { if (event.target.matches(":focus-visible")) setFocused(true); }}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
+        {/* Full-bleed: banner artwork is 8:3 and is shown at that shape edge to
+            edge, capped at 45rem tall so ultra-wide screens don't get a wall. */}
+        <div className="relative aspect-[8/3] max-h-[45rem] w-full overflow-hidden bg-sunken">
+          {slides.map((slide, index) => (
+            <Link key={slide.id} href={slide.href} aria-label={`Explore ${slide.label}`}
+              aria-hidden={current !== index} tabIndex={current === index ? 0 : -1}
+              className={`absolute inset-0 focus-visible:outline-offset-[-4px] motion-safe:transition-opacity motion-safe:duration-500 ${current === index ? "z-10 opacity-100" : "pointer-events-none opacity-0"}`}>
+              <Image src={slide.src} alt="" fill preload={index === 0} sizes="100vw" className="object-cover object-center" />
+            </Link>
+          ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-5 py-5">
-          <div>
-            <p className="type-eyebrow">Premium corporate gifting</p>
-            <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-navy-950 sm:text-4xl">Thoughtful Gifts. Lasting Impressions.</h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button href="/corporate-gifting">Explore Corporate Gifts</Button>
-            <Button href="/bulk-enquiry" variant="secondary">Request a Custom Quote</Button>
-            <Link href="#business-moments" className="link-underline text-sm font-semibold">Discover more</Link>
-          </div>
+        <div className="border-b border-line">
+        <Container className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span className="text-sm font-semibold text-navy-950" aria-live={paused ? "polite" : "off"}>{slides[current].label}</span>
+          {count > 1 ? (
+            <div className="flex items-center gap-1">
+              <button type="button" className={controlClass} aria-label="Previous banner" onClick={() => selectSlide(current - 1)}><ArrowLeft size={16} /></button>
+              {slides.map((slide, index) => (
+                <button key={slide.id} type="button" className="grid h-9 w-5 place-items-center" aria-label={`Show ${slide.label}`} aria-current={current === index} onClick={() => selectSlide(index)}>
+                  <span className={`h-1.5 rounded-full motion-safe:transition-all ${index === current ? "w-4 bg-gold-600" : "w-1.5 bg-navy-950/30"}`} />
+                </button>
+              ))}
+              <button type="button" className={controlClass} aria-label="Next banner" onClick={() => selectSlide(current + 1)}><ArrowRight size={16} /></button>
+              <button type="button" className={controlClass} aria-label={paused ? "Play carousel" : "Pause carousel"} onClick={() => setPaused((value) => !value)}>
+                {paused ? <Play size={15} /> : <Pause size={15} />}
+              </button>
+            </div>
+          ) : null}
+        </Container>
+        </div>
+      </div>
+      <Container className="flex flex-wrap items-center justify-between gap-5 py-5">
+        <div>
+          <p className="type-eyebrow">Premium corporate gifting</p>
+          <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-navy-950 sm:text-4xl">Thoughtful Gifts. Lasting Impressions.</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button href="/corporate-gifting">Explore Corporate Gifts</Button>
+          <Button href="/bulk-enquiry" variant="secondary">Request a Custom Quote</Button>
+          <Link href="#business-moments" className="link-underline text-sm font-semibold">Discover more</Link>
         </div>
       </Container>
     </section>

@@ -180,12 +180,11 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
   const sparkles = [[8, 18], [22, 72], [38, 10], [55, 84], [70, 24], [86, 60], [93, 14], [14, 90]];
 
   return (
-    <Container className="py-4 sm:py-6">
-      <section className="ny-hero relative overflow-hidden rounded-xl text-ivory sm:rounded-2xl" aria-labelledby="campaign-title">
+    <section className="ny-hero relative overflow-hidden text-ivory" aria-labelledby="campaign-title">
         <div className="ny-sparkles" aria-hidden="true">
           {sparkles.map(([left, top], index) => <span key={index} style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * 0.45}s` }} />)}
         </div>
-        <div className={`relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-5 sm:px-6 lg:gap-8 lg:px-8 lg:py-6 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+        <Container className={`relative grid items-center gap-8 py-8 sm:py-10 lg:py-12 ${collage.length > 0 ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
           <div>
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
               <Link href="/" className="hover:underline">Home</Link>
@@ -244,9 +243,8 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
             ))}
           </div>
           ) : null}
-        </div>
-      </section>
-    </Container>
+        </Container>
+    </section>
   );
 }
 

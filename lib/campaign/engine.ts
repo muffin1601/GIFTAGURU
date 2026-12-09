@@ -10,7 +10,7 @@
 /** Occasion tag on every campaign kit product; storefront listings exclude it. */
 export const PROMO_KIT_TAG = "promo-kit";
 
-export const PRICE_BANDS = [89, 99, 149, 199] as const;
+export const PRICE_BANDS = [89, 99, 149, 199, 399] as const;
 
 /**
  * Per-kit price/MOQ overrides keyed by product slug. Empty in normal running;
@@ -84,6 +84,11 @@ export const BAND_COPY: Record<PriceBand, { title: string; tagline: string; desc
     title: "Premium Value Gifts",
     tagline: "₹199 Kits",
     description: "Elevated gifting combinations at affordable prices.",
+  },
+  399: {
+    title: "Executive Gift Sets",
+    tagline: "₹399 Gift Sets",
+    description: "Boxed executive diary and pen gift sets for clients, leadership and premium employee gifting.",
   },
 };
 

@@ -41,11 +41,11 @@ export async function CampaignHomeBanner() {
   const flags = await getCampaignFlags();
   if (!flags.showHomeBanner) return null;
   return (
-    <section aria-label="New Year 2027 Mega Sale" className="bg-canvas py-6">
+    <section aria-label="New Year 2027 Mega Sale" className="ny-hero relative overflow-hidden text-ivory">
       <Container>
         <Link
           href={flags.path}
-          className="ny-hero group relative flex flex-col gap-5 overflow-hidden rounded-2xl p-6 text-ivory sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          className="group relative flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10"
         >
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-300">New Year 2027 Mega Gifting Sale</p>

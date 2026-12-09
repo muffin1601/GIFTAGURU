@@ -5,7 +5,7 @@ import { indianMobile, popupSettingsSchema } from "../lib/campaign/popup.ts";
 import { kitFormSchema } from "../lib/validations/campaign.ts";
 import { leadSchema } from "../lib/validations/lead.ts";
 
-for (const [price, minimum, subtotal] of [[99, 20, 1980], [149, 10, 1490], [199, 10, 1990]]) {
+for (const [price, minimum, subtotal] of [[99, 20, 1980], [149, 10, 1490], [199, 10, 1990], [399, 10, 3990]]) {
   test(`${price} offer requires ${minimum} pieces and has ${subtotal} minimum product value`, () => {
     assert.equal(campaignMinimum(price), minimum);
     assert.equal(checkKitQuantity({ quantity: minimum - 1, minimum: campaignMinimum(price), maxDirect: 99, available: 100 }).ok, false);
