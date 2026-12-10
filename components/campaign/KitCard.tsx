@@ -36,6 +36,9 @@ export default function KitCard({
   const image = kit.images[0];
   const minimum = kit.minQuantity;
   const soldOut = kit.stock < minimum;
+  // The global .btn is uppercase, letter-spaced and tall-padded: too wide for a
+  // two-column phone grid. Phones get one tidy line; sm+ keeps the site style.
+  const btn = "btn min-h-10 whitespace-nowrap px-2 py-0 text-[0.8rem] normal-case tracking-normal sm:min-h-11 sm:px-3 sm:text-xs sm:uppercase sm:tracking-[0.04em]";
   const contents = kit.items.map((item) => (item.quantity > 1 ? `${item.quantity} × ${item.label}` : item.label));
 
   async function quickAdd(intent: "add" | "buy") {
@@ -57,7 +60,7 @@ export default function KitCard({
       <button
         type="button"
         onClick={() => openKit(kit.id)}
-        className="relative block aspect-square w-full overflow-hidden bg-white text-left"
+        className="relative block aspect-square w-full overflow-hidden bg-white text-left max-[339px]:aspect-[4/3]"
         aria-label={`Quick view: ${kit.name}`}
       >
         {image ? (
@@ -73,16 +76,16 @@ export default function KitCard({
         ) : (
           <span className="absolute inset-0 grid place-items-center text-sm text-ink-600">Image coming soon</span>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-pine-900 px-2.5 py-1 text-[0.7rem] font-bold text-champagne-200 sm:left-3 sm:top-3">₹{kit.band} New Year Special</span>
+        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-pine-900 px-2 py-0.5 text-[0.65rem] font-bold text-champagne-200 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[0.7rem]">₹{kit.band}<span className="max-[419px]:hidden"> New Year</span> Special</span>
         {kit.discountPercent ? (
-          <span className="absolute right-2 top-2 rounded-full bg-champagne-300 px-2.5 py-1 text-[0.7rem] font-bold text-pine-950 sm:right-3 sm:top-3">{kit.discountPercent}% off</span>
+          <span className="absolute right-2 top-2 rounded-full bg-champagne-300 px-2 py-0.5 text-[0.65rem] sm:px-2.5 sm:py-1 sm:text-[0.7rem] font-bold text-pine-950 sm:right-3 sm:top-3">{kit.discountPercent}% off</span>
         ) : null}
         <span className="pointer-events-none absolute inset-x-3 bottom-3 hidden items-center justify-center gap-1.5 rounded-full bg-white/95 py-2 text-xs font-semibold text-pine-900 opacity-0 shadow transition-opacity group-hover:opacity-100 sm:flex">
           <Eye className="size-3.5" aria-hidden="true" /> Quick View
         </span>
       </button>
 
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         {kit.isFeatured ? <p className="mb-1 text-xs font-semibold text-pine-700">Featured offer</p> : null}
         {kit.badges.length > 0 ? (
           <ul className="mb-1.5 flex flex-wrap gap-1" aria-label="Highlights">
@@ -91,18 +94,18 @@ export default function KitCard({
             ))}
           </ul>
         ) : null}
-        <Heading className="font-display text-base leading-snug text-pine-950 sm:text-lg">
-          <button type="button" onClick={() => openKit(kit.id)} className="text-left hover:underline">{kit.name}</button>
+        <Heading className="font-display text-[0.95rem] leading-snug text-pine-950 sm:text-lg">
+          <button type="button" onClick={() => openKit(kit.id)} title={kit.name} className="line-clamp-3 text-left hover:underline sm:line-clamp-none">{kit.name}</button>
         </Heading>
         {!compact ? (
-          <p className="mt-1 line-clamp-2 text-xs leading-5 text-ink-600 sm:text-[0.8rem]">
+          <p className="mt-1 line-clamp-1 text-xs leading-5 sm:line-clamp-2 text-ink-600 sm:text-[0.8rem]">
             <span className="sr-only">Includes: </span>
             {contents.join(" · ")}
           </p>
         ) : null}
 
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-2xl text-pine-950 sm:text-[1.7rem]">{formatInr(kit.offerPrice)}</span>
+          <span className="font-display text-[1.4rem] leading-tight text-pine-950 sm:text-[1.7rem]">{formatInr(kit.offerPrice)}</span>
           {kit.originalPrice !== null && kit.discountPercent ? <span className="text-xs text-ink-600 line-through">{formatInr(kit.originalPrice)}</span> : null}
         </div>
         {kit.savingsPerUnit > 0 ? <p className="text-xs font-semibold text-pine-700">Save {formatInr(kit.savingsPerUnit)} per kit</p> : null}
@@ -112,7 +115,7 @@ export default function KitCard({
           {kit.brandingCharge !== null || kit.isCustomizable ? <div><dd>Logo branding</dd></div> : null}
         </dl>
 
-        <div className="mt-auto grid gap-2 pt-3">
+        <div className="mt-auto grid gap-2 pt-3 sm:pt-4">
           {purchasable && !soldOut ? (
             <>
               <button
@@ -120,37 +123,37 @@ export default function KitCard({
                 onClick={() => quickAdd("add")}
                 disabled={state.busy !== null}
                 aria-label={`Add to cart: ${kit.name}`}
-                className="btn min-h-11 rounded-full bg-pine-800 px-3 text-xs font-semibold text-ivory hover:bg-pine-900 disabled:opacity-60 sm:text-sm"
+                className={`${btn} w-full rounded-full bg-pine-800 font-semibold text-ivory hover:bg-pine-900 disabled:opacity-60 sm:text-sm`}
               >
-                <ShoppingBag className="size-4" aria-hidden="true" />
+                <ShoppingBag className="size-4 shrink-0" aria-hidden="true" />
                 {state.busy === "add" ? "Adding…" : "Add to Cart"}
               </button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => quickAdd("buy")}
                   disabled={state.busy !== null}
-                  className="btn min-h-11 rounded-full border border-pine-800 bg-white px-2 text-xs font-semibold text-pine-900 hover:bg-pine-100 disabled:opacity-60"
+                  className={`${btn} rounded-full border border-pine-800 bg-white font-semibold text-pine-900 hover:bg-pine-100 disabled:opacity-60`}
                 >
                   {state.busy === "buy" ? "Starting…" : "Buy Now"}
                 </button>
-                <button type="button" onClick={() => openKit(kit.id)} className="btn min-h-11 rounded-full border border-line-strong bg-white px-2 text-xs font-semibold text-ink-900 hover:border-pine-800">
+                <button type="button" onClick={() => openKit(kit.id)} className={`${btn} hidden rounded-full border border-line-strong bg-white font-semibold text-ink-900 hover:border-pine-800 sm:inline-flex`}>
                   Quick View
                 </button>
               </div>
             </>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => startEnquiry(kit.id, minimum)} className="btn min-h-11 rounded-full bg-pine-800 px-2 text-xs font-semibold text-ivory hover:bg-pine-900">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button type="button" onClick={() => startEnquiry(kit.id, minimum)} className={`${btn} rounded-full bg-pine-800 font-semibold text-ivory hover:bg-pine-900`}>
                 Request Quote
               </button>
-              <button type="button" onClick={() => openKit(kit.id)} className="btn min-h-11 rounded-full border border-line-strong bg-white px-2 text-xs font-semibold text-ink-900 hover:border-pine-800">
+              <button type="button" onClick={() => openKit(kit.id)} className={`${btn} rounded-full border border-line-strong bg-white font-semibold text-ink-900 hover:border-pine-800`}>
                 Quick View
               </button>
             </div>
           )}
           {purchasable && !soldOut ? (
-            <button type="button" onClick={() => startEnquiry(kit.id, minimum)} className="min-h-11 text-xs font-semibold text-pine-800 underline-offset-4 hover:underline">
+            <button type="button" onClick={() => startEnquiry(kit.id, minimum)} className="min-h-9 text-xs font-semibold text-pine-800 underline-offset-4 hover:underline sm:min-h-11">
               Bulk Enquiry →
             </button>
           ) : null}

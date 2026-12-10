@@ -209,11 +209,11 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
                   : "New Year gifting kits for your team, clients and partners are coming soon. Request a bulk quote today."}
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-2.5 max-[339px]:grid-cols-1 sm:flex sm:flex-wrap sm:gap-3">
               {live ? (
                 <>
-                  <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
-                  <a href="#offers" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Explore All Kits</a>
+                  <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-3 max-sm:text-xs sm:px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
+                  <a href="#offers" className="btn min-h-12 whitespace-nowrap rounded-full border border-champagne-300/60 px-3 font-semibold text-ivory hover:bg-white/10 max-sm:text-xs sm:px-7">Explore All Kits</a>
                 </>
               ) : (
                 <>

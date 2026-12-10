@@ -67,15 +67,16 @@ export default function CampaignLeadPopup({ settings, blocked, image }: { settin
 
   return (
     <dialog ref={dialog} aria-labelledby="ny-lead-title" onClose={dismiss} className="ny-dialog m-auto w-[min(48rem,calc(100vw-1.5rem))] rounded-2xl bg-white p-0 text-ink-900">
-      <div className="relative grid max-h-[90dvh] overflow-y-auto rounded-2xl bg-white sm:grid-cols-[0.7fr_1fr]">
-        <button type="button" onClick={() => dialog.current?.close()} aria-label="Close offers form" className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-white text-pine-950 shadow"><X className="size-5" /></button>
+      <div className="relative">
+      <button type="button" onClick={() => dialog.current?.close()} aria-label="Close offers form" className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-white text-pine-950 shadow"><X className="size-5" /></button>
+      <div className="grid max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white sm:max-h-[90dvh] sm:grid-cols-[0.7fr_1fr]">
         <div className="hidden flex-col justify-center bg-pine-950 p-6 text-champagne-200 sm:flex">
           <p className="text-xs font-semibold uppercase tracking-widest">New Year 2027</p>
           <p className="mt-3 font-display text-4xl">A thoughtful start.<br />An affordable gift.</p>
           {image ? <div className="relative mt-6 aspect-square overflow-hidden rounded-xl bg-white"><Image src={image.url} alt={image.alt} fill sizes="20rem" className="object-contain p-3" /></div> : null}
           <p className="mt-4 text-sm">₹89 · ₹99 · ₹149 · ₹199 · ₹349 per kit</p>
         </div>
-        <div className="p-6 pt-14 sm:p-7 sm:pt-14">
+        <div className="p-5 pt-14 sm:p-7 sm:pt-14">
           <h2 id="ny-lead-title" className="font-display text-2xl text-pine-950">{status === "success" ? "Thank you for your interest!" : settings.heading}</h2>
           {status === "success" ? <p role="status" className="mt-4 text-sm leading-6">Your details have been saved. Our team can help you explore New Year gifting options. Continue browsing the offers below.</p> : <>
             <p className="mt-3 text-sm leading-6 text-ink-700">{settings.description}</p>
@@ -93,6 +94,7 @@ export default function CampaignLeadPopup({ settings, blocked, image }: { settin
           </>}
           <button type="button" onClick={() => dialog.current?.close()} className="mt-4 min-h-11 w-full text-sm font-semibold text-pine-800 underline">Continue Shopping</button>
         </div>
+      </div>
       </div>
     </dialog>
   );
