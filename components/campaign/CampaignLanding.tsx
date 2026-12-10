@@ -23,9 +23,9 @@ const PATH = newYearCampaign.path;
 
 /** Static hero showcase images in /public (file names contain spaces, so they are URL-encoded). */
 const HERO_BANNERS = [
-  { src: "/banner-image%20(2).webp", position: "left", alt: "Black notebook and pen gift set in a presentation box" },
-  { src: "/banner-image%20(3).webp", position: "right", alt: "Tan leather notebook and pen gift set in a presentation box" },
-  { src: "/banner-image%20(1).webp", position: "front", alt: "Blue notebook and pen gift set in a presentation box" },
+  { src: "/images/banners/new-year-2027/banner-2.webp", position: "left", alt: "Black notebook and pen gift set in a presentation box" },
+  { src: "/images/banners/new-year-2027/banner-3.webp", position: "right", alt: "Tan leather notebook and pen gift set in a presentation box" },
+  { src: "/images/banners/new-year-2027/banner-1.webp", position: "front", alt: "Blue notebook and pen gift set in a presentation box" },
 ] as const;
 
 /**

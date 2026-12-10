@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = live
     ? `Explore affordable New Year 2027 corporate gifting kits from ${bands.map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")}. Discover customized employee gifts, diaries, notebooks and bulk gifting offers at Giftaguru.`
     : "Explore New Year 2027 corporate gifting kits, customized employee gifts, 2027 diaries and notebooks, and bulk gifting offers at Giftaguru.";
-  const image = `${siteUrl()}/new-year-2027-share.jpg`;
+  const image = `${siteUrl()}/images/social/new-year-2027-share.jpg`;
   const base = pageMetadata({ title, description, path: PATH, image, imageAlt: "New Year 2027 corporate gifting kits by Giftaguru" });
   return {
     ...base,

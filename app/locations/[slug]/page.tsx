@@ -46,7 +46,7 @@ export default async function ServiceAreaPage({ params }: { params: Promise<{ sl
         description={`Plan Diwali corporate gift kits for employees, clients and business partners in ${area.name}, with branding and delivery requirements included in one clear brief.`}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Locations", href: "/locations" }, { label: area.name }]}
         actions={<Button href="/bulk-enquiry">Request a Diwali quote</Button>}
-        image="/Diwali kits/Set 8/Primary_1.webp"
+        image="/products/diwali-kits/set-8/1.webp"
       />
 
       <section className="section bg-canvas">

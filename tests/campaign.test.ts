@@ -193,7 +193,7 @@ const validKit = {
   sortOrder: "1",
   badges: ["new-year-special", "made-up"],
   occasions: ["employees"],
-  images: "/CALENDERS 2027/1/Initial.webp",
+  images: "/products/calendars-2027/design-1/1.webp",
   items: JSON.stringify([{ label: "2027 desk calendar", quantity: 1 }]),
 };
 

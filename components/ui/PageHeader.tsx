@@ -25,7 +25,7 @@ function headerImageAlt(image: string) {
   if (image.includes("custom-gift-preparation")) return "Hands carefully finishing a deep green gift box";
   if (image.includes("luxury-gift-packaging")) return "Luxury green gift box finished with gold and ivory ribbon";
   if (image.includes("business-gifting-workspace")) return "Tan notebook, silver pen and coffee on a minimal desk";
-  if (image.includes("Diwali kits")) return "Corporate Diwali hamper arranged in a presentation box";
+  if (image.includes("/diwali-kits/")) return "Corporate Diwali hamper arranged in a presentation box";
   return "Blue and sage gift boxes wrapped with white ribbon";
 }
 

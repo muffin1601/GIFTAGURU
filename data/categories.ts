@@ -6,7 +6,7 @@ export const categories: Category[] = [
     name: "Eco Gifts",
     tagline: "Gifts That Care. For People & Planet.",
     description: "Sustainable gift sets crafted from natural materials, for teams who value responsible choices.",
-    image: "/BANNERS/collections/eco.webp",
+    image: "/images/banners/collections/eco.webp",
     ctaLabel: "Explore Eco Gifts",
   },
   {
@@ -14,7 +14,7 @@ export const categories: Category[] = [
     name: "Joining Gifts",
     tagline: "Welcome to New Beginnings.",
     description: "Thoughtfully curated onboarding kits that make a new hire's first day feel like a celebration.",
-    image: "/BANNERS/collections/joining.webp",
+    image: "/images/banners/collections/joining.webp",
     ctaLabel: "Explore Joining Kits",
   },
   {
@@ -22,7 +22,7 @@ export const categories: Category[] = [
     name: "Luxury Gifts",
     tagline: "Luxury Gifts. Timeless Impressions.",
     description: "Exquisite gift sets for leadership moments and clients who expect nothing but the finest.",
-    image: "/BANNERS/collections/luxury.webp",
+    image: "/images/banners/collections/luxury.webp",
     ctaLabel: "Explore Luxury Gifts",
   },
   {
@@ -30,7 +30,7 @@ export const categories: Category[] = [
     name: "Premium Gifts",
     tagline: "Thoughtful Gifts. Stronger Relationships.",
     description: "Premium gift kits for every corporate occasion, designed to leave a lasting impression.",
-    image: "/BANNERS/collections/premium.webp",
+    image: "/images/banners/collections/premium.webp",
     ctaLabel: "Explore Collection",
   },
 ];

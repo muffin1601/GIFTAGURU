@@ -28,7 +28,7 @@ const pool = new Pool({ connectionString, connectionTimeoutMillis: 10000 });
 
 try {
   for (const [index, [name, categorySlug, price]] of kits.entries()) {
-    const folder = `Set ${index + 1}`;
+    const folder = `set-${index + 1}`;
     const slug = slugify(name);
     const category = await pool.query("select id from public.categories where slug = $1", [categorySlug]);
     if (!category.rows[0]) throw new Error(`Missing category: ${categorySlug}`);
@@ -46,12 +46,12 @@ try {
     );
     await pool.query(`insert into public.inventory (variant_id, quantity_available, quantity_reserved) values ($1, 500, 0) on conflict (variant_id) do update set quantity_available = excluded.quantity_available, quantity_reserved = 0`, [variant.rows[0].id]);
     await pool.query("delete from public.product_images where product_id = $1", [product.rows[0].id]);
-    const files = (await readdir(path.join(process.cwd(), "public", "Diwali kits", folder), { withFileTypes: true }))
+    const files = (await readdir(path.join(process.cwd(), "public", "products", "diwali-kits", folder), { withFileTypes: true }))
       .filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name))
       .sort((a, b) => Number(/primary/i.test(b.name)) - Number(/primary/i.test(a.name)) || a.name.localeCompare(b.name));
     for (const [sortOrder, file] of files.entries()) await pool.query(
       `insert into public.product_images (product_id, variant_id, url, alt_text, sort_order) values ($1, $2, $3, $4, $5)`,
-      [product.rows[0].id, variant.rows[0].id, `/Diwali kits/${folder}/${file.name}`, `${name} image ${sortOrder + 1}`, sortOrder],
+      [product.rows[0].id, variant.rows[0].id, `/products/diwali-kits/${folder}/${file.name}`, `${name} image ${sortOrder + 1}`, sortOrder],
     );
     console.log(`Seeded ${name} with ${files[0]?.name} as primary image.`);
   }

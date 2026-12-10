@@ -12,7 +12,7 @@ export default function Footer() {
     <footer className="mt-auto border-t border-line bg-cream-200 text-navy-950">
       <Container className="grid gap-12 py-16 lg:grid-cols-[1.35fr_repeat(5,1fr)] lg:gap-8 lg:py-20">
         <div className="lg:pr-8">
-          <Image src="/SBanners/SBanners/NEW LOGO.png" alt="Gifta Guru" width={225} height={100} className="h-auto w-48" />
+          <Image src="/images/brand/logo.png" alt="Gifta Guru" width={225} height={100} className="h-auto w-48" />
           <p className="mt-6 max-w-sm text-sm leading-7 text-ink-700">A premium corporate gifting partner helping businesses across India curate, customise and deliver thoughtful gifts at scale.</p>
           <ul className="mt-7 space-y-4 text-sm text-ink-700">
             <li><a href={`tel:${STORE_CONTACT.phoneHref}`} className="inline-flex items-center gap-3 hover:text-navy-950"><Phone className="h-4 w-4 text-gold-600" strokeWidth={1.5} aria-hidden="true" />+91 {STORE_CONTACT.phone}</a></li>

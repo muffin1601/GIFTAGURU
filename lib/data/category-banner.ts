@@ -24,10 +24,10 @@ const schema = z.object({
 /** Default artwork per collection, used until an admin uploads a banner
  * (an upload is stored in store_settings and always wins). */
 const defaultCollectionBanners: Record<string, string> = {
-  "joining-gifts": "/BANNERS/collections/joining.webp",
-  "premium-gifts": "/BANNERS/collections/premium.webp",
-  "luxury-gifts": "/BANNERS/collections/luxury.webp",
-  "eco-gifts": "/BANNERS/collections/eco.webp",
+  "joining-gifts": "/images/banners/collections/joining.webp",
+  "premium-gifts": "/images/banners/collections/premium.webp",
+  "luxury-gifts": "/images/banners/collections/luxury.webp",
+  "eco-gifts": "/images/banners/collections/eco.webp",
 };
 
 export type BannerCategory = { slug: string; name: string; imageUrl: string | null };

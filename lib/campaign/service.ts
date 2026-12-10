@@ -377,7 +377,7 @@ function logReadFailure(event: string, slug: string, error: unknown) {
   logger.error(event, { slug, message: errorMessage(error) });
 }
 
-const DEFAULT_HERO_IMAGE = "/giftabanner.webp";
+const DEFAULT_HERO_IMAGE = "/images/banners/new-year-2027/hero.webp";
 
 /**
  * Everything the campaign page renders. `preview` (admins only -- the caller

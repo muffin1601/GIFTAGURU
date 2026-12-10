@@ -46,7 +46,7 @@ export default async function AdminCategoriesPage() {
           </label>
           <label className="space-y-1 text-sm font-medium text-navy-950">
             Image URL
-            <AdminInput name="imageUrl" placeholder="/SBanners/..." />
+            <AdminInput name="imageUrl" placeholder="/images/banners/categories/..." />
           </label>
           <label className="space-y-1 text-sm font-medium text-navy-950">
             Display order

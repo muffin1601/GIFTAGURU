@@ -36,7 +36,7 @@ const COLOR = {
 const FONT_DISPLAY = "Georgia, 'Times New Roman', serif";
 const FONT_SANS = "Arial, Helvetica, sans-serif";
 
-const LOGO_URL = `${siteUrl()}/SBanners/SBanners/NEW%20LOGO.png`;
+const LOGO_URL = `${siteUrl()}/images/brand/logo.png`;
 
 function shell(eyebrow: string, title: string, body: string) {
   return `<!doctype html>

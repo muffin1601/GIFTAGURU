@@ -12,7 +12,7 @@ if (!connectionString) {
 }
 
 const pool = new Pool({ connectionString, connectionTimeoutMillis: 10000 });
-const productRoot = path.join(process.cwd(), "public", "Gifta Guru");
+const productRoot = path.join(process.cwd(), "public", "products", "gift-sets");
 
 const categories = [
   ["office-stationery", "Office & Stationery", "Diaries, pens, and desk essentials.", 1],
@@ -24,12 +24,12 @@ const categories = [
 
 const collections = [
   ["corporate-gifts", "Corporate Gifts", "Gifting for every business relationship", "General corporate gifting for clients, teams, and partners.", null, true, 1],
-  ["joining-gifts", "Joining Gifts", "Thoughtfully curated joining kits", "Joining kits to inspire, engage and empower.", "/SBanners/SBanners/JOINING.png", true, 2],
+  ["joining-gifts", "Joining Gifts", "Thoughtfully curated joining kits", "Joining kits to inspire, engage and empower.", "/images/banners/categories/joining.png", true, 2],
   // Not featured: shares Joining Gifts' banner, so it duplicates that card.
-  ["employee-welcome-kits", "Employee Welcome Kits", "Welcome to New Beginnings.", "Onboarding kits for new hires.", "/SBanners/SBanners/JOINING.png", false, 3],
-  ["premium-gifts", "Premium Gifts", "Thoughtful Gifts. Stronger Relationships.", "Premium gift kits for every corporate occasion.", "/SBanners/SBanners/PREMIUM.png", true, 4],
-  ["luxury-gifts", "Luxury Gifts", "Luxury Gifts. Timeless Impressions.", "Exquisite gift sets for executive occasions.", "/SBanners/SBanners/LUXURY.png", true, 5],
-  ["eco-gifts", "Eco-Friendly Gifts", "Gifts That Care. For People & Planet.", "Sustainable gift sets for a responsible tomorrow.", "/SBanners/SBanners/ECO.png", true, 6],
+  ["employee-welcome-kits", "Employee Welcome Kits", "Welcome to New Beginnings.", "Onboarding kits for new hires.", "/images/banners/categories/joining.png", false, 3],
+  ["premium-gifts", "Premium Gifts", "Thoughtful Gifts. Stronger Relationships.", "Premium gift kits for every corporate occasion.", "/images/banners/categories/premium.png", true, 4],
+  ["luxury-gifts", "Luxury Gifts", "Luxury Gifts. Timeless Impressions.", "Exquisite gift sets for executive occasions.", "/images/banners/categories/luxury.png", true, 5],
+  ["eco-gifts", "Eco-Friendly Gifts", "Gifts That Care. For People & Planet.", "Sustainable gift sets for a responsible tomorrow.", "/images/banners/categories/eco.png", true, 6],
   ["client-gifts", "Client Gifts", "Strengthen client relationships", "Premium, branded gifts for valued clients.", null, false, 7],
   ["employee-appreciation-gifts", "Employee Appreciation Gifts", "Recognize great work", "Gifting for milestones and performance recognition.", null, false, 8],
   ["festive-corporate-gifts", "Festive Corporate Gifts", "Seasonal gifting, done right", "Festival and seasonal gifting programs delivered on time.", null, true, 9],
@@ -92,11 +92,11 @@ function slugify(value) {
 }
 
 function publicUrl(setName, fileName) {
-  return `/Gifta Guru/${setName}/${fileName}`;
+  return `/products/gift-sets/${setName}/${fileName}`;
 }
 
 function hamperPublicUrl(setName, fileName) {
-  return `/Hampers/${setName}/${fileName}`;
+  return `/products/hampers/${setName.replace(" ", "-")}/${fileName}`;
 }
 
 async function one(sql, params = []) {
@@ -129,11 +129,11 @@ async function upsertTaxonomy() {
 
 async function seedProducts() {
   const setDirs = (await readdir(productRoot, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && /^Set \d+$/.test(entry.name))
-    .sort((a, b) => Number(a.name.replace("Set ", "")) - Number(b.name.replace("Set ", "")));
+    .filter((entry) => entry.isDirectory() && /^set-\d+$/.test(entry.name))
+    .sort((a, b) => Number(a.name.replace("set-", "")) - Number(b.name.replace("set-", "")));
 
   for (const dir of setDirs) {
-    const setNumber = Number(dir.name.replace("Set ", ""));
+    const setNumber = Number(dir.name.replace("set-", ""));
     const meta = productMeta[setNumber];
     if (!meta) continue;
 
@@ -262,7 +262,7 @@ async function seedHampers() {
       );
     }
     await pool.query("delete from public.product_images where product_id = $1", [product.id]);
-    const files = (await readdir(path.join(process.cwd(), "public", "Hampers", folder), { withFileTypes: true }))
+    const files = (await readdir(path.join(process.cwd(), "public", "products", "hampers", folder.replace(" ", "-")), { withFileTypes: true }))
       .filter((entry) => entry.isFile() && /\.(png|jpe?g|webp)$/i.test(entry.name))
       .sort((a, b) => Number(/^1 \(1\)\./i.test(b.name)) - Number(/^1 \(1\)\./i.test(a.name)) || a.name.localeCompare(b.name));
     for (const [index, file] of files.entries()) {
@@ -291,8 +291,8 @@ async function seedDiwaliKits() {
     await pool.query("delete from public.product_collection_mappings where product_id = $1", [product.id]);
     for (const collectionSlug of ["corporate-gifts", "festive-corporate-gifts", "gift-sets-hampers"]) { const collection = await one("select id from public.collections where slug = $1", [collectionSlug]); if (collection) await one(`insert into public.product_collection_mappings (product_id, collection_id) values ($1, $2) on conflict do nothing`, [product.id, collection.id]); }
     await pool.query("delete from public.product_images where product_id = $1", [product.id]);
-    const files = (await readdir(path.join(process.cwd(), "public", "Diwali kits", `Set ${folder.replace("set ", "")}`), { withFileTypes: true })).filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name)).sort((a, b) => Number(/primary/i.test(b.name)) - Number(/primary/i.test(a.name)) || a.name.localeCompare(b.name));
-    for (const [index, file] of files.entries()) await one(`insert into public.product_images (product_id, variant_id, url, alt_text, sort_order) values ($1, $2, $3, $4, $5)`, [product.id, variant.id, `/Diwali kits/Set ${folder.replace("set ", "")}/${file.name}`, `${name} image ${index + 1}`, index]);
+    const files = (await readdir(path.join(process.cwd(), "public", "products", "diwali-kits", folder.replace(" ", "-")), { withFileTypes: true })).filter((entry) => entry.isFile() && /\.webp$/i.test(entry.name)).sort((a, b) => Number(/primary/i.test(b.name)) - Number(/primary/i.test(a.name)) || a.name.localeCompare(b.name));
+    for (const [index, file] of files.entries()) await one(`insert into public.product_images (product_id, variant_id, url, alt_text, sort_order) values ($1, $2, $3, $4, $5)`, [product.id, variant.id, `/products/diwali-kits/${folder.replace(" ", "-")}/${file.name}`, `${name} image ${index + 1}`, index]);
   }
 }
 

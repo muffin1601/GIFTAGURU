@@ -13,7 +13,7 @@ export const SITE_DESCRIPTION =
 
 /** Absolute URL to the logo used for OG/Twitter fallback images and JSON-LD. */
 export function logoUrl(): string {
-  return `${siteUrl()}/SBanners/SBanners/NEW%20LOGO.png`;
+  return `${siteUrl()}/images/brand/logo.png`;
 }
 
 export function organizationId(): string {

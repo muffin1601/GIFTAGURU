@@ -18,12 +18,12 @@ const TECH_POST_PUBLISHED_AT = new Date("2026-09-18T11:27:30.000Z");
 const GUIDE_IMAGES: Record<string, { src: string; alt: string }> = {
   "corporate-gifting-guide": { src: "/images/editorial/premium-corporate-gifting.webp", alt: "Blue and sage gift boxes wrapped with white ribbon" },
   "employee-welcome-kit-guide": { src: "/images/editorial/employee-welcome-workspace.webp", alt: "Notebooks, pen and coffee arranged on a modern workspace" },
-  "client-gifting-guide": { src: "/Gifta Guru/Set 12/1 (1).png", alt: "Premium client appreciation corporate gift set" },
-  "corporate-gifting-budget-guide": { src: "/Gifta Guru/Set 18/1 (1).png", alt: "Curated corporate gift set for employee programmes" },
+  "client-gifting-guide": { src: "/products/gift-sets/set-12/1.png", alt: "Premium client appreciation corporate gift set" },
+  "corporate-gifting-budget-guide": { src: "/products/gift-sets/set-18/1.png", alt: "Curated corporate gift set for employee programmes" },
   "eco-friendly-corporate-gifting": { src: "/images/editorial/custom-gift-preparation.webp", alt: "Hands carefully finishing a reusable green gift box" },
-  "diwali-corporate-gifting-guide": { src: "/Diwali kits/Set 8/Primary_1.webp", alt: "Corporate Diwali gift box for employees and clients" },
-  "conference-giveaway-guide": { src: "/catalogue-2026-images/page-03-img-06_720x541.png", alt: "Corporate event gifts and conference giveaways" },
-  "logo-branding-on-corporate-gifts": { src: "/Gifta Guru/Set 16/1 (1).png", alt: "Custom branded corporate stationery gift set" },
+  "diwali-corporate-gifting-guide": { src: "/products/diwali-kits/set-8/1.webp", alt: "Corporate Diwali gift box for employees and clients" },
+  "conference-giveaway-guide": { src: "/images/catalogue-2026/page-03-img-06_720x541.png", alt: "Corporate event gifts and conference giveaways" },
+  "logo-branding-on-corporate-gifts": { src: "/products/gift-sets/set-16/1.png", alt: "Custom branded corporate stationery gift set" },
 };
 
 /** Existing long-form guides are the initial editorial library. They are
@@ -59,7 +59,7 @@ const techDiwaliPost: BlogPost = {
   title: "Corporate Tech Gifting Kits for Diwali",
   excerpt: "A practical guide to branded corporate gadgets, technology gifts and Diwali tech gifting kits for employee and client programmes.",
   category: "Tech Gifts",
-  featuredImageUrl: "/Diwali kits/Set 9/Primary.webp",
+  featuredImageUrl: "/products/diwali-kits/set-9/1.webp",
   featuredImageAlt: "Corporate technology gifting kit for Diwali",
   authorName: "Gifta Guru Team",
   seoTitle: "Corporate Tech Gifting Kits for Diwali",
@@ -90,7 +90,7 @@ const newYearPost: BlogPost = {
   title: "New Year 2027 Gifts for Employees and Clients",
   excerpt: "A desk calendar, a pocket diary or a planner and pen? Match the gift to the way your recipients work, then plan the details for January delivery.",
   category: "New Year Gifting",
-  featuredImageUrl: "/CALENDERS 2027/1/Initial.webp",
+  featuredImageUrl: "/products/calendars-2027/design-1/1.webp",
   featuredImageAlt: "Desk calendar from the Gifta Guru 2027 collection",
   authorName: "Gifta Guru Team",
   seoTitle: "New Year 2027 Corporate Gift Guide",

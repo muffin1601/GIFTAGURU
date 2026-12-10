@@ -28,7 +28,14 @@ const nextConfig: NextConfig = {
   // query strings while telling search engines to transfer any signals to the
   // replacement URL.
   async redirects() {
-    return [...legacySeoRedirects.map((redirect) => ({ ...redirect, permanent: true })), { source: "/diwali-2026", destination: "/occasions/diwali-corporate-gifts", permanent: true }];
+    return [
+      ...legacySeoRedirects.map((redirect) => ({ ...redirect, permanent: true })),
+      { source: "/diwali-2026", destination: "/occasions/diwali-corporate-gifts", permanent: true },
+      // Images moved on 2026-12-10. Emails already sent embed the old logo URL, and
+      // social networks cache the old share image, so those two keep working.
+      { source: "/SBanners/:path*", destination: "/images/brand/logo.png", permanent: true },
+      { source: "/new-year-2027-share.jpg", destination: "/images/social/new-year-2027-share.jpg", permanent: true },
+    ];
   },
 
   /**

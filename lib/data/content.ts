@@ -39,10 +39,10 @@ export type HomeBannerSlide = { id: string; label: string; src: string; href: st
 /** Shown when the database is unreachable, the 0022 migration has not run yet,
  * or every banner has been unpublished -- the hero must never render empty. */
 export const fallbackHomeBanners: HomeBannerSlide[] = [
-  { id: "joining", label: "Joining gifts", src: "/BANNERS/JOINING.png", href: "/categories/joining-gifts" },
-  { id: "premium", label: "Premium gifts", src: "/BANNERS/PREMIUM.png", href: "/categories/premium-gifts" },
-  { id: "luxury", label: "Luxury gifts", src: "/BANNERS/LUXURY.png", href: "/categories/luxury-gifts" },
-  { id: "eco", label: "Eco-friendly gifts", src: "/BANNERS/ECO.png", href: "/categories/eco-gifts" },
+  { id: "joining", label: "Joining gifts", src: "/images/banners/home/joining.png", href: "/categories/joining-gifts" },
+  { id: "premium", label: "Premium gifts", src: "/images/banners/home/premium.png", href: "/categories/premium-gifts" },
+  { id: "luxury", label: "Luxury gifts", src: "/images/banners/home/luxury.png", href: "/categories/luxury-gifts" },
+  { id: "eco", label: "Eco-friendly gifts", src: "/images/banners/home/eco.png", href: "/categories/eco-gifts" },
 ];
 
 export async function getHomeBanners(): Promise<HomeBannerSlide[]> {

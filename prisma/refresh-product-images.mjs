@@ -37,15 +37,15 @@ try {
     const padded = String(number).padStart(2, "0");
     await refreshGallery({
       sku: `GG-SET-${padded}-STD`,
-      directory: path.join(process.cwd(), "public", "Gifta Guru", `Set ${number}`),
-      publicDirectory: `/Gifta Guru/Set ${number}`,
+      directory: path.join(process.cwd(), "public", "products", "gift-sets", `set-${number}`),
+      publicDirectory: `/products/gift-sets/set-${number}`,
     });
   }
   for (let number = 1; number <= 3; number += 1) {
     await refreshGallery({
       sku: `GG-HAMP-${String(number).padStart(2, "0")}-STD`,
-      directory: path.join(process.cwd(), "public", "Hampers", `set ${number}`),
-      publicDirectory: `/Hampers/set ${number}`,
+      directory: path.join(process.cwd(), "public", "products", "hampers", `set-${number}`),
+      publicDirectory: `/products/hampers/set-${number}`,
     });
   }
 } finally {

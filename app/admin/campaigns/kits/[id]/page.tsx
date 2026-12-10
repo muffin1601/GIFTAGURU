@@ -18,7 +18,7 @@ const hint = "block text-xs font-normal text-ink-600";
 
 /** Bundled 2027 campaign photography an admin can pick from without uploading. */
 async function campaignLibrary(): Promise<string[]> {
-  const root = path.join(process.cwd(), "public", "CALENDERS 2027");
+  const root = path.join(process.cwd(), "public", "products", "calendars-2027");
   const found: string[] = [];
   async function walk(dir: string, prefix: string) {
     for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
@@ -26,7 +26,7 @@ async function campaignLibrary(): Promise<string[]> {
       else if (/\.(webp|jpe?g|png)$/i.test(entry.name)) found.push(`${prefix}/${entry.name}`);
     }
   }
-  await walk(root, "/CALENDERS 2027");
+  await walk(root, "/products/calendars-2027");
   return found.sort();
 }
 

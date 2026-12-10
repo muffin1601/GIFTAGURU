@@ -46,7 +46,7 @@ export default async function AdminCollectionsPage() {
           </label>
           <label className="space-y-1 text-sm font-medium text-navy-950">
             or cover image URL
-            <AdminInput name="imageUrl" placeholder="/SBanners/..." />
+            <AdminInput name="imageUrl" placeholder="/images/banners/categories/..." />
           </label>
           <label className="space-y-1 text-sm font-medium text-navy-950 sm:col-span-2">
             Description

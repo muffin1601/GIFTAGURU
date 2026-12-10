@@ -72,7 +72,7 @@ export default async function Header() {
       <Container className="grid h-[4.75rem] grid-cols-[auto_1fr_auto] items-center gap-5 lg:h-20 lg:gap-8">
         <Link href="/" className="flex min-w-0 items-center" aria-label="Gifta Guru home">
           <Image
-            src="/SBanners/SBanners/NEW LOGO.png"
+            src="/images/brand/logo.png"
             alt="Gifta Guru"
             width={210}
             height={94}
