@@ -162,7 +162,6 @@ export default function CampaignEnquiryForm() {
         <button type="submit" disabled={status.state === "sending"} className="btn min-h-12 rounded-full bg-pine-800 px-8 font-semibold text-ivory hover:bg-pine-900 disabled:opacity-60">
           {status.state === "sending" ? "Sending…" : "Request Bulk Quotation"}
         </button>
-        {estimate !== null ? <p className="text-sm text-ink-700">Estimated value: <strong className="text-pine-950">{formatInr(estimate)}</strong></p> : null}
       </div>
       {status.state === "error" ? <p role="alert" className="text-sm font-medium text-red-700 sm:col-span-2">{status.message}</p> : null}
     </form>
