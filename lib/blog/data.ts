@@ -18,12 +18,12 @@ const TECH_POST_PUBLISHED_AT = new Date("2026-09-18T11:27:30.000Z");
 const GUIDE_IMAGES: Record<string, { src: string; alt: string }> = {
   "corporate-gifting-guide": { src: "/images/editorial/premium-corporate-gifting.webp", alt: "Blue and sage gift boxes wrapped with white ribbon" },
   "employee-welcome-kit-guide": { src: "/images/editorial/employee-welcome-workspace.webp", alt: "Notebooks, pen and coffee arranged on a modern workspace" },
-  "client-gifting-guide": { src: "/products/gift-sets/set-12/1.png", alt: "Premium client appreciation corporate gift set" },
-  "corporate-gifting-budget-guide": { src: "/products/gift-sets/set-18/1.png", alt: "Curated corporate gift set for employee programmes" },
+  "client-gifting-guide": { src: "/products/gift-sets/set-12/1.webp", alt: "Premium client appreciation corporate gift set" },
+  "corporate-gifting-budget-guide": { src: "/products/gift-sets/set-18/1.webp", alt: "Curated corporate gift set for employee programmes" },
   "eco-friendly-corporate-gifting": { src: "/images/editorial/custom-gift-preparation.webp", alt: "Hands carefully finishing a reusable green gift box" },
   "diwali-corporate-gifting-guide": { src: "/products/diwali-kits/set-8/1.webp", alt: "Corporate Diwali gift box for employees and clients" },
-  "conference-giveaway-guide": { src: "/images/catalogue-2026/page-03-img-06_720x541.png", alt: "Corporate event gifts and conference giveaways" },
-  "logo-branding-on-corporate-gifts": { src: "/products/gift-sets/set-16/1.png", alt: "Custom branded corporate stationery gift set" },
+  "conference-giveaway-guide": { src: "/images/catalogue-2026/page-03-img-06_720x541.webp", alt: "Corporate event gifts and conference giveaways" },
+  "logo-branding-on-corporate-gifts": { src: "/products/gift-sets/set-16/1.webp", alt: "Custom branded corporate stationery gift set" },
 };
 
 /** Existing long-form guides are the initial editorial library. They are

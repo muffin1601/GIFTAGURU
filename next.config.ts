@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   images: {
+    // OFF since 2026-12-14. The Vercel account ran out of its Image
+    // Optimization allowance: every size not already cached answered
+    // "402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED" and rendered as a broken
+    // image. With this on, <Image> emits the file URL itself and the CDN serves
+    // it as a static asset: no transformations, no quota. Product photos were
+    // converted to WebP (~200-600 KB each) the same day to keep that affordable.
+    // To re-enable (e.g. on Vercel Pro), delete this line; the settings below
+    // then apply again.
+    unoptimized: true,
+
     // Every distinct (src, width, quality, format) is a separately billed
     // transformation, and each one is re-transformed whenever its cache entry
     // expires. These settings keep that set small without lowering quality.
@@ -56,6 +66,14 @@ const nextConfig: NextConfig = {
       // social networks cache the old share image, so those two keep working.
       { source: "/SBanners/:path*", destination: "/images/brand/logo.png", permanent: true },
       { source: "/new-year-2027-share.jpg", destination: "/images/social/new-year-2027-share.jpg", permanent: true },
+      // On 2026-12-14 every PNG under these folders became a WebP at the same
+      // path (migration 0037). Keeps old URLs -- cached pages, image search,
+      // links elsewhere -- resolving. The logo in images/brand stays a PNG and
+      // is deliberately not matched. Note: if image optimization is ever turned
+      // back on, the optimizer does NOT follow these redirects, so no stored
+      // path may point at a .png here.
+      { source: "/products/gift-sets/:path(.*)\\.png", destination: "/products/gift-sets/:path.webp", permanent: true },
+      { source: "/images/:dir(banners|catalogue-2026)/:path(.*)\\.png", destination: "/images/:dir/:path.webp", permanent: true },
     ];
   },
 

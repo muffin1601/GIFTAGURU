@@ -24,12 +24,12 @@ const categories = [
 
 const collections = [
   ["corporate-gifts", "Corporate Gifts", "Gifting for every business relationship", "General corporate gifting for clients, teams, and partners.", null, true, 1],
-  ["joining-gifts", "Joining Gifts", "Thoughtfully curated joining kits", "Joining kits to inspire, engage and empower.", "/images/banners/categories/joining.png", true, 2],
+  ["joining-gifts", "Joining Gifts", "Thoughtfully curated joining kits", "Joining kits to inspire, engage and empower.", "/images/banners/categories/joining.webp", true, 2],
   // Not featured: shares Joining Gifts' banner, so it duplicates that card.
-  ["employee-welcome-kits", "Employee Welcome Kits", "Welcome to New Beginnings.", "Onboarding kits for new hires.", "/images/banners/categories/joining.png", false, 3],
-  ["premium-gifts", "Premium Gifts", "Thoughtful Gifts. Stronger Relationships.", "Premium gift kits for every corporate occasion.", "/images/banners/categories/premium.png", true, 4],
-  ["luxury-gifts", "Luxury Gifts", "Luxury Gifts. Timeless Impressions.", "Exquisite gift sets for executive occasions.", "/images/banners/categories/luxury.png", true, 5],
-  ["eco-gifts", "Eco-Friendly Gifts", "Gifts That Care. For People & Planet.", "Sustainable gift sets for a responsible tomorrow.", "/images/banners/categories/eco.png", true, 6],
+  ["employee-welcome-kits", "Employee Welcome Kits", "Welcome to New Beginnings.", "Onboarding kits for new hires.", "/images/banners/categories/joining.webp", false, 3],
+  ["premium-gifts", "Premium Gifts", "Thoughtful Gifts. Stronger Relationships.", "Premium gift kits for every corporate occasion.", "/images/banners/categories/premium.webp", true, 4],
+  ["luxury-gifts", "Luxury Gifts", "Luxury Gifts. Timeless Impressions.", "Exquisite gift sets for executive occasions.", "/images/banners/categories/luxury.webp", true, 5],
+  ["eco-gifts", "Eco-Friendly Gifts", "Gifts That Care. For People & Planet.", "Sustainable gift sets for a responsible tomorrow.", "/images/banners/categories/eco.webp", true, 6],
   ["client-gifts", "Client Gifts", "Strengthen client relationships", "Premium, branded gifts for valued clients.", null, false, 7],
   ["employee-appreciation-gifts", "Employee Appreciation Gifts", "Recognize great work", "Gifting for milestones and performance recognition.", null, false, 8],
   ["festive-corporate-gifts", "Festive Corporate Gifts", "Seasonal gifting, done right", "Festival and seasonal gifting programs delivered on time.", null, true, 9],

@@ -22,27 +22,27 @@ export default function GiftSetsHubPage() {
       pages={giftSetPages}
       visualGallery={[
         {
-          src: "/images/catalogue-2026/page-03-img-01_480x445.png",
+          src: "/images/catalogue-2026/page-03-img-01_480x445.webp",
           alt: "Black executive Diwali corporate gift kit in a presentation box",
         },
         {
-          src: "/images/catalogue-2026/page-03-img-02_480x431.png",
+          src: "/images/catalogue-2026/page-03-img-02_480x431.webp",
           alt: "Corporate Diwali gift kit with bottle, tumbler and desk accessories",
         },
         {
-          src: "/images/catalogue-2026/page-03-img-03_560x423.png",
+          src: "/images/catalogue-2026/page-03-img-03_560x423.webp",
           alt: "Multi-item corporate gift kit in a black presentation box",
         },
         {
-          src: "/images/catalogue-2026/page-03-img-04_560x385.png",
+          src: "/images/catalogue-2026/page-03-img-04_560x385.webp",
           alt: "Corporate Diwali gift kit with notebook, mug and accessories",
         },
         {
-          src: "/images/catalogue-2026/page-03-img-05_640x476.png",
+          src: "/images/catalogue-2026/page-03-img-05_640x476.webp",
           alt: "Black corporate gift kit with bottle and desk accessories",
         },
         {
-          src: "/images/catalogue-2026/page-03-img-06_720x541.png",
+          src: "/images/catalogue-2026/page-03-img-06_720x541.webp",
           alt: "Corporate Diwali gift kit with bottle, notebook, pen and keychain",
         },
       ]}
