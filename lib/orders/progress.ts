@@ -133,3 +133,13 @@ export function getOrderProgress(order: OrderProgressInput): OrderProgress {
     awaitingPayment: current === 0 && !halted,
   };
 }
+
+/**
+ * Cadence for LiveOrderRefresh on customer order pages: every 15s while a
+ * payment confirmation is expected (the moment a shopper is actually
+ * watching), every minute for fulfilment updates, which move on a scale of
+ * hours, and not at all once the order is final.
+ */
+export function liveRefreshProps(progress: Pick<OrderProgress, "final" | "awaitingPayment">) {
+  return { active: !progress.final, intervalMs: progress.awaitingPayment ? 15_000 : 60_000 };
+}

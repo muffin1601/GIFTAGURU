@@ -61,7 +61,13 @@ export default function TrackOrderForm() {
         /* Keep showing the last known state. */
       }
     }, 20_000);
-    return () => window.clearInterval(timer);
+    // Fulfilment moves over days; a tab left open stops polling after 30
+    // minutes rather than calling the endpoint indefinitely.
+    const stop = window.setTimeout(() => window.clearInterval(timer), 30 * 60_000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+    };
   }, [live]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {

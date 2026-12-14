@@ -9,7 +9,6 @@ import ProductCard from "@/components/ui/ProductCard";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductPurchasePanel from "@/components/product/ProductPurchasePanel";
 import WishlistButton from "@/components/product/WishlistButton";
-import { isProductWishlisted } from "@/lib/wishlist/queries";
 import ProductDetailAccordion from "@/components/product/ProductDetailAccordion";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import JsonLd from "@/components/seo/JsonLd";
@@ -23,6 +22,13 @@ import { getProductSeoContent } from "@/lib/seo/content/products";
 import { productClusterLinks } from "@/lib/seo/content/clusters";
 import type { Product } from "@/types";
 import ViewItemTracker from "@/components/analytics/ViewItemTracker";
+
+// No paths are prerendered at build time; each one is rendered on its first
+// visit and then served from the ISR cache (see app/layout.tsx). Admin saves
+// purge it through revalidateStorefront().
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -103,10 +109,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     inStock,
     priceTiers: product.priceTiers,
   };
-  const [related, isWishlisted] = await Promise.all([
-    searchProducts({ categorySlug: product.categorySlug ?? undefined, limit: 4 }),
-    isProductWishlisted(product.id),
-  ]);
+  const related = await searchProducts({ categorySlug: product.categorySlug ?? undefined, limit: 4 });
 
   const seo = getProductSeoContent(product.slug);
   const clusterLinks = seo ? productClusterLinks[seo.cluster] : [];
@@ -253,11 +256,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <CampaignProductPromo />
             <div className="mt-10 border-t border-line pt-8">
               <ProductPurchasePanel product={cardProduct} />
-              {/* Saved state is resolved server-side so the heart renders
-                  correctly on first paint rather than flickering from empty. */}
+              {/* The page is cached for every visitor, so the button reads
+                  the signed-in customer's saved state after hydration. */}
               <WishlistButton
                 productId={cardProduct.id}
-                initiallySaved={isWishlisted}
                 className="mt-6 border-t border-line pt-6"
               />
             </div>

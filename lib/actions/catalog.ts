@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/cache/storefront";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -66,6 +67,7 @@ export async function createCategoryAction(_state: ActionState, formData: FormDa
   });
 
   await logAdminAction(admin, { action: "category.created", entityType: "category", entityId: category.id, after: category });
+  revalidateStorefront();
   revalidatePath("/admin/categories");
   return { success: `Category "${category.name}" created.` };
 }
@@ -107,6 +109,7 @@ export async function updateCategoryAction(_state: ActionState, formData: FormDa
   });
 
   await logAdminAction(admin, { action: "category.updated", entityType: "category", entityId: category.id, before, after: category });
+  revalidateStorefront();
   revalidatePath("/admin/categories");
   return { success: "Category updated." };
 }
@@ -128,6 +131,7 @@ export async function setCategoryActiveAction(_state: ActionState, formData: For
     entityType: "category",
     entityId: category.id,
   });
+  revalidateStorefront();
   revalidatePath("/admin/categories");
   return { success: parsed.data.isActive ? "Category restored." : "Category archived." };
 }
@@ -146,6 +150,7 @@ export async function deleteCategoryAction(_state: ActionState, formData: FormDa
   if (!category) return { error: "Category not found." };
 
   await logAdminAction(admin, { action: "category.deleted", entityType: "category", entityId: category.id, before: category });
+  revalidateStorefront();
   revalidatePath("/admin/categories");
   return { success: "Category deleted." };
 }
@@ -223,6 +228,7 @@ export async function createCollectionAction(_state: ActionState, formData: Form
   });
 
   await logAdminAction(admin, { action: "collection.created", entityType: "collection", entityId: collection.id, after: collection });
+  revalidateStorefront();
   revalidatePath("/admin/collections");
   revalidatePath("/categories");
   return { success: `Collection "${collection.name}" created.` };
@@ -264,6 +270,7 @@ export async function updateCollectionAction(_state: ActionState, formData: Form
   if (before.imageUrl && before.imageUrl !== imageUrl) await removeCollectionCover(before.imageUrl);
 
   await logAdminAction(admin, { action: "collection.updated", entityType: "collection", entityId: collection.id, before, after: collection });
+  revalidateStorefront();
   revalidatePath("/admin/collections");
   revalidatePath(`/categories/${collection.slug}`);
   revalidatePath("/categories");
@@ -288,6 +295,7 @@ export async function setCollectionPublishedAction(_state: ActionState, formData
     entityType: "collection",
     entityId: collection.id,
   });
+  revalidateStorefront();
   revalidatePath("/admin/collections");
   revalidatePath(`/categories/${collection.slug}`);
   revalidatePath("/categories");
@@ -310,6 +318,7 @@ export async function deleteCollectionAction(_state: ActionState, formData: Form
   await removeCollectionCover(collection.imageUrl);
 
   await logAdminAction(admin, { action: "collection.deleted", entityType: "collection", entityId: collection.id, before: collection });
+  revalidateStorefront();
   revalidatePath("/admin/collections");
   revalidatePath("/categories");
   return { success: "Collection deleted." };
@@ -346,6 +355,7 @@ export async function toggleCollectionMemberAction(_state: ActionState, formData
     entityId: parsed.data.productId,
     after: { collectionId: parsed.data.collectionId },
   });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${parsed.data.productId}`);
   revalidatePath("/shop");
   revalidatePath("/categories");
@@ -426,6 +436,7 @@ export async function createProductAction(_state: ActionState, formData: FormDat
   });
 
   await logAdminAction(admin, { action: "product.created", entityType: "product", entityId: product.id, after: product });
+  revalidateStorefront();
   revalidatePath("/admin/products");
   redirect(`/admin/products/${product.id}`);
 }
@@ -488,6 +499,7 @@ export async function updateProductAction(_state: ActionState, formData: FormDat
   });
 
   await logAdminAction(admin, { action: "product.updated", entityType: "product", entityId: product.id, before, after: product });
+  revalidateStorefront();
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${product.id}`);
   revalidatePath(`/products/${before.slug}`);
@@ -543,6 +555,7 @@ export async function bulkUpdateProductPricingAction(_state: ActionState, formDa
     after: { scope: parsed.data.scope, productIds: changed.map((product) => product.id), basePrice: parsed.data.basePrice },
   });
 
+  revalidateStorefront();
   revalidatePath("/admin/products");
   revalidatePath("/shop");
   revalidatePath("/");
@@ -591,6 +604,7 @@ export async function applyPriceFileAction(_state: PriceFileResult, formData: Fo
   }
   await prisma.$transaction(updates.map((update) => prisma.product.update({ where: { id: update.id }, data: { basePrice: update.price } })));
   if (updates.length) await logAdminAction(admin, { action: "product.price_file_updated", entityType: "product", after: { updated: updates.length, totalRows: rows.length } });
+  revalidateStorefront();
   revalidatePath("/admin/products"); revalidatePath("/shop"); revalidatePath("/");
   for (const update of updates) revalidatePath(`/products/${update.slug}`);
   const notFound = report.filter((row) => row.status === "Product code not found").length;
@@ -620,6 +634,7 @@ export async function setProductStatusAction(_state: ActionState, formData: Form
   }
 
   await logAdminAction(admin, { action: "product.status_changed", entityType: "product", entityId: product.id, after: { status: parsed.data.status } });
+  revalidateStorefront();
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${product.id}`);
   revalidatePath(`/products/${product.slug}`);
@@ -671,6 +686,7 @@ export async function addProductImageAction(_state: ActionState, formData: FormD
   });
 
   await logAdminAction(admin, { action: "product.image_added", entityType: "product", entityId: productId, after: { imageId: image.id, sortOrder: nextSortOrder } });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath(`/products/${product.slug}`);
   return { success: nextSortOrder === 0 ? "Image uploaded and set as primary." : "Image uploaded." };
@@ -698,6 +714,7 @@ export async function deleteProductImageAction(_state: ActionState, formData: Fo
   const product = await prisma.product.findUnique({ where: { id: parsed.data.productId }, select: { slug: true } });
 
   await logAdminAction(admin, { action: "product.image_removed", entityType: "product", entityId: parsed.data.productId, before: image });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${parsed.data.productId}`);
   if (product) revalidatePath(`/products/${product.slug}`);
   return { success: "Image removed." };
@@ -743,6 +760,7 @@ export async function reorderProductImageAction(_state: ActionState, formData: F
     entityId: parsed.data.productId,
     after: { swapped: [a.id, b.id] },
   });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${parsed.data.productId}`);
   if (product) revalidatePath(`/products/${product.slug}`);
   return { success: swapIndex === 0 ? "Now the primary image." : "Order updated." };

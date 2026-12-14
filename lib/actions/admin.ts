@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/cache/storefront";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -260,6 +261,7 @@ export async function updateInventoryAction(_state: { error?: string; success?: 
     after: { quantityAvailable: parsed.data.quantityAvailable, lowStockThreshold: parsed.data.lowStockThreshold, reason: parsed.data.reason },
   });
 
+  revalidateStorefront();
   revalidatePath("/admin/inventory");
   return { success: "Inventory updated." };
 }
@@ -488,6 +490,7 @@ export async function addPriceTierAction(_state: { error?: string; success?: str
     entityId: parsed.data.productId,
     after: { minQuantity: parsed.data.minQuantity, unitPrice: parsed.data.unitPrice },
   });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${parsed.data.productId}`);
   revalidatePath(`/products/${product.slug}`);
   return { success: "Price tier saved." };
@@ -507,6 +510,7 @@ export async function deletePriceTierAction(_state: { error?: string; success?: 
   await prisma.productPriceTier.delete({ where: { id: parsed.data.tierId } }).catch(() => null);
 
   await logAdminAction(admin, { action: "price_tier.removed", entityType: "product", entityId: parsed.data.productId, before: { tierId: parsed.data.tierId } });
+  revalidateStorefront();
   revalidatePath(`/admin/products/${parsed.data.productId}`);
   if (product) revalidatePath(`/products/${product.slug}`);
   return { success: "Price tier removed." };

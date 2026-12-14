@@ -13,7 +13,7 @@ import { pageMetadata, truncateDescription } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqPageSchema, itemListSchema } from "@/lib/seo/schema";
 import { getCollectionSeoContent } from "@/lib/seo/content/collections";
 
-export const dynamic = "force-dynamic";
+// Cached with ISR (see app/layout.tsx); admin saves purge it via revalidateStorefront().
 
 export function generateStaticParams() {
   return categories.map((category) => ({ slug: category.slug }));

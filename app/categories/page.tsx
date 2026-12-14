@@ -7,7 +7,7 @@ import { getFeaturedCollectionsAsCategories } from "@/lib/data/collections";
 import { pageMetadata } from "@/lib/seo/metadata";
 import BusinessBuyerGuide from "@/components/content/BusinessBuyerGuide";
 
-export const dynamic = "force-dynamic";
+// Cached with ISR (see app/layout.tsx); admin saves purge it via revalidateStorefront().
 
 export const metadata: Metadata = pageMetadata({
   title: "Gift Categories | Gifta Guru",

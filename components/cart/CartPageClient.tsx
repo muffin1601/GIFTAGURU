@@ -25,6 +25,7 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
     updateQuantity,
     removeItem,
     pending,
+    ready,
     error,
   } = useCart();
   const [quantityMessage, setQuantityMessage] = useState<string | null>(null);
@@ -45,6 +46,16 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
   );
   const gstTotal = Math.round((subtotal * gstRatePercent) / 100);
   const grandTotal = subtotal + shippingTotal + gstTotal;
+
+  // The cart is read after hydration; don't tell a shopper with a full basket
+  // that it is empty while that read is in flight.
+  if (!ready) {
+    return (
+      <Container className="py-24 sm:py-32">
+        <p className="type-eyebrow" role="status">Loading your cart…</p>
+      </Container>
+    );
+  }
 
   if (items.length === 0) {
     return (

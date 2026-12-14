@@ -4,6 +4,13 @@ import BlogPostView from "@/components/blog/BlogPostView";
 import { getPublishedBlogPost, getPublishedBlogPosts } from "@/lib/blog/data";
 import { pageMetadata } from "@/lib/seo/metadata";
 
+// No paths are prerendered at build time; each one is rendered on its first
+// visit and then served from the ISR cache (see app/layout.tsx). Admin saves
+// purge it through revalidateStorefront().
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPublishedBlogPost(slug);

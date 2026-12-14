@@ -7,6 +7,7 @@ import { requireProfileId } from "@/lib/auth/session";
 import { NotAuthenticatedError } from "@/lib/auth/session";
 import { logger, errorMessage } from "@/lib/logger";
 import { z } from "zod";
+import { isProductWishlisted } from "@/lib/wishlist/queries";
 
 /**
  * Wishlist mutations.
@@ -106,4 +107,15 @@ export async function removeWishlistItemAction(
     logger.error("wishlist.remove_failed", { message: errorMessage(error) });
     return { error: "We couldn't remove that item. Please try again." };
   }
+}
+
+/**
+ * Saved state for one product, read by WishlistButton after hydration.
+ * Product pages are cached and shared by every visitor, so the per-customer
+ * heart can't be resolved during their render. Guests always get false.
+ */
+export async function getWishlistStatusAction(input: unknown): Promise<boolean> {
+  const parsed = productIdSchema.safeParse(input);
+  if (!parsed.success) return false;
+  return isProductWishlisted(parsed.data.productId);
 }

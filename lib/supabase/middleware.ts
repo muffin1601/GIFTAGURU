@@ -8,6 +8,21 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // Most traffic -- first-time visitors and every crawler -- carries no
+  // Supabase session cookie, and without one getUser() can only report "no
+  // user". Answer that directly instead of building an auth client on every
+  // request; the outcome below is identical to the full path with user = null.
+  const hasSessionCookie = request.cookies.getAll().some((cookie) => cookie.name.startsWith("sb-"));
+  if (!hasSessionCookie) {
+    const pathname = request.nextUrl.pathname;
+    if (pathname.startsWith("/account") || pathname.startsWith("/admin")) {
+      const redirectUrl = new URL("/login", request.url);
+      redirectUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(

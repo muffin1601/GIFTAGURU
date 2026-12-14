@@ -9,7 +9,6 @@ import FloatingCommunication from "@/components/lead/FloatingCommunication";
 import { CampaignAnnouncementBar } from "@/components/campaign/CampaignPromos";
 import { siteUrl } from "@/lib/env";
 import { getStoreSettings } from "@/lib/data/store-settings";
-import { getCartView } from "@/lib/cart/service";
 import { SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME, logoUrl } from "@/lib/seo/site";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 import JsonLd from "@/components/seo/JsonLd";
@@ -69,11 +68,19 @@ export const metadata: Metadata = {
   },
 };
 
+// Storefront pages are prerendered and refreshed at most every five minutes
+// (incremental static regeneration). Admin saves purge them immediately via
+// revalidateStorefront(); this window only bounds data that changes without
+// an admin save, such as stock after an order or a scheduled offer cycle.
+// Pages that read the session, the cart or search params stay request-time.
+export const revalidate = 300;
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Both read server-side so the first paint carries the real cart -- the
-  // header badge and cart page no longer flash empty while a client store
-  // rehydrates from localStorage.
-  const [storeSettings, initialCart] = await Promise.all([getStoreSettings(), getCartView()]);
+  // Store settings are the same for every visitor, so they are safe to bake
+  // into a cached page. The cart is per-visitor and must NOT be read here: a
+  // cookie read in the root layout makes every route request-time rendered.
+  // CartProvider loads it after hydration instead.
+  const storeSettings = await getStoreSettings();
 
   return (
     // data-scroll-behavior is required by Next when the html element sets
@@ -120,7 +127,7 @@ fbq('track', 'PageView');`}
         {/* Supabase drops failed auth links on an arbitrary page with the
             reason in a hash fragment; this catches it wherever it lands. */}
         <AuthHashErrorWatcher />
-        <CartProvider settings={storeSettings} initialCart={initialCart}>
+        <CartProvider settings={storeSettings}>
           <StorefrontOnly>
             <CampaignAnnouncementBar />
             <Header />

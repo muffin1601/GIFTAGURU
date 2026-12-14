@@ -1,13 +1,15 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
 import type { Product } from "@/types";
 import { resolveUnitPrice } from "@/lib/pricing";
 import type { StoreSettings } from "@/lib/data/store-settings";
-import type { CartView, CartViewItem } from "@/lib/cart/types";
+import { EMPTY_CART, type CartView, type CartViewItem } from "@/lib/cart/types";
 import {
   addToCartAction,
   clearCartAction,
+  getCartAction,
   importLegacyCartAction,
   removeCartItemAction,
   updateCartQuantityAction,
@@ -19,9 +21,16 @@ import { trackAddToCart } from "@/lib/analytics/ga4";
  * Client view over the server-owned cart.
  *
  * The cart itself lives in Postgres (see lib/cart/service.ts); this provider
- * only mirrors it. State is seeded server-side by the root layout, so the
- * first paint already has the real cart -- no hydration flash, and no
- * localStorage divergence between tabs.
+ * only mirrors it, so there is no localStorage divergence between tabs.
+ *
+ * The cart is loaded after hydration (getCartAction) rather than read by the
+ * root layout. A per-visitor read in the root layout made every page on the
+ * site request-time rendered -- including the SEO landing pages bots crawl --
+ * so nothing could be served from the CDN cache. The load only runs when this
+ * browser can actually own a cart (see mayHaveCart), or on the cart and
+ * checkout pages, so first-time visitors and crawlers trigger no request.
+ * `ready` is false until the cart is known; surfaces that would otherwise
+ * claim "your cart is empty" wait on it.
  *
  * Every mutation applies an optimistic patch for responsiveness, then replaces
  * state wholesale with the authoritative cart the action returns. That replace
@@ -55,6 +64,8 @@ interface CartContextValue extends StoreSettings {
   subtotal: number;
   /** True while any mutation is in flight -- drives disabled/busy affordances. */
   pending: boolean;
+  /** False until this visitor's cart has been read from the server. */
+  ready: boolean;
   /** Customer-facing message from the last rejected mutation, if any. */
   error: string | null;
   clearError: () => void;
@@ -84,19 +95,45 @@ export function CartProvider({
    * order route uses, so what the customer sees here always matches what
    * they're actually charged. */
   settings: StoreSettings;
-  /** Authoritative cart, read server-side during the layout render. */
-  initialCart: CartView;
+  /** Optional server-read cart. When omitted the cart is loaded after hydration. */
+  initialCart?: CartView;
 }) {
   const { giftWrapPrice, minOrderQuantity } = settings;
-  const [cart, setCart] = useState<CartView>(initialCart);
+  const [cart, setCart] = useState<CartView>(initialCart ?? EMPTY_CART);
+  const [loaded, setLoaded] = useState(initialCart !== undefined);
+  const loadStarted = useRef(initialCart !== undefined);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [optimisticCart, applyPatch] = useOptimistic(cart, reduceOptimistic);
+  const pathname = usePathname();
 
   // Guards against a stale response from a slow earlier request overwriting a
   // newer one -- the classic double-click race, now resolved by sequence
-  // number rather than by hoping the network cooperates.
+  // number rather than by hoping the network cooperates. The initial load
+  // takes a ticket too, so it can never overwrite a mutation's result.
   const sequence = useRef(0);
+
+  // Re-checked on navigation: a visitor without a cart hint who signs in, or
+  // who opens /cart, triggers the read at that point.
+  useEffect(() => {
+    if (loadStarted.current) return;
+    if (!mayHaveCart() && !isCartPath(pathname)) return;
+    loadStarted.current = true;
+    const ticket = sequence.current;
+    getCartAction()
+      .then((cartView) => {
+        if (ticket === sequence.current) setCart(cartView);
+        if (cartView.items.length > 0) rememberCart();
+      })
+      .catch(() => {
+        // Leave the (empty) cart in place; the next mutation returns the truth.
+      })
+      .finally(() => setLoaded(true));
+  }, [pathname]);
+
+  // Only the cart and checkout pages wait. Elsewhere the header badge simply
+  // appears once the read returns.
+  const ready = loaded || !isCartPath(pathname);
 
   useImportLegacyCart(setCart);
 
@@ -112,8 +149,11 @@ export function CartProvider({
             // Replacing with the server's cart is simultaneously the commit and
             // the rollback; on failure it is simply the pre-mutation state.
             setCart(result.cart);
+            setLoaded(true);
+            loadStarted.current = true;
             if (result.error) setError(result.error);
           }
+          if (result.cart.items.length > 0) rememberCart();
           resolve(result);
         });
       });
@@ -134,6 +174,7 @@ export function CartProvider({
       giftWrapTotal,
       subtotal: merchandiseSubtotal + giftWrapTotal,
       pending,
+      ready,
       error,
       clearError: () => setError(null),
 
@@ -195,9 +236,35 @@ export function CartProvider({
         dispatch({ type: "clear" }, () => clearCartAction());
       },
     };
-  }, [optimisticCart, settings, giftWrapPrice, minOrderQuantity, pending, error, dispatch]);
+  }, [optimisticCart, settings, giftWrapPrice, minOrderQuantity, pending, ready, error, dispatch]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+/**
+ * A readable marker that this browser has put something in a cart. The cart
+ * cookie itself (gg_cart) is httpOnly and stays that way; this only says "a
+ * cart may exist, ask the server", and carries no identifier. Written here,
+ * client-side, because a cookie set by a Server Action re-renders the page.
+ */
+const CART_HINT_COOKIE = "gg_cart_hint";
+const CART_HINT_MAX_AGE = 60 * 60 * 24 * 30; // matches gg_cart
+
+function rememberCart() {
+  if (document.cookie.includes(`${CART_HINT_COOKIE}=`)) return;
+  document.cookie = `${CART_HINT_COOKIE}=1; path=/; max-age=${CART_HINT_MAX_AGE}; samesite=lax`;
+}
+
+/** A guest with a cart hint, or a signed-in customer (Supabase's session
+ * cookies are readable by design), may own a server cart. */
+function mayHaveCart() {
+  return /(?:^|;\s*)(?:gg_cart_hint=|sb-[^=;]+-auth-token)/.test(document.cookie);
+}
+
+/** Pages whose whole content is the cart; they always ask the server, which
+ * also covers guests whose cart predates the hint cookie. */
+function isCartPath(pathname: string | null) {
+  return pathname === "/cart" || pathname?.startsWith("/checkout") === true;
 }
 
 const LEGACY_CART_KEY = "giftaguru-cart";

@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import PurchaseTracker from "@/components/analytics/PurchaseTracker";
 import OrderProgress from "@/components/orders/OrderProgress";
 import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
-import { getOrderProgress } from "@/lib/orders/progress";
+import { getOrderProgress, liveRefreshProps } from "@/lib/orders/progress";
 
 export function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   return params.then(({ id }) =>
@@ -103,7 +103,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
             </div>
 
             <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
-            <LiveOrderRefresh active={!getOrderProgress({ ...order, history: order.statusHistory }).final} />
+            <LiveOrderRefresh {...liveRefreshProps(getOrderProgress({ ...order, history: order.statusHistory }))} />
 
             <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
               {order.items.map((item) => (

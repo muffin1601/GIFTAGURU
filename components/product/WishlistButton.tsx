@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
-import { toggleWishlistAction } from "@/lib/actions/wishlist";
+import { getWishlistStatusAction, toggleWishlistAction } from "@/lib/actions/wishlist";
 
 /**
  * Save/unsave control for a product.
@@ -27,6 +27,24 @@ export default function WishlistButton({
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const touched = useRef(false);
+
+  // Product pages are cached and shared by all visitors, so the saved state
+  // is read after hydration -- and only for signed-in customers (Supabase's
+  // session cookie is readable by design). Guests can't have a wishlist.
+  useEffect(() => {
+    if (!/(?:^|;\s*)sb-[^=;]+-auth-token/.test(document.cookie)) return;
+    let cancelled = false;
+    getWishlistStatusAction({ productId })
+      .then((isSaved) => {
+        // A click made while this was in flight wins.
+        if (!cancelled && !touched.current) setSaved(isSaved);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   return (
     <div className={className}>
@@ -38,6 +56,7 @@ export default function WishlistButton({
         aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
         disabled={pending}
         onClick={() => {
+          touched.current = true;
           const previous = saved;
           setSaved(!previous);
           setError(null);

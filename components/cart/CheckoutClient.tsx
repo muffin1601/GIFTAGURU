@@ -81,6 +81,7 @@ export default function CheckoutClient({
     shippingCharge,
     gstRatePercent,
     clearCart,
+    ready,
   } = useCart();
 
   // Shipping is grouped by destination through the SAME function the order
@@ -341,6 +342,16 @@ export default function CheckoutClient({
 
     clearCart();
     router.push(`/order-confirmation/${orderNumber}`);
+  }
+
+  // The cart is read after hydration; showing the form with "Your cart is
+  // empty" until it arrives would invite a shopper to leave a full basket.
+  if (!ready) {
+    return (
+      <Container className="py-24 sm:py-32">
+        <p className="type-eyebrow" role="status">Loading your order…</p>
+      </Container>
+    );
   }
 
   return (

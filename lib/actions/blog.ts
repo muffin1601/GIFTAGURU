@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/cache/storefront";
 import { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { logAdminAction } from "@/lib/audit";
@@ -12,7 +13,7 @@ function values(formData: FormData) { return { ...Object.fromEntries(formData), 
 function data(input: ReturnType<typeof blogPostFormSchema.parse>) {
   return { ...input, content: input.content as Prisma.InputJsonValue, featuredImageUrl: input.featuredImageUrl || null, featuredImageAlt: input.featuredImageAlt || null, authorName: input.authorName || null, seoTitle: input.seoTitle || null, metaDescription: input.metaDescription || null, canonicalUrl: input.canonicalUrl || null, ogTitle: input.ogTitle || null, ogDescription: input.ogDescription || null, ogImageUrl: input.ogImageUrl || null, focusKeyword: input.focusKeyword || null, publishedAt: input.publishedAt ? new Date(input.publishedAt) : null };
 }
-function invalidate(slug?: string) { revalidatePath("/blog"); revalidatePath("/sitemap.xml"); revalidatePath("/admin/blog"); if (slug) revalidatePath(`/blog/${slug}`); }
+function invalidate(slug?: string) { revalidateStorefront(); revalidatePath("/blog"); revalidatePath("/sitemap.xml"); revalidatePath("/admin/blog"); if (slug) revalidatePath(`/blog/${slug}`); }
 
 export async function createBlogPostAction(_state: State, formData: FormData): Promise<State> {
   const admin = await requireAdmin(); const parsed = blogPostFormSchema.safeParse(values(formData));

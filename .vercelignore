@@ -1,0 +1,24 @@
+# Files Vercel does not need to build or serve the site.
+# The build is `prisma generate && next build`; it reads app/, components/,
+# lib/, data/, types/, public/, prisma/ and the root config files only.
+# Everything below is local tooling, reports or source material.
+
+# Reports, QA screenshots and SEO research (~14 MB)
+/docs
+/reports
+/indexed
+/not indexed
+/*.pdf
+/*.xlsx
+/*.csv
+/ADMIN_UPGRADE_PROGRESS.md
+/NEW_YEAR_2027_MEGA_SALE_REPORT.md
+
+# Local-only tooling: migrations are applied with `npm run db:migrate` from a
+# workstation, never during a Vercel build; tests and SEO scripts run locally.
+/supabase
+/tests
+/scripts
+
+# Local build artefacts
+/tsconfig.tsbuildinfo

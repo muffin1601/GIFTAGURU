@@ -16,7 +16,7 @@ import { trackCampaign } from "@/lib/campaign/track";
  */
 export default function MiniCart({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { items, subtotal, giftWrapPrice, updateQuantity, removeItem, pending, error } = useCart();
+  const { items, subtotal, giftWrapPrice, updateQuantity, removeItem, pending, ready, error } = useCart();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -49,7 +49,11 @@ export default function MiniCart({ open, onClose }: { open: boolean; onClose: ()
           </button>
         </div>
 
-        {items.length === 0 ? (
+        {!ready ? (
+          <div className="grid flex-1 place-items-center p-8 text-center">
+            <p className="text-ink-700" role="status">Loading your cart…</p>
+          </div>
+        ) : items.length === 0 ? (
           <div className="grid flex-1 place-items-center p-8 text-center">
             <div>
               <p className="text-ink-700">Your cart is empty.</p>

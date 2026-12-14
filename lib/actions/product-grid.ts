@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/cache/storefront";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { PermissionError, requirePermission, type AdminSession } from "@/lib/auth/admin";
@@ -48,6 +49,7 @@ async function authorize(permission: Permission): Promise<{ admin?: AdminSession
 }
 
 function revalidateCatalog(slugs: Iterable<string>) {
+  revalidateStorefront();
   revalidatePath("/admin/products");
   revalidatePath("/admin");
   revalidatePath("/shop");

@@ -11,6 +11,27 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   images: {
+    // Every distinct (src, width, quality, format) is a separately billed
+    // transformation, and each one is re-transformed whenever its cache entry
+    // expires. These settings keep that set small without lowering quality.
+    //
+    // 31 days instead of the 4-hour default. Safe because no image URL is
+    // ever reused for different content: admin and customer uploads get a
+    // random UUID path with upsert disabled, and files in public/ are
+    // replaced under a new path. Keep it that way -- overwriting a file at
+    // an existing path would serve the old optimized copy for up to 31 days.
+    minimumCacheTTL: 2678400,
+    // WebP only (the Next 16 default, made explicit). Adding AVIF would cache
+    // and bill a second variant of every image for a ~20% byte saving.
+    formats: ["image/webp"],
+    // The default list also includes 3840. No source image here is wider than
+    // 3000px (almost all are 2048px or less) and images are never enlarged,
+    // so a 3840 request only produced a duplicate of the 2048 variant.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
+    // Default minus 32, which is never chosen: the smallest optimized slot on
+    // the site is a 4rem (64px) thumbnail; 32px admin thumbnails are unoptimized.
+    imageSizes: [48, 64, 96, 128, 256, 384],
+    qualities: [75],
     remotePatterns: supabaseHostname
       ? [{ protocol: "https", hostname: supabaseHostname, pathname: "/storage/v1/object/public/**" }]
       : [],

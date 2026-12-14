@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { revalidateStorefront } from "@/lib/cache/storefront";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/admin";
 import { logAdminAction } from "@/lib/audit";
@@ -32,6 +33,7 @@ export async function createFaqAction(_state: ActionState, formData: FormData): 
   const faq = await prisma.faq.create({ data: parsed.data });
 
   await logAdminAction(admin, { action: "faq.created", entityType: "faq", entityId: faq.id, after: faq });
+  revalidateStorefront();
   revalidatePath("/admin/faqs");
   revalidatePath("/");
   revalidatePath("/corporate-gifting");
@@ -52,6 +54,7 @@ export async function updateFaqAction(_state: ActionState, formData: FormData): 
   const faq = await prisma.faq.update({ where: { id }, data });
 
   await logAdminAction(admin, { action: "faq.updated", entityType: "faq", entityId: faq.id, before, after: faq });
+  revalidateStorefront();
   revalidatePath("/admin/faqs");
   revalidatePath("/");
   revalidatePath("/corporate-gifting");
@@ -67,6 +70,7 @@ export async function deleteFaqAction(_state: ActionState, formData: FormData): 
   if (!faq) return { error: "FAQ not found." };
 
   await logAdminAction(admin, { action: "faq.deleted", entityType: "faq", entityId: faq.id, before: faq });
+  revalidateStorefront();
   revalidatePath("/admin/faqs");
   revalidatePath("/");
   revalidatePath("/corporate-gifting");
@@ -105,6 +109,7 @@ export async function createTestimonialAction(_state: ActionState, formData: For
   });
 
   await logAdminAction(admin, { action: "testimonial.created", entityType: "testimonial", entityId: testimonial.id, after: testimonial });
+  revalidateStorefront();
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
   return { success: "Testimonial added." };
@@ -134,6 +139,7 @@ export async function updateTestimonialAction(_state: ActionState, formData: For
   });
 
   await logAdminAction(admin, { action: "testimonial.updated", entityType: "testimonial", entityId: testimonial.id, before, after: testimonial });
+  revalidateStorefront();
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
   return { success: "Testimonial updated." };
@@ -148,6 +154,7 @@ export async function deleteTestimonialAction(_state: ActionState, formData: For
   if (!testimonial) return { error: "Testimonial not found." };
 
   await logAdminAction(admin, { action: "testimonial.deleted", entityType: "testimonial", entityId: testimonial.id, before: testimonial });
+  revalidateStorefront();
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
   return { success: "Testimonial deleted." };
@@ -234,6 +241,7 @@ export async function updateCategoryBannerAction(_state: ActionState, formData: 
   }
   if (upload.url) await removeBannerImage(before.imageUrl);
   await logAdminAction(admin, { action: "category_banner.updated", entityType: "store_setting", before, after: value });
+  revalidateStorefront();
   revalidatePath("/admin/banners");
   revalidatePath("/categories", "layout");
   return { success: "Category banner saved." };

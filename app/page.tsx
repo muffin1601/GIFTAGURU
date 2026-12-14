@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { faqPageSchema } from "@/lib/seo/schema";
 import { getFaqs } from "@/lib/data/content";
 
-export const dynamic = "force-dynamic";
+// Cached with ISR (see app/layout.tsx); admin saves purge it via revalidateStorefront().
 
 /**
  * The homepage previously had no metadata export of its own and inherited the

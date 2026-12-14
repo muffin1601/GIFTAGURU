@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/utils";
 import OrderProgress from "@/components/orders/OrderProgress";
 import LiveOrderRefresh from "@/components/orders/LiveOrderRefresh";
-import { CUSTOMER_CANCELLABLE_STATUSES, getOrderProgress } from "@/lib/orders/progress";
+import { CUSTOMER_CANCELLABLE_STATUSES, getOrderProgress, liveRefreshProps } from "@/lib/orders/progress";
 import CancelOrderButton from "@/components/orders/CancelOrderButton";
 
 export default async function AccountOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,7 +30,7 @@ export default async function AccountOrderDetailPage({ params }: { params: Promi
           <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Order tracking</p>
           <h1 className="mt-2 font-display text-4xl text-navy-950">{order.orderNumber}</h1>
           <OrderProgress className="mt-6" order={{ ...order, history: order.statusHistory }} />
-          <LiveOrderRefresh active={!getOrderProgress({ ...order, history: order.statusHistory }).final} />
+          <LiveOrderRefresh {...liveRefreshProps(getOrderProgress({ ...order, history: order.statusHistory }))} />
           {CUSTOMER_CANCELLABLE_STATUSES.includes(order.status) ? (
             <CancelOrderButton orderNumber={order.orderNumber} paid={order.paymentStatus === "paid"} />
           ) : ["ready_to_ship", "shipped", "out_for_delivery"].includes(order.status) ? (
