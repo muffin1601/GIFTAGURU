@@ -288,6 +288,7 @@ function adminOrderLines(order: EmailOrder) {
     `<strong>Amount:</strong> ${formatNumber(order.total)} (payment: ${escapeHtml((order.paymentStatus ?? "pending").replaceAll("_", " "))})`,
     `<strong>Customer:</strong> ${escapeHtml(field("name") || "N/A")}${field("company") ? ` (${escapeHtml(field("company"))})` : ""}`,
     `<strong>Contact:</strong> ${escapeHtml(order.email)} / ${escapeHtml(order.phone)}`,
+    `<strong>GSTIN:</strong> ${typeof order.billingAddress?.gstin === "string" && order.billingAddress.gstin ? escapeHtml(order.billingAddress.gstin) : "Not provided"}`,
     `<strong>Ship to:</strong> ${shipTo ? escapeHtml(shipTo) : "N/A"}`,
     `<strong>Items:</strong><br>${(order.items ?? [])
       .map((item) => `${escapeHtml(item.productName)} x ${item.quantity} = ${formatNumber(item.lineTotal)}`)
@@ -395,6 +396,7 @@ async function getEmailOrder(orderId: string): Promise<EmailOrder | null> {
     trackingNumber: order.trackingNumber,
     trackingUrl: order.trackingUrl,
     shippingAddress: order.shippingAddress as Record<string, unknown>,
+    billingAddress: order.billingAddress as Record<string, unknown> | null,
     items: order.items.map((item) => ({
       productName: item.productName,
       quantity: item.quantity,

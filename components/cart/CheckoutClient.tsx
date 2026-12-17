@@ -9,6 +9,7 @@ import { cartItemUnitPrice, useCart } from "@/components/cart/CartProvider";
 import DeliverySplit, { ShipmentSummary } from "@/components/cart/DeliverySplit";
 import { groupIntoShipments, totalShipping } from "@/lib/checkout/shipments";
 import { isValidIndianPinCode } from "@/lib/services/delivery";
+import { GSTIN_ERROR, isValidGstin, normalizeGstin } from "@/lib/gstin";
 import { SALES_QUOTE_MESSAGE } from "@/lib/config/store";
 import { formatPrice } from "@/lib/utils";
 import { trackBeginCheckout } from "@/lib/analytics/ga4";
@@ -226,7 +227,15 @@ export default function CheckoutClient({
       return;
     }
 
+    const gstin = normalizeGstin(String(formData.get("gstin") ?? ""));
+    if (gstin && !isValidGstin(gstin)) {
+      setError(GSTIN_ERROR);
+      setPending(false);
+      return;
+    }
+
     const checkout = Object.fromEntries(formData) as Record<string, FormDataEntryValue>;
+    checkout.gstin = gstin;
     checkout.billingSameAsShipping = billingSameAsShipping ? "true" : "false";
     checkout.discountCode = appliedCoupon?.subtotal === subtotal ? appliedCoupon.code : "";
     if (billingSameAsShipping) {
@@ -448,6 +457,21 @@ export default function CheckoutClient({
                   </div>
                 </div>
               ) : null}
+              <div className="field mt-5 sm:max-w-sm">
+                <label className="field-label" htmlFor="gstin">GST number <span className="font-normal text-ink-500">(optional)</span></label>
+                <input
+                  id="gstin"
+                  name="gstin"
+                  maxLength={18}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="e.g. 27AAPFU0939F1ZV"
+                  aria-describedby="gstin-hint"
+                  className="field-input uppercase"
+                />
+                <p id="gstin-hint" className="mt-1.5 text-xs text-ink-500">Enter your company&apos;s GSTIN if you need it recorded against this order. Leave blank if not applicable.</p>
+              </div>
             </div>
           </section>
 

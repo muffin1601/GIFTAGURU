@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { GSTIN_ERROR, isValidGstin, normalizeGstin } from "@/lib/gstin";
 import Razorpay from "razorpay";
 import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
@@ -96,6 +97,12 @@ async function handleCreateOrder(request: Request) {
 
   if (billingPostalCode && !isValidIndianPinCode(billingPostalCode)) {
     return NextResponse.json({ error: "Enter a valid 6-digit Indian PIN code for the billing address." }, { status: 400 });
+  }
+
+  // Optional GSTIN. Re-checked here: the form's check is only a convenience.
+  const gstin = normalizeGstin(text(checkout.gstin));
+  if (gstin && !isValidGstin(gstin)) {
+    return NextResponse.json({ error: GSTIN_ERROR }, { status: 400 });
   }
 
   // Authoritative: whatever admin has configured in /admin/settings, not the
@@ -329,6 +336,7 @@ async function handleCreateOrder(request: Request) {
               state: text(checkout.state),
               postalCode: text(checkout.postalCode),
               country: "IN",
+              ...(gstin ? { gstin } : {}),
             }
           : {
               name: text(checkout.billingName),
@@ -339,6 +347,7 @@ async function handleCreateOrder(request: Request) {
               state: text(checkout.billingState),
               postalCode: billingPostalCode,
               country: "IN",
+              ...(gstin ? { gstin } : {}),
             },
         subtotal,
         discountTotal,

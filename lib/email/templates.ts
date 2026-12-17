@@ -14,6 +14,7 @@ export type EmailOrder = {
   trackingNumber?: string | null;
   trackingUrl?: string | null;
   shippingAddress?: Record<string, unknown> | null;
+  billingAddress?: Record<string, unknown> | null;
   items?: { productName: string; quantity: number; lineTotal: number }[];
 };
 

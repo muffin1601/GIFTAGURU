@@ -44,6 +44,15 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     postalCode?: string;
     country?: string;
   } | null;
+  const billing = order.billingAddress as {
+    name?: string;
+    company?: string;
+    gstin?: string;
+    line1?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+  } | null;
   const giftWrapTotal = order.items.reduce((sum, item) => {
     const customization = item.customization as { giftWrap?: boolean; giftWrapPrice?: number } | null;
     return sum + (customization?.giftWrap ? Number(customization.giftWrapPrice ?? GIFT_WRAP_PRICE) : 0);
@@ -93,7 +102,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
           <section className="panel p-5">
             <h2 className="font-display text-2xl text-navy-950">Customer and delivery</h2>
-            <div className="mt-4 grid gap-5 text-sm md:grid-cols-2">
+            <div className="mt-4 grid gap-5 text-sm md:grid-cols-3">
               <div>
                 <h3 className="font-semibold text-navy-950">Customer</h3>
                 <p className="mt-2">{address?.name ?? order.user?.fullName ?? "Guest"}</p>
@@ -105,6 +114,20 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 <p className="mt-2">{address?.line1}</p>
                 <p>{address?.city}, {address?.state} {address?.postalCode}</p>
                 <p>{address?.country ?? "IN"}</p>
+              </div>
+              <div>
+                <h3 className="font-semibold text-navy-950">Billing</h3>
+                {billing?.company ? <p className="mt-2">{billing.company}</p> : null}
+                <p className={billing?.company ? "" : "mt-2"}>
+                  GSTIN: {billing?.gstin ? <span className="font-mono font-semibold text-navy-950">{billing.gstin}</span> : <span className="text-ink-500">Not provided</span>}
+                </p>
+                {billing?.line1 ? (
+                  <>
+                    <p>{billing.name}</p>
+                    <p>{billing.line1}</p>
+                    <p>{billing.city}, {billing.state} {billing.postalCode}</p>
+                  </>
+                ) : null}
               </div>
             </div>
           </section>
