@@ -22,7 +22,7 @@ export default function AddressBook({ addresses }: { addresses: Address[] }) {
         <MapPin className="mx-auto h-6 w-6 text-gold-600" aria-hidden="true" strokeWidth={1.5} />
         <h2 className="type-h3 mt-4">No saved addresses yet</h2>
         <p className="type-body mx-auto mt-3 max-w-md">
-          Save the places you send gifts to — home, office, a client site — and pick one at checkout
+          Save the places you send gifts to — home, office, a client site — and pick one when paying
           instead of retyping it each time.
         </p>
         <button type="button" onClick={() => setAdding(true)} className="btn btn-primary mt-7">

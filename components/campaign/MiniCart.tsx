@@ -116,10 +116,10 @@ export default function MiniCart({ open, onClose }: { open: boolean; onClose: ()
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Link href="/cart" className="btn min-h-12 rounded-full border border-pine-800 bg-white font-semibold text-pine-900">View cart</Link>
                 {blocked ? (
-                  <span className="btn min-h-12 cursor-not-allowed rounded-full bg-pine-800/50 font-semibold text-ivory" aria-disabled="true">Checkout</span>
+                  <span className="btn min-h-12 cursor-not-allowed rounded-full bg-pine-800/50 font-semibold text-ivory" aria-disabled="true">Proceed to Payment</span>
                 ) : (
                   <Link href="/checkout" onClick={() => trackCampaign("checkout_start", { value: subtotal })} className="btn min-h-12 rounded-full bg-pine-800 font-semibold text-ivory hover:bg-pine-900">
-                    Checkout
+                    Proceed to Payment
                   </Link>
                 )}
               </div>

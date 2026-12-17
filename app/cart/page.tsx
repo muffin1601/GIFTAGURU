@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 // single canonical /cart page for Google to rank -- crawlable, never indexed.
 export const metadata: Metadata = pageMetadata({
   title: "Cart | Gifta Guru",
-  description: "Review corporate gifting quantities and continue to checkout.",
+  description: "Review corporate gifting quantities and proceed to payment.",
   path: "/cart",
   index: false,
 });

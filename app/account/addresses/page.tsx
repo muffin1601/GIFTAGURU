@@ -32,7 +32,7 @@ export default async function AddressesPage() {
       <AccountBreadcrumb current="Addresses" />
       <h1 className="type-h1 mt-4">Addresses</h1>
       <p className="type-lead mt-4 max-w-2xl">
-        Save multiple delivery addresses and choose one at checkout. Your default is pre-selected.
+        Save multiple delivery addresses and choose one when paying. Your default is pre-selected.
       </p>
 
       <AddressBook addresses={addresses} />

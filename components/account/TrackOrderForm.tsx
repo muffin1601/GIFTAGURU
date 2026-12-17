@@ -125,7 +125,7 @@ export default function TrackOrderForm() {
         </div>
         <div className="field">
           <label className="field-label" htmlFor="email">
-            Email used at checkout
+            Email used while ordering
           </label>
           <input id="email" name="email" required type="email" autoComplete="email" className="field-input" />
         </div>

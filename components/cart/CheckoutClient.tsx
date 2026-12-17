@@ -369,8 +369,8 @@ export default function CheckoutClient({
       <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <form onSubmit={submitCheckout} className="checkout-form flex flex-col gap-6">
           <div>
-            <span className="type-eyebrow">Checkout</span>
-            <h1 className="type-h1 mt-4">Secure corporate checkout</h1>
+            <span className="type-eyebrow">Payment</span>
+            <h1 className="type-h1 mt-4">Delivery details &amp; secure payment</h1>
             {requiresSalesQuote ? (
               <p role="alert" className="field-error mt-3">{SALES_QUOTE_MESSAGE}</p>
             ) : null}

@@ -234,7 +234,7 @@ export default function CampaignShop({
           </button>
           {count > 0 ? (
             <a href="/checkout" onClick={() => trackCampaign("checkout_start")} className="btn min-h-12 rounded-full bg-champagne-300 px-6 font-semibold text-pine-950 hover:bg-champagne-200">
-              Checkout
+              Proceed to Payment
             </a>
           ) : (
             <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-6 font-semibold text-pine-950 hover:bg-champagne-200">

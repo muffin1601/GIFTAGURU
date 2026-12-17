@@ -64,7 +64,7 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
           <span className="type-eyebrow">Cart</span>
           <h1 className="type-h1 mt-4">Your gifting journey starts here.</h1>
           <p className="type-lead mt-5">
-            Browse our corporate collections and add gifts for quote-ready checkout.
+            Browse our corporate collections and add gifts and pay securely online.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button href="/shop">Explore Gifts</Button>
@@ -138,7 +138,7 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
                       </p>
                     ) : (
                       <p role="alert" className="field-error mt-1.5 text-xs">
-                        {item.offer.reason} Remove it to continue to checkout.
+                        {item.offer.reason} Remove it to continue to payment.
                       </p>
                     )
                   ) : null}
@@ -254,12 +254,12 @@ export default function CartPageClient({ signedIn = false }: { signedIn?: boolea
               merged into their account on sign-in, so nothing is lost. */}
           {!requiresSalesQuote && hasEndedOffer ? (
             <p role="alert" className="field-error mt-3 text-sm">
-              An offer in your cart has ended. Remove that item to continue to checkout.
+              An offer in your cart has ended. Remove that item to continue to payment.
             </p>
           ) : null}
           {!requiresSalesQuote && !hasEndedOffer ? (
             <Button href={signedIn ? "/checkout" : "/login?next=/checkout"} className="mt-3 w-full">
-              {signedIn ? "Continue to Checkout" : "Sign in to Checkout"}
+              {signedIn ? "Proceed to Payment" : "Sign in to Pay"}
             </Button>
           ) : null}
 

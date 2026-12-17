@@ -7,8 +7,8 @@ import { isDatabaseConfigured } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Checkout | Gifta Guru",
-  description: "Secure corporate checkout for your Gifta Guru order.",
+  title: "Payment | Gifta Guru",
+  description: "Enter delivery details and pay securely for your Gifta Guru order.",
   path: "/checkout",
   index: false,
 });

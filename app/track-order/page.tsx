@@ -19,7 +19,7 @@ export default function TrackOrderPage() {
       <PageHeader
         eyebrow="Order support"
         title="Track your corporate gift order"
-        description="Use your order reference and checkout email to view the latest payment, fulfilment and delivery information."
+        description="Use your order reference and order email to view the latest payment, fulfilment and delivery information."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Track order" }]}
         image="/images/editorial/business-gifting-workspace.webp"
       />
