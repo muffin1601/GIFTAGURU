@@ -30,7 +30,7 @@ const { giftSetPages } = await load("lib/seo/content/gift-sets.ts");
 const { guidePages } = await load("lib/seo/content/guides.ts");
 const { seasonalHubs } = await load("lib/seo/content/seasonal.ts");
 const { legacySeoRedirects } = await load("lib/seo/legacy-redirects.ts");
-const { products: catalogProducts } = await load("data/products.ts");
+const { products: catalogProducts, archivedSeasonalProductSlugs } = await load("data/products.ts");
 const { categories: catalogCategories } = await load("data/categories.ts");
 const nav = await load("data/nav.ts");
 
@@ -230,7 +230,9 @@ for (const slug of catalogProducts.map((p) => p.slug)) {
   }
 }
 for (const p of productSeoContent) {
-  if (!catalogProducts.some((c) => c.slug === p.slug)) {
+  // Archived seasonal products keep their copy for the next campaign
+  // (data/products.ts), the same exemption tests/seo-architecture.test.ts makes.
+  if (!catalogProducts.some((c) => c.slug === p.slug) && !archivedSeasonalProductSlugs.includes(p.slug)) {
     add(ERROR, "seo-content-for-missing-product", `${p.slug} is not in the catalog fixture`);
   }
 }
@@ -284,7 +286,10 @@ for (const h of seasonalHubs) {
   ].join(" ").split(/\s+/).length;
   if (words < 350) add(WARN, "thin-content", `/${h.slug} (~${words} words)`);
   if (h.faqs.length === 0) add(ERROR, "no-faqs", `/${h.slug}`);
-  if (!routes.has(`/${h.slug}`)) add(ERROR, "missing-seasonal-route", `/${h.slug} has no page.tsx`);
+  // A finished season's hub is retired by a permanent redirect in
+  // next.config.ts (for example /diwali-2026); that is not a missing route.
+  const retired = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8").includes(`source: "/${h.slug}"`);
+  if (!routes.has(`/${h.slug}`) && !retired) add(ERROR, "missing-seasonal-route", `/${h.slug} has no page.tsx`);
 }
 
 // 8. Internal links must resolve.

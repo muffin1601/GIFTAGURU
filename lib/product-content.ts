@@ -63,6 +63,20 @@ export function productContentFromFormData(formData: FormData) {
   });
 }
 
+/**
+ * True when a feature's title adds nothing as a heading: it is empty, equal
+ * to the description, or just the description's opening words cut
+ * mid-phrase ("Suits conferences, CSR programs, and"). The product page then
+ * renders the description alone instead of a fragment <h3> plus a repeat.
+ */
+export function featureTitleIsFragment(feature: ProductFeature): boolean {
+  const norm = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const title = norm(feature.title);
+  const description = norm(feature.description);
+  if (!title) return true;
+  return description === title || description.startsWith(`${title} `);
+}
+
 export function asFeatures(value: unknown): ProductFeature[] {
   const parsed = z.array(featureSchema).safeParse(value);
   return parsed.success ? parsed.data : [];

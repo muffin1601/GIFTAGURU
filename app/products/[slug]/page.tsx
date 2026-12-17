@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { PROMO_KIT_TAG } from "@/lib/campaign/engine";
 import { CampaignProductPromo } from "@/components/campaign/CampaignPromos";
 import { Clock, PackageCheck, ShieldCheck, Star } from "lucide-react";
@@ -20,6 +20,7 @@ import { pageMetadata, truncateDescription } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqPageSchema, productSchema } from "@/lib/seo/schema";
 import { getProductSeoContent } from "@/lib/seo/content/products";
 import { productClusterLinks } from "@/lib/seo/content/clusters";
+import { featureTitleIsFragment } from "@/lib/product-content";
 import type { Product } from "@/types";
 import ViewItemTracker from "@/components/analytics/ViewItemTracker";
 
@@ -88,6 +89,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // on offer changes with the cycle.
   if (product.occasionTags.includes(PROMO_KIT_TAG)) {
     redirect(`/new-year-2027?kit=${encodeURIComponent(product.slug)}`);
+  }
+  // A slug alias (the database's older "-and-" form, see slugAliases in
+  // lib/seo/content/products.ts) used to render the same page with 200 and a
+  // canonical to the clean slug. Search Console filed those as "Alternate page
+  // with proper canonical tag", and they kept being crawled as duplicates.
+  // next.config.ts now 308s every registered alias before this route renders
+  // (lib/seo/product-alias-redirects.ts); this is the fallback for any other
+  // slug that resolves to a product under a different canonical slug.
+  if (decodeURIComponent(slug) !== product.slug) {
+    permanentRedirect(`/products/${product.slug}`);
   }
 
   const minimumQuantity = Math.max(product.minOrderQuantity, settings.minOrderQuantity);
@@ -292,7 +303,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <section aria-labelledby="key-features">
                 <h2 id="key-features" className="type-h2">Key features</h2>
                 <ul className="mt-6 grid gap-x-10 gap-y-5 md:grid-cols-2">
-                  {product.keyFeatures.map((feature) => <li key={`${feature.title}-${feature.description}`} className="border-b border-line pb-4"><h3 className="font-semibold text-navy-950">{feature.title}</h3><p className="type-body mt-1">{feature.description}</p></li>)}
+                  {/* Imported features often carry a title that is only the
+                      first words of the description ("Ideal for leadership,
+                      board, and"). Rendered as an <h3> that produced fragment
+                      headings and repeated every sentence, so those render
+                      as the description alone. */}
+                  {product.keyFeatures.map((feature) => featureTitleIsFragment(feature)
+                    ? <li key={`${feature.title}-${feature.description}`} className="type-body border-b border-line pb-4">{feature.description}</li>
+                    : <li key={`${feature.title}-${feature.description}`} className="border-b border-line pb-4"><h3 className="font-semibold text-navy-950">{feature.title}</h3><p className="type-body mt-1">{feature.description}</p></li>)}
                 </ul>
               </section>
             ) : null}
@@ -422,22 +440,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 ))}
               </dl>
             </section>
-
-            {clusterLinks.length > 0 ? (
-              <section className="mt-16 border-t border-line pt-10">
-                <h2 className="type-h2">Explore related gifting</h2>
-                <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-                  {clusterLinks.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="link-underline text-navy-950">
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
           </>
+        ) : null}
+
+        {/* Product -> topic links. These used to render only for products
+            without database content, which in practice is none of them, so
+            product pages linked to nothing but sibling products and /shop. */}
+        {clusterLinks.length > 0 ? (
+          <section className="mt-16 border-t border-line pt-10">
+            <h2 className="type-h2">Explore related gifting</h2>
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+              {clusterLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="link-underline text-navy-950">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <section className="mt-16 border-t border-line pt-10">

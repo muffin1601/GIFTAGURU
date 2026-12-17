@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { legacySeoRedirects } from "./lib/seo/legacy-redirects";
+import { productAliasRedirects } from "./lib/seo/product-alias-redirects";
 
 // Admin-uploaded product images and customer logo uploads are served from
 // Supabase storage's public URLs, which next/image refuses to optimize
@@ -61,6 +62,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...legacySeoRedirects.map((redirect) => ({ ...redirect, permanent: true })),
+      // "-and-" product slug aliases -> canonical product URL (one 308 hop).
+      ...productAliasRedirects().map((redirect) => ({ ...redirect, permanent: true })),
       { source: "/diwali-2026", destination: "/occasions/diwali-corporate-gifts", permanent: true },
       // Images moved on 2026-12-10. Emails already sent embed the old logo URL, and
       // social networks cache the old share image, so those two keep working.

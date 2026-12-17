@@ -142,7 +142,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...products.filter((product, index, all) => all.findIndex((item) => (getProductSeoContent(item.slug)?.slug ?? item.slug) === (getProductSeoContent(product.slug)?.slug ?? product.slug)) === index).map((product) => ({
+    // One entry per canonical slug (aliases collapse onto it), and never a
+    // path that next.config.ts redirects away.
+    ...products.filter((product, index, all) => all.findIndex((item) => (getProductSeoContent(item.slug)?.slug ?? item.slug) === (getProductSeoContent(product.slug)?.slug ?? product.slug)) === index)
+      .filter((product) => !redirectSources.has(`/products/${getProductSeoContent(product.slug)?.slug ?? product.slug}`)).map((product) => ({
       url: `${base}/products/${getProductSeoContent(product.slug)?.slug ?? product.slug}`,
       lastModified: product.updatedAt,
       changeFrequency: "weekly" as const,

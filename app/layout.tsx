@@ -49,7 +49,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: `${SITE_NAME} | Premium Corporate Gifting`,
   description: SITE_DESCRIPTION,
-  alternates: { canonical: siteUrl() },
+  // No `alternates.canonical` here on purpose. A layout-level canonical is
+  // inherited by every route that does not set its own, so a page that forgot
+  // one (or the 404 page) silently declared the HOMEPAGE as its canonical,
+  // which tells Google to drop it as a duplicate. Every indexable page sets
+  // its own through pageMetadata(); tests/seo-recovery.test.ts guards this.
   robots: { index: true, follow: true },
   openGraph: {
     title: `${SITE_NAME} | Premium Corporate Gifting`,

@@ -33,6 +33,7 @@
     "seo:map": "node scripts/seo/keyword-map.mjs",
     "seo:roadmap": "node --import ./scripts/seo/alias-hooks.mjs scripts/seo/content-roadmap.mjs",
     "seo:validate": "node scripts/seo/validate-seo.mjs",
+    "seo:gsc-audit": "node scripts/seo/gsc-url-audit.mjs --crawl",
     "seo": "npm run seo:map && npm run seo:roadmap && npm run seo:validate",
     "check:config": "node prisma/check-config.mjs",
     "ensure:storage": "node prisma/ensure-storage.mjs"
