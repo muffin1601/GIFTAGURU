@@ -15,7 +15,7 @@ const stubs: Record<string, string> = {
   "@/lib/env": "export const isDatabaseConfigured = () => true;",
   "@/lib/rate-limit": "export const clientKey=async()=> 'test'; export const consume=()=>({ok:true}); export const tooManyRequests=()=>new Response('',{status:429});",
   "@/lib/email/service": "export const sendLeadEmails=async()=>{globalThis.__campaignLeadTest.emails++;};",
-  "@/lib/crm": "export const pushLeadToCrm=async lead=>{globalThis.__campaignLeadTest.crm.push(lead);return true;};",
+  "@/lib/crm": "export const pushLeadToCrm=async lead=>{globalThis.__campaignLeadTest.crm.push(lead);return {ok:true,status:201};};",
   "@/lib/prisma": `
     const state=globalThis.__campaignLeadTest;
     const tx={
@@ -25,7 +25,7 @@ const stubs: Record<string, string> = {
         create:async({data})=>{const lead={...data,id:'test-lead-'+state.leads.length,createdAt:new Date()};state.leads.push(lead);return lead;}
       }
     };
-    export const prisma={$transaction:async callback=>callback(tx)};
+    export const prisma={$transaction:async callback=>callback(tx),lead:{update:async({where,data})=>{const l=state.leads.find(x=>x.id===where.id);Object.assign(l,data);return l;}}};
   `,
 };
 registerHooks({

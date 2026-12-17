@@ -123,30 +123,51 @@ export async function POST(request: Request) {
     });
   }
 
-  await Promise.all([
+  const d = parsed.data;
+  const [, crm] = await Promise.all([
     sendLeadEmails(lead.id),
     pushLeadToCrm({
-      name: parsed.data.name,
-      company: parsed.data.company,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      location: parsed.data.deliveryLocation,
-      productCode: parsed.data.productCode,
+      name: d.name,
+      company: d.company,
+      email: d.email,
+      phone: d.phone,
+      location: d.deliveryLocation,
+      productCode: d.productCode,
+      productName: d.productName,
+      category: d.collectionName,
+      quantity: d.quantity,
+      pageUrl: d.productUrl || d.campaign?.landingUrl || request.headers.get("referer") || undefined,
+      formName: d.source,
+      externalId: lead.id,
+      submittedAt: lead.createdAt.toISOString(),
       requirements: [
-        parsed.data.message,
-        parsed.data.productName && `Product: ${parsed.data.productName}`,
-        parsed.data.collectionName && `Collection: ${parsed.data.collectionName}`,
-        parsed.data.quantity && `Quantity: ${parsed.data.quantity}`,
-        parsed.data.budget && `Budget: ${parsed.data.budget}`,
-        parsed.data.campaign?.estimatedValue !== undefined && `Estimated order value: Rs ${parsed.data.campaign.estimatedValue}`,
-        parsed.data.campaign?.customization && `Customisation: ${parsed.data.campaign.customization}`,
-        parsed.data.campaign?.cycleSequence && `Offer cycle: ${parsed.data.campaign.cycleSequence}`,
-        `Source: ${parsed.data.source}`,
-        parsed.data.campaign?.popup && `Campaign attribution: ${JSON.stringify(parsed.data.campaign)}`,
-        parsed.data.campaign?.popup && `Submitted at: ${lead.createdAt.toISOString()}`,
-      ].filter(Boolean).join(" | "),
+        d.message,
+        d.requirementType && `Requirement type: ${d.requirementType}`,
+        d.budget && `Budget: ${d.budget}`,
+        d.totalBudget && `Total budget: ${d.totalBudget}`,
+        d.deliveryDate && `Delivery date: ${d.deliveryDate}`,
+        d.brandingRequired && `Branding: ${d.brandingOptions.length ? d.brandingOptions.join(", ") : "required"}`,
+        d.logoUrl && `Logo: ${d.logoUrl}`,
+        d.campaign?.estimatedValue !== undefined && `Estimated order value: Rs ${d.campaign.estimatedValue}`,
+        d.campaign?.customization && `Customisation: ${d.campaign.customization}`,
+        d.campaign?.cycleSequence && `Offer cycle: ${d.campaign.cycleSequence}`,
+        d.campaign?.popup && `Campaign attribution: ${JSON.stringify(d.campaign)}`,
+      ].filter(Boolean).join("\n"),
     }),
   ]);
+
+  // Record the CRM outcome on the local lead so unsent leads can be found and resent (scripts/resync-crm-leads.ts).
+  await prisma.lead
+    .update({
+      where: { id: lead.id },
+      data: {
+        metadata: {
+          ...((lead.metadata as Record<string, unknown> | null) ?? {}),
+          crm: { ok: crm.ok, status: crm.status, crmLeadId: crm.crmLeadId ?? null, at: new Date().toISOString() },
+        },
+      },
+    })
+    .catch((error: unknown) => console.error("crm: could not record CRM status", { leadId: lead.id, error: error instanceof Error ? error.name : "unknown" }));
 
   return NextResponse.json({ id: lead.id, message: "Thanks. We received your enquiry." });
 }

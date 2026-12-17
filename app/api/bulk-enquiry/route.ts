@@ -5,9 +5,12 @@ import { bulkQuoteSchema } from "@/lib/validations/quote";
 import { buildWhatsAppUrl } from "@/lib/config/store";
 import { sendBulkEnquiryEmail } from "@/lib/email/service";
 import { pushLeadToCrm } from "@/lib/crm";
+import { clientKey, consume, tooManyRequests } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
-  const payload = await request.json();
+  const limit = consume(await clientKey("bulk-enquiry"), 5, 60_000);
+  if (!limit.ok) return tooManyRequests("Please wait a few seconds before submitting again.", limit.retryAfter);
+  const payload = await request.json().catch(() => null);
   const parsed = bulkQuoteSchema.safeParse(payload);
 
   if (!parsed.success) {
@@ -51,14 +54,17 @@ export async function POST(request: Request) {
       company: data.companyName,
       email: data.email,
       phone: data.phone,
+      productName: data.productInterest,
+      quantity: data.quantity !== undefined && data.quantity !== null ? String(data.quantity) : undefined,
+      pageUrl: request.headers.get("referer") || undefined,
+      formName: "Bulk enquiry",
+      externalId: `bulk-${enquiry.id}`,
+      submittedAt: new Date().toISOString(),
       requirements: [
         data.message,
-        data.productInterest && `Product: ${data.productInterest}`,
-        data.quantity && `Quantity: ${data.quantity}`,
         data.budgetRange && `Budget: ${data.budgetRange}`,
         data.occasion && `Occasion: ${data.occasion}`,
-        "Source: Bulk enquiry",
-      ].filter(Boolean).join(" | "),
+      ].filter(Boolean).join("\n"),
     }),
   ]);
 
