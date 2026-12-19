@@ -7,8 +7,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth/admin";
 import { NEW_YEAR_CAMPAIGN_SLUG } from "@/lib/campaign/service";
-import { CAMPAIGN_LEAD_SOURCE } from "@/lib/campaign/constants";
-import { coversNow, formatInr, formatIst, planNextCycle, willRenew } from "@/lib/campaign/engine";
+import { CAMPAIGN_LEAD_SOURCES } from "@/lib/campaign/constants";
+import { coversNow, displayPrice, formatInr, formatIst, planNextCycle, willRenew } from "@/lib/campaign/engine";
 import { getCampaignAnalytics } from "@/lib/admin/campaign-analytics";
 import { toIstLocalInput } from "@/lib/validations/campaign";
 import {
@@ -21,7 +21,7 @@ import {
   updatePlanKitsAction,
 } from "@/lib/actions/campaign-admin";
 
-export const metadata = { title: "New Year Offers | Admin" };
+export const metadata = { title: "New Year Gifts | Admin" };
 
 const label = "space-y-1 text-sm font-medium text-navy-950";
 const hint = "block text-xs font-normal text-ink-600";
@@ -60,7 +60,7 @@ export default async function AdminCampaignsPage() {
   if (!campaign) {
     return (
       <div className="panel p-8">
-        <h2 className="font-display text-3xl text-navy-950">New Year Offers</h2>
+        <h2 className="font-display text-3xl text-navy-950">New Year Gifts</h2>
         <p className="mt-3 text-sm text-ink-700">
           The campaign tables are not set up yet. Run the migration <code>supabase/migrations/0024_new_year_mega_sale.sql</code> with <code>npm run db:migrate</code>, then reload this page.
         </p>
@@ -88,7 +88,7 @@ export default async function AdminCampaignsPage() {
       select: { id: true, orderNumber: true, createdAt: true, total: true, paymentStatus: true, status: true },
     }),
     prisma.lead.findMany({
-      where: { source: { in: [CAMPAIGN_LEAD_SOURCE, "Giftaguru New Year 2027 Offer Page"] } },
+      where: { source: { in: CAMPAIGN_LEAD_SOURCES } },
       orderBy: { createdAt: "desc" },
       take: 10,
       select: { id: true, name: true, company: true, productName: true, quantity: true, totalBudget: true, status: true, createdAt: true },
@@ -105,7 +105,7 @@ export default async function AdminCampaignsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-gold-600">Marketing</p>
-          <h1 className="mt-2 font-display text-4xl text-navy-950">New Year Offers</h1>
+          <h1 className="mt-2 font-display text-4xl text-navy-950">New Year Gifts</h1>
           <p className="mt-2 text-sm text-ink-600">
             {campaign.name} ·{" "}
             <span className={`badge ${campaign.status === "published" ? "badge-positive" : "badge-attention"}`}>{campaign.status}</span>
@@ -215,7 +215,7 @@ export default async function AdminCampaignsPage() {
               <table className="mt-2 w-full text-sm">
                 <thead><tr className="text-left text-xs text-ink-500"><th className="py-1">Band</th><th>Orders</th><th>Kits</th><th>Revenue</th></tr></thead>
                 <tbody>
-                  {analytics.byBand.map((row) => <tr key={row.band} className="border-t border-line"><td className="py-1.5">₹{row.band}</td><td>{row.paidOrders}</td><td>{row.units}</td><td>{formatInr(row.revenue)}</td></tr>)}
+                  {analytics.byBand.map((row) => <tr key={row.band} className="border-t border-line"><td className="py-1.5">₹{displayPrice(row.band)}</td><td>{row.paidOrders}</td><td>{row.units}</td><td>{formatInr(row.revenue)}</td></tr>)}
                 </tbody>
               </table>
             )}
@@ -340,7 +340,7 @@ export default async function AdminCampaignsPage() {
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {([
                 ["showAnnouncement", "Site-wide announcement bar", campaign.showAnnouncement],
-                ["showNavLink", "New Year Offers navigation link (desktop and mobile)", campaign.showNavLink],
+                ["showNavLink", "New Year Gifts navigation link (desktop and mobile)", campaign.showNavLink],
                 ["showHomeBanner", "Homepage promotional banner", campaign.showHomeBanner],
                 ["showProductPromo", "Link on product pages", campaign.showProductPromo],
               ] as const).map(([name, text, checked]) => (
@@ -380,7 +380,7 @@ export default async function AdminCampaignsPage() {
                           <input type="checkbox" name="kitIds" value={kit.id} defaultChecked={Boolean(entry)} className="size-4 accent-navy-950" />
                           {kit.product.name} <span className="text-ink-500">(₹{kit.priceBand}{kit.status !== "published" ? `, ${kit.status}` : ""})</span>
                         </label>
-                        <AdminInput name={`price:${kit.id}`} type="number" step="0.01" min={1} max={kit.priceBand} placeholder={`Price (default ${Number(kit.offerPrice)})`} defaultValue={entry?.offerPrice ? String(Number(entry.offerPrice)) : ""} className="w-44" aria-label={`Cycle price for ${kit.product.name}`} />
+                        <AdminInput name={`price:${kit.id}`} type="number" step="0.01" min={1} max={displayPrice(kit.priceBand)} placeholder={`Price (default ${Number(kit.offerPrice)})`} defaultValue={entry?.offerPrice ? String(Number(entry.offerPrice)) : ""} className="w-44" aria-label={`Cycle price for ${kit.product.name}`} />
                       </div>
                     );
                   })}

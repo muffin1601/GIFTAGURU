@@ -28,7 +28,7 @@ const HERO_BANNERS = [
 ] as const;
 
 /**
- * The New Year 2027 Mega Gifting Sale page body. Pure presentation over the
+ * The New Year Gifts 2027 page body. Pure presentation over the
  * data the route fetches (app/new-year-2027/page.tsx), so all primary content
  * -- kit names, contents, prices -- is server-rendered HTML.
  */

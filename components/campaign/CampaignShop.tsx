@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import type { Product } from "@/types";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { checkKitQuantity, displayPrice, formatInr, quoteKitOrder, type QuantityVerdict } from "@/lib/campaign/engine";
+import { checkKitQuantity, formatInr, quoteKitOrder, type QuantityVerdict } from "@/lib/campaign/engine";
 import { MAX_DIRECT_PURCHASE_QUANTITY, buildWhatsAppUrl } from "@/lib/config/store";
 import { useCart } from "@/components/cart/CartProvider";
 import { setCampaignSlug, trackCampaign } from "@/lib/campaign/track";

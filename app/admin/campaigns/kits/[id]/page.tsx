@@ -7,11 +7,11 @@ import ActionForm, { AdminInput, AdminSelect, AdminTextarea } from "@/components
 import KitItemsEditor from "@/components/admin/campaign/KitItemsEditor";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth/admin";
-import { BADGE_LABELS, KIT_BADGES, formatInr } from "@/lib/campaign/engine";
+import { BADGE_LABELS, KIT_BADGES, displayPrice, formatInr } from "@/lib/campaign/engine";
 import { OCCASIONS } from "@/lib/validations/campaign";
 import { updateKitAction } from "@/lib/actions/campaign-admin";
 
-export const metadata = { title: "Edit kit | New Year Offers" };
+export const metadata = { title: "Edit kit | New Year Gifts" };
 
 const label = "space-y-1 text-sm font-medium text-navy-950";
 const hint = "block text-xs font-normal text-ink-600";
@@ -64,10 +64,10 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/campaigns" className="text-sm underline">← New Year Offers</Link>
+        <Link href="/admin/campaigns" className="text-sm underline">← New Year Gifts</Link>
         <h1 className="mt-2 font-display text-4xl text-navy-950">{kit.product.name}</h1>
         <p className="mt-1 text-sm text-ink-600">
-          ₹{kit.priceBand} kit · <span className={`badge ${kit.status === "published" ? "badge-positive" : "badge-attention"}`}>{kit.status}</span> ·{" "}
+          ₹{displayPrice(kit.priceBand)} kit · <span className={`badge ${kit.status === "published" ? "badge-positive" : "badge-attention"}`}>{kit.status}</span> ·{" "}
           <Link href={`/${kit.campaign.slug}?preview=1&kit=${kit.product.slug}`} target="_blank" className="underline">Preview</Link>
         </p>
       </div>
@@ -94,7 +94,7 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
         <section className="panel grid gap-4 p-5 md:grid-cols-3">
           <h2 className="font-display text-xl text-navy-950 md:col-span-3">Pricing, quantity and stock</h2>
           <label className={label}>Price band<AdminSelect name="priceBand" defaultValue={String(kit.priceBand)} options={["89", "99", "149", "199", "349"]} labels={{ "89": "₹89 kits", "99": "₹99 kits", "149": "₹149 kits", "199": "₹199 kits", "349": "₹349 kits" }} /></label>
-          <label className={label}>Offer price (₹, ex-GST)<AdminInput name="offerPrice" type="number" step="0.01" min={1} required defaultValue={String(Number(kit.offerPrice))} /><span className={hint}>Must equal the selected band. MOQ: 20 for ₹89 and ₹99; 10 for ₹149, ₹199 and ₹349.</span></label>
+          <label className={label}>Selling price (₹, ex-GST)<AdminInput name="offerPrice" type="number" step="0.01" min={1} required defaultValue={String(Number(kit.offerPrice))} /><span className={hint}>Must equal the tier price + ₹50 (₹139 for the ₹89 tier, ₹149 for ₹99, ₹199 for ₹149, ₹249 for ₹199, ₹399 for ₹349). MOQ: 20 for ₹89 and ₹99; 10 for ₹149, ₹199 and ₹349.</span></label>
           <label className={label}>
             Verified original price (₹)
             <AdminInput name="originalPrice" type="number" step="0.01" min={1} defaultValue={kit.originalPrice ? String(Number(kit.originalPrice)) : ""} />
@@ -179,7 +179,7 @@ export default async function EditKitPage({ params }: { params: Promise<{ id: st
         </section>
 
         <p className="text-sm text-ink-600">
-          Current offer price {formatInr(Number(kit.offerPrice))} + GST. Changes apply on the next page view; carts are repriced before checkout.
+          Current selling price {formatInr(Number(kit.offerPrice))} + GST. Changes apply on the next page view; carts are repriced before checkout.
         </p>
       </ActionForm>
     </div>

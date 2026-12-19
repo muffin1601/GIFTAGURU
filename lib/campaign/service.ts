@@ -392,17 +392,10 @@ export async function getCampaignView(slug: string, options: { preview?: boolean
     const config = preview ? await fetchConfig(slug, true) : await loadPublishedConfig(slug);
     if (!config) return null;
 
-    const timing = timingOf(config);
-    const stored = await resolveActiveCycle(config, now, { fresh: false });
-    // Admin preview of an unpublished campaign: show the cycle (and countdown)
-    // it WOULD run if published now. Computed only -- never stored, never
-    // shown to customers (preview requires an admin session).
-    const previewWindow = preview && !stored
-      ? planNextCycle({ ...timing, startsAt: now < timing.startsAt ? timing.startsAt : now }, null, now < timing.startsAt ? timing.startsAt : now, config.plans.map((plan) => plan.id))
-      : null;
-    const cycle: StoredCycle | null = stored ?? (previewWindow ? { ...previewWindow, id: "preview" } : null);
-    const plan = cycle?.planId ? config.plans.find((candidate) => candidate.id === cycle.planId) : undefined;
-    const kits = preview ? config.kits.map((entry) => entry.kit) : kitsForCycle(config, cycle);
+    // New Year Gifts: no timed offer cycles. A published campaign is simply
+    // on sale; every published kit is listed and purchasable.
+    const isLive = preview || config.status === "published";
+    const kits = config.kits.map((entry) => entry.kit);
     const prices = kits.filter((kit) => kit.stock > 0 || preview).map((kit) => kit.offerPrice);
 
     return {
@@ -413,24 +406,13 @@ export async function getCampaignView(slug: string, options: { preview?: boolean
       heroTitle: config.heroTitle || "Big Celebrations. Small Prices.",
       heroSubtitle: config.heroSubtitle || "Ready-to-gift New Year kits for employees, clients and events.",
       heroImageUrl: config.heroImageUrl || DEFAULT_HERO_IMAGE,
-      announcementText: config.announcementText || "New Year 2027 Mega Sale – Gifting Kits",
+      announcementText: config.announcementText || "New Year Gifts – Gifting Kits",
       cycleHours: config.cycleHours,
       isRecurring: config.isRecurring,
       startsAt: config.startsAt,
       endsAt: config.endsAt,
-      phase: previewWindow ? "live" : campaignPhase(timing, cycle, now),
-      cycle: cycle
-        ? {
-            id: cycle.id,
-            sequence: cycle.sequence,
-            startsAt: cycle.startsAt.toISOString(),
-            endsAt: cycle.endsAt.toISOString(),
-            renews: willRenew(timing, cycle),
-            justStarted: isJustStarted(cycle, now),
-            planLabel: plan?.label ?? null,
-            planHeadline: plan?.headline ?? null,
-          }
-        : null,
+      phase: isLive ? "live" : "upcoming",
+      cycle: null,
       serverNow: now.toISOString(),
       kits,
       startingPrice: prices.length > 0 ? Math.min(...prices) : null,
@@ -465,9 +447,8 @@ export const getCampaignFlags = cache(async (slug: string = NEW_YEAR_CAMPAIGN_SL
     const config = await loadPublishedConfig(slug);
     if (!config) return off;
     if (config.status === "archived") return { ...off, showNavLink: false };
-    const cycle = await resolveActiveCycle(config, new Date(), { fresh: false });
-    const kits = kitsForCycle(config, cycle).filter((kit) => kit.stock > 0);
-    const live = Boolean(cycle) && kits.length > 0;
+    const kits = config.status === "published" ? config.kits.map((entry) => entry.kit).filter((kit) => kit.stock > 0) : [];
+    const live = kits.length > 0;
     const startingPrice = kits.length > 0 ? Math.min(...kits.map((kit) => kit.offerPrice)) : null;
     return {
       live,
@@ -533,44 +514,13 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
   });
   if (kits.length === 0) return offers;
 
-  const now = new Date();
-  const cycles = new Map<string, StoredCycle | null>();
   for (const kit of kits) {
     const campaign = kit.campaign;
     const band = campaignBand(kit.priceBand);
     if (!band) throw new Error("Invalid campaign price band.");
-    if (!cycles.has(campaign.id)) {
-      const config: CampaignConfig = {
-        id: campaign.id,
-        slug: campaign.slug,
-        name: campaign.name,
-        status: campaign.status,
-        cycleHours: campaign.cycleHours,
-        isRecurring: campaign.isRecurring,
-        startsAt: campaign.startsAt.toISOString(),
-        endsAt: campaign.endsAt?.toISOString() ?? null,
-        heroTitle: null,
-        heroSubtitle: null,
-        heroImageUrl: null,
-        announcementText: null,
-        showAnnouncement: false,
-        showNavLink: false,
-        showHomeBanner: false,
-        showProductPromo: false,
-        plans: campaign.plans.map((plan, index) => ({ id: plan.id, position: index, label: "", headline: null })),
-        kits: [],
-      };
-      cycles.set(campaign.id, await resolveActiveCycle(config, now, { fresh: true }));
-    }
-    const cycle = cycles.get(campaign.id) ?? null;
-    const planEntry = cycle?.planId ? kit.planEntries.find((entry) => entry.planId === cycle.planId) : undefined;
-    const inCycle = Boolean(cycle) && (cycle!.planId === null || Boolean(planEntry));
-
     let reason: string | null = null;
-    if (isCalendarKit(kit.product)) reason = "Calendars are no longer part of the New Year offer.";
-    else if (campaign.status !== "published" || kit.status !== "published") reason = "This New Year offer is not available right now.";
-    else if (!cycle) reason = "This New Year offer has ended.";
-    else if (!inCycle) reason = "This kit is not part of the current offer cycle.";
+    if (isCalendarKit(kit.product)) reason = "Calendars are no longer available in New Year Gifts.";
+    else if (campaign.status !== "published" || kit.status !== "published") reason = "This New Year gift is not available right now.";
 
     offers.set(kit.productId, {
       kitId: kit.id,
@@ -578,8 +528,8 @@ export async function getKitOffers(products: { id: string; occasionTags: string[
       campaignId: campaign.id,
       campaignSlug: campaign.slug,
       campaignName: campaign.name,
-      cycleId: cycle?.id ?? null,
-      cycleSequence: cycle?.sequence ?? null,
+      cycleId: null,
+      cycleSequence: null,
       eligible: reason === null,
       reason,
       ...kitPricing(kit.product.slug, band),

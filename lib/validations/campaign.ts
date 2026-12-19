@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { formBoolean } from "@/lib/validations/form-boolean";
-import { KIT_BADGES, PRICE_BANDS, campaignMinimum } from "@/lib/campaign/engine";
+import { KIT_BADGES, PRICE_BANDS, campaignMinimum, displayPrice } from "@/lib/campaign/engine";
 
 /**
  * Admin input contracts for New Year Offers management. Every server action
@@ -146,13 +146,13 @@ export const kitFormSchema = z
     images: imageList,
     items: kitItemsJson,
   })
-  .refine((kit) => kit.offerPrice === kit.priceBand, {
-    message: "Selling price must match the selected offer band.",
+  .refine((kit) => kit.offerPrice === displayPrice(kit.priceBand), {
+    message: "Selling price must be the tier price plus ₹50 (e.g. ₹149 for the ₹99 tier).",
     path: ["offerPrice"],
   })
   .refine((kit) => kit.minOrderQuantity === campaignMinimum(kit.priceBand), { message: "MOQ must be 20 for 89 or 99, and 10 for 149 or 199.", path: ["minOrderQuantity"] })
   .refine((kit) => kit.originalPrice === null || kit.originalPrice > kit.offerPrice, {
-    message: "The original price must be higher than the offer price, or left blank.",
+    message: "The original price must be higher than the selling price, or left blank.",
     path: ["originalPrice"],
   });
 

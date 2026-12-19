@@ -184,7 +184,7 @@ const validKit = {
   id: "7f4af9f3-7c66-4b77-9f60-9256782a01b4",
   name: "Desk Calendar Kit",
   priceBand: "99",
-  offerPrice: "99",
+  offerPrice: "149",
   originalPrice: "",
   brandingCharge: "",
   minOrderQuantity: "20",
@@ -207,10 +207,10 @@ test("kit form: valid input parses, blanks mean none, unknown badges are dropped
   assert.deepEqual(publishProblems(parsed.data), []);
 });
 
-test("kit form: a ₹99 kit cannot be priced above ₹99, and original must exceed offer", () => {
-  assert.equal(kitFormSchema.safeParse({ ...validKit, offerPrice: "109" }).success, false);
-  assert.equal(kitFormSchema.safeParse({ ...validKit, originalPrice: "99" }).success, false);
-  assert.equal(kitFormSchema.safeParse({ ...validKit, originalPrice: "149" }).success, true);
+test("kit form: a ₹99-tier kit must be priced at exactly ₹149, and original must exceed offer", () => {
+  assert.equal(kitFormSchema.safeParse({ ...validKit, offerPrice: "159" }).success, false);
+  assert.equal(kitFormSchema.safeParse({ ...validKit, originalPrice: "149" }).success, false);
+  assert.equal(kitFormSchema.safeParse({ ...validKit, originalPrice: "199" }).success, true);
 });
 
 test("kit form: publishing needs contents and an image", () => {

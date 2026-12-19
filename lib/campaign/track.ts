@@ -110,7 +110,7 @@ export function trackCampaign(
   if (gaName) {
     trackCampaignEvent(gaName, {
       promotion_id: slug,
-      promotion_name: "New Year 2027 Mega Gifting Sale",
+      promotion_name: "New Year Gifts 2027",
       item_id: details.kitId ?? undefined,
       item_name: details.kitName,
       price_band: details.band,

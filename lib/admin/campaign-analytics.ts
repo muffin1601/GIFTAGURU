@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { CAMPAIGN_LEAD_SOURCE } from "@/lib/campaign/constants";
+import { CAMPAIGN_LEAD_SOURCES } from "@/lib/campaign/constants";
 
 /**
  * Campaign metrics for the admin dashboard.
@@ -69,7 +69,7 @@ export async function getCampaignAnalytics(campaignId: string): Promise<Campaign
       where k.campaign_id = ${campaignId}::uuid
       group by 1
       order by 1`,
-    prisma.lead.count({ where: { source: { in: [CAMPAIGN_LEAD_SOURCE, "Giftaguru New Year 2027 Offer Page"] } } }),
+    prisma.lead.count({ where: { source: { in: CAMPAIGN_LEAD_SOURCES } } }),
   ]);
 
   const events = Object.fromEntries(eventRows.map((row) => [row.event, row._count._all]));

@@ -10,7 +10,7 @@ import { isSupabaseAdminConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CAMPAIGN_CACHE_TAG } from "@/lib/campaign/service";
-import { campaignMinimum, PROMO_KIT_TAG } from "@/lib/campaign/engine";
+import { campaignMinimum, displayPrice, PROMO_KIT_TAG } from "@/lib/campaign/engine";
 import { slugify } from "@/lib/utils";
 import {
   campaignSettingsSchema,
@@ -177,7 +177,7 @@ export async function createKitAction(_state: State, formData: FormData): Promis
         slug,
         name,
         categoryId: category?.id ?? null,
-        basePrice: priceBand,
+        basePrice: displayPrice(priceBand),
         isCustomizable: true,
         minOrderQuantity: campaignMinimum(priceBand),
         occasionTags: [PROMO_KIT_TAG, campaign.slug],
@@ -190,7 +190,7 @@ export async function createKitAction(_state: State, formData: FormData): Promis
     await tx.inventory.create({ data: { variantId: variant.id, quantityAvailable: 0, quantityReserved: 0 } });
     const count = await tx.promoKit.count({ where: { campaignId } });
     return tx.promoKit.create({
-      data: { campaignId, productId: product.id, priceBand, offerPrice: priceBand, status: "draft", sortOrder: count + 1 },
+      data: { campaignId, productId: product.id, priceBand, offerPrice: displayPrice(priceBand), status: "draft", sortOrder: count + 1 },
     });
   });
 
@@ -351,7 +351,7 @@ export async function updatePlanKitsAction(_state: State, formData: FormData): P
   for (const entry of parsed.data.entries) {
     const kit = kits.find((candidate) => candidate.id === entry.kitId);
     if (!kit) return { error: "A selected kit no longer exists." };
-    if (entry.offerPrice !== null && entry.offerPrice !== kit.priceBand) return { error: `A cycle price must equal the kit's ₹${kit.priceBand} band.` };
+    if (entry.offerPrice !== null && entry.offerPrice !== displayPrice(kit.priceBand)) return { error: `A plan price must equal the kit's ₹${displayPrice(kit.priceBand)} selling price.` };
   }
 
   const before = await prisma.promoCyclePlanKit.findMany({ where: { planId } });

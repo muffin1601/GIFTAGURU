@@ -15,10 +15,10 @@ for (const [price, minimum, subtotal] of [[99, 20, 1980], [149, 10, 1490], [199,
     assert.ok(quote.total > subtotal);
   });
   test(`admin cannot save inconsistent ${price} offer prices or MOQ`, () => {
-    const kit = { id: "7f4af9f3-7c66-4b77-9f60-9256782a01b4", name: "New Year kit", priceBand: price, offerPrice: price, minOrderQuantity: minimum, originalPrice: "", brandingCharge: "", stock: 100, status: "draft", items: "[]", images: "" };
+    const kit = { id: "7f4af9f3-7c66-4b77-9f60-9256782a01b4", name: "New Year kit", priceBand: price, offerPrice: price + 50, minOrderQuantity: minimum, originalPrice: "", brandingCharge: "", stock: 100, status: "draft", items: "[]", images: "" };
     assert.equal(kitFormSchema.safeParse(kit).success, true);
     assert.equal(kitFormSchema.safeParse({ ...kit, minOrderQuantity: minimum - 1 }).success, false);
-    assert.equal(kitFormSchema.safeParse({ ...kit, offerPrice: price - 1 }).success, false);
+    assert.equal(kitFormSchema.safeParse({ ...kit, offerPrice: price + 49 }).success, false);
   });
 }
 

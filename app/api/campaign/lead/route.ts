@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         name: input.name || "Guest (name not provided)", company: input.company,
         phone: input.phone, email: input.email, website: input.website,
         message: "Please help me explore New Year 2027 gifting offers.",
-        campaign: { slug: "new-year-2027", name: "New Year 2027 Mega Gifting Sale", landingUrl: input.landingUrl, utm: input.utm, marketingConsent: input.marketingConsent, popup: true },
+        campaign: { slug: "new-year-2027", name: "New Year Gifts 2027", landingUrl: input.landingUrl, utm: input.utm, marketingConsent: input.marketingConsent, popup: true },
       }),
     }));
   } catch {

@@ -5,4 +5,6 @@
  */
 
 /** Lead `source` for every New Year campaign enquiry (CRM and admin filter on it). */
-export const CAMPAIGN_LEAD_SOURCE = "New Year 2027 Mega Sale";
+export const CAMPAIGN_LEAD_SOURCE = "New Year Gifts 2027";
+/** Every source label ever used by this campaign, so lead counts stay continuous across the rename. */
+export const CAMPAIGN_LEAD_SOURCES = [CAMPAIGN_LEAD_SOURCE, "New Year 2027 Mega Sale", "Giftaguru New Year 2027 Offer Page"];
