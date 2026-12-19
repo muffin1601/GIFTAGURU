@@ -5,7 +5,6 @@ import Accordion from "@/components/ui/Accordion";
 import Container from "@/components/ui/Container";
 import JsonLd from "@/components/seo/JsonLd";
 import CampaignShop from "@/components/campaign/CampaignShop";
-import Countdown from "@/components/campaign/Countdown";
 import KitBrowser from "@/components/campaign/KitBrowser";
 import CampaignEnquiryForm from "@/components/campaign/CampaignEnquiryForm";
 import CampaignSeoContent from "@/components/campaign/CampaignSeoContent";
@@ -13,7 +12,7 @@ import type { PopupSettings } from "@/lib/campaign/popup";
 import RecentlyViewed from "@/components/campaign/RecentlyViewed";
 import type { CampaignView, StorefrontKit } from "@/lib/campaign/service";
 import { newYearCampaign } from "@/lib/campaign/new-year";
-import { OFFER_PACKET_CHARGE, OFFER_PACKET_SIZE, PRICE_BANDS, cycleCopy, formatInr, formatIst } from "@/lib/campaign/engine";
+import { OFFER_PACKET_CHARGE, OFFER_PACKET_SIZE, PRICE_BANDS, cycleCopy, displayPrice, formatInr, formatIst } from "@/lib/campaign/engine";
 import type { StoreSettings } from "@/lib/data/store-settings";
 import { breadcrumbSchema, faqPageSchema } from "@/lib/seo/schema";
 import { siteUrl } from "@/lib/env";
@@ -62,12 +61,12 @@ export default function CampaignLanding({
         data={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "New Year 2027 Mega Sale", path: PATH },
+            { name: "New Year Gifts", path: PATH },
           ]),
           {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "New Year 2027 Mega Gifting Sale",
+            name: "New Year Gifts 2027",
             description: "New Year 2027 corporate gifting kits, 2027 diaries and notebooks for employees, clients and events.",
             url: `${base}${PATH}`,
             isPartOf: { "@type": "WebSite", url: base },
@@ -107,7 +106,7 @@ export default function CampaignLanding({
         popupSettings={popupSettings}
         slug={slug}
         origin={base}
-        countdown={view?.cycle && view.phase === "live" ? { endsAt: view.cycle.endsAt, serverNow: view.serverNow } : null}
+        countdown={null}
         kits={kits}
         preview={preview}
         purchasable={purchasable}
@@ -116,7 +115,7 @@ export default function CampaignLanding({
       >
         {preview ? (
           <div role="status" className="bg-champagne-300 px-4 py-2 text-center text-sm font-semibold text-pine-950">
-            Admin preview: showing draft and published kits at their own prices. Buying is disabled. <Link href="/admin/campaigns" className="underline">Back to New Year Offers</Link>
+            Admin preview: showing draft and published kits at their own prices. Buying is disabled. <Link href="/admin/campaigns" className="underline">Back to New Year Gifts</Link>
           </div>
         ) : null}
 
@@ -151,7 +150,7 @@ export default function CampaignLanding({
           <Container className="grid items-start gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
             <div>
               <h2 id="faq-title" className="font-display text-3xl text-pine-950 sm:text-4xl">New Year Gifting FAQs</h2>
-              <p className="mt-3 text-sm text-ink-700">Kits, branding, bulk orders and what happens when an offer cycle ends.</p>
+              <p className="mt-3 text-sm text-ink-700">Kits, branding, bulk orders and shipping and payment.</p>
             </div>
             <div className="rounded-2xl border border-line bg-white px-5 sm:px-8">
               <Accordion items={faqs.map((faq, index) => ({ id: `ny-faq-${index}`, question: faq.question, answer: faq.answer }))} />
@@ -162,11 +161,11 @@ export default function CampaignLanding({
         <section className="ny-hero text-ivory">
           <Container className="flex flex-wrap items-center justify-between gap-6 py-12">
             <div>
-              <h2 className="font-display text-3xl sm:text-4xl">Discover More. Gift More. Spend Less.</h2>
+              <h2 className="font-display text-3xl sm:text-4xl">Discover More. Gift More.</h2>
               <p className="mt-2 text-champagne-100/80">Corporate gifting made affordable for New Year 2027.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              {kits.length > 0 ? <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a> : null}
+              {kits.length > 0 ? <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Gifts</a> : null}
               <a href="#enquiry" className="btn min-h-12 rounded-full border border-champagne-300/60 px-7 font-semibold text-ivory hover:bg-white/10">Get a Quote</a>
             </div>
           </Container>
@@ -194,25 +193,25 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-champagne-100/70">
               <Link href="/" className="hover:underline">Home</Link>
               <span aria-hidden="true">/</span>
-              <span aria-current="page">New Year 2027 Mega Sale</span>
+              <span aria-current="page">New Year Gifts</span>
             </nav>
             <h1 id="campaign-title" className="mt-4 font-display text-[2.15rem] leading-[1.05] sm:text-4xl lg:text-4xl">
-              New Year 2027 <span className="text-champagne-300">Mega Gifting Sale</span>
+              New Year <span className="text-champagne-300">Gifts 2027</span>
             </h1>
-            <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{live ? `Premium Gifts. Incredible Prices. Starting at Just ${formatInr(view!.startingPrice ?? 99)}!` : "Premium Gifts. Incredible Prices."}</p>
+            <p className="mt-3 font-display text-xl text-champagne-200 sm:text-2xl">{live ? `Premium Gifts. Great Value. Starting at ${formatInr(view!.startingPrice ?? 139)}` : "Premium Gifts. Great Value."}</p>
 
             <p className="mt-4 max-w-xl text-sm leading-6 text-champagne-100/85 sm:text-base">
               {live
-                ? `Corporate gifting made affordable with exclusive New Year offers on selected products and gifting kits. Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${band}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
+                ? `Corporate gifting made affordable with New Year gifting kits for your team, clients and partners. Choose from ${PRICE_BANDS.filter((band) => kits.some((kit) => kit.band === band)).map((band) => `₹${displayPrice(band)}`).join(", ").replace(/, ([^,]*)$/, " and $1")} kits, pay securely online, or request a bulk quote.`
                 : view?.phase === "upcoming"
-                  ? `New Year gifting kits go on offer ${formatIst(view.startsAt)}. Need them in bulk sooner? Request a quote.`
+                  ? `New Year gifting kits are available from ${formatIst(view.startsAt)}. Need them in bulk sooner? Request a quote.`
                   : "New Year gifting kits for your team, clients and partners are coming soon. Request a bulk quote today."}
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-2.5 max-[339px]:grid-cols-1 sm:flex sm:flex-wrap sm:gap-3">
               {live ? (
                 <>
-                  <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-3 max-sm:text-xs sm:px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Offers</a>
+                  <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-3 max-sm:text-xs sm:px-7 font-semibold text-pine-950 hover:bg-champagne-200">Shop Gifts</a>
                   <a href="#offers" className="btn min-h-12 whitespace-nowrap rounded-full border border-champagne-300/60 px-3 font-semibold text-ivory hover:bg-white/10 max-sm:text-xs sm:px-7">Explore All Kits</a>
                 </>
               ) : (
@@ -222,11 +221,7 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
               )}
             </div>
 
-            {view?.cycle && copy && live ? (
-              <div className="mt-4">
-                <Countdown endsAt={view.cycle.endsAt} serverNow={view.serverNow} label="New Year Sale Countdown" />
-              </div>
-            ) : null}
+            
           </div>
 
           <div className="ny-fan mx-auto w-full max-w-sm sm:max-w-md lg:max-w-[29rem]">
@@ -259,12 +254,12 @@ function Hero({ view, kits, copy }: { view: CampaignView | null; kits: Storefron
 
 function NoOffers({ view }: { view: CampaignView | null }) {
   const message = !view
-    ? "New Year gifting offers are being prepared."
+    ? "New Year gifts are being prepared."
     : view.phase === "upcoming"
-      ? `New Year gifting offers open ${formatIst(view.startsAt)}.`
+      ? `New Year gifts are available from ${formatIst(view.startsAt)}.`
       : view.phase === "ended" && view.status === "published"
-        ? "This New Year offer has ended."
-        : "New Year gifting offers are being finalised.";
+        ? "New Year gifts are not available right now."
+        : "New Year gifts are being finalised.";
   return (
     <section id="offers" aria-labelledby="no-offers-title" className="bg-ivory py-12">
       <Container className="text-center">
@@ -285,7 +280,7 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
     { Icon: Package, title: "Corporate bulk orders", body: "Explore ready-to-order kits or request a quotation for your team." },
     { Icon: Palette, title: "Custom logo branding", body: "Logo branding on customisable kits, priced upfront where shown or on enquiry." },
     { Icon: CreditCard, title: "Secure online payments", body: "Checkout through Razorpay. Card details never touch our servers." },
-    { Icon: Truck, title: "Delivery across India", body: `Offer kits ship at ${formatInr(OFFER_PACKET_CHARGE)} per packet of ${OFFER_PACKET_SIZE} pieces. ${settings.shippingTimeline}.` },
+    { Icon: Truck, title: "Delivery across India", body: `Gift kits ship at ${formatInr(OFFER_PACKET_CHARGE)} per packet of ${OFFER_PACKET_SIZE} pieces. ${settings.shippingTimeline}.` },
     { Icon: Headphones, title: "Customer support", body: `Call or WhatsApp ${STORE_CONTACT.phone}, or email ${STORE_CONTACT.email}.` },
     { Icon: BadgeCheck, title: "Clear kit contents", body: "Compare the listed items, quantities and product images before choosing your gifts." },
   ];
@@ -312,13 +307,8 @@ function TrustSection({ settings }: { settings: StoreSettings }) {
 /* ------------------------------------------------------------------ */
 
 function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
-  const cycleHours = view?.cycleHours ?? 48;
-  const expiry = view?.isRecurring
-    ? `Offers run in ${cycleHours}-hour cycles, shown by the countdown, and the next cycle starts automatically. Kits and prices can change between cycles. Your cart is repriced to the current cycle before checkout, and any kit that is no longer on offer is flagged so you can remove it, so you are never charged a price you were not shown.`
-    : "When the offer ends, kits are no longer sold at offer prices. Your cart flags any kit that is no longer on offer before checkout, so you are never charged a price you were not shown.";
-
   return [
-    { question: "How can I compare New Year gifting offers?", answer: "Browse the offers, compare kit contents and product images, and open Quick View for a closer look at your favourites." },
+    { question: "How can I compare New Year gifts?", answer: "Browse the gifts, compare kit contents and product images, and open Quick View for a closer look at your favourites." },
     { question: "Where can I review my order details?", answer: "Your cart and checkout show the order requirements and full price breakdown before payment." },
     { question: "How do I pay for New Year gifts?", answer: "Use the cart and sign in to checkout through Razorpay. Available payment methods appear in the payment window. For a quotation, contact our team before paying." },
     { question: "When will my bulk gifts be delivered?", answer: `${settings.shippingTimeline}. Share your delivery PIN code, quantity and required date for confirmation before placing a time-sensitive order. Branding approval can affect preparation time.` },
@@ -339,8 +329,7 @@ function buildFaqs(view: CampaignView | null, settings: StoreSettings) {
       question: "How can I place a bulk order?",
       answer: `Choose your kits and review your order at checkout. For custom requirements, use the bulk quotation form, WhatsApp us, or call ${STORE_CONTACT.phone}.`,
     },
-    { question: "What happens when the current offer expires?", answer: expiry },
-    {
+        {
       question: "Can I request a quotation?",
       answer: "Yes. Use Bulk Enquiry on any kit or the form on this page. Include your quantity, delivery city and branding needs and our team can confirm availability and pricing.",
     },

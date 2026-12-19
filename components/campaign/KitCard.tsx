@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Eye, ShoppingBag } from "lucide-react";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { BADGE_LABELS, formatInr } from "@/lib/campaign/engine";
+import { BADGE_LABELS, displayPrice, formatInr } from "@/lib/campaign/engine";
 import { kitAsProduct, useCampaignShop } from "@/components/campaign/CampaignShop";
 import { useCart } from "@/components/cart/CartProvider";
 import { trackCampaign } from "@/lib/campaign/track";
@@ -76,7 +76,7 @@ export default function KitCard({
         ) : (
           <span className="absolute inset-0 grid place-items-center text-sm text-ink-600">Image coming soon</span>
         )}
-        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-pine-900 px-2 py-0.5 text-[0.65rem] font-bold text-champagne-200 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[0.7rem]">₹{kit.band}<span className="max-[419px]:hidden"> New Year</span> Special</span>
+        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-pine-900 px-2 py-0.5 text-[0.65rem] font-bold text-champagne-200 sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[0.7rem]">₹{displayPrice(kit.band)}<span className="max-[419px]:hidden"> New Year</span> Gift</span>
         {kit.discountPercent ? (
           <span className="absolute right-2 top-2 rounded-full bg-champagne-300 px-2 py-0.5 text-[0.65rem] sm:px-2.5 sm:py-1 sm:text-[0.7rem] font-bold text-pine-950 sm:right-3 sm:top-3">{kit.discountPercent}% off</span>
         ) : null}
@@ -86,7 +86,7 @@ export default function KitCard({
       </button>
 
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
-        {kit.isFeatured ? <p className="mb-1 text-xs font-semibold text-pine-700">Featured offer</p> : null}
+        {kit.isFeatured ? <p className="mb-1 text-xs font-semibold text-pine-700">Featured gift</p> : null}
         {kit.badges.length > 0 ? (
           <ul className="mb-1.5 flex flex-wrap gap-1" aria-label="Highlights">
             {kit.badges.slice(0, 2).map((badge) => (

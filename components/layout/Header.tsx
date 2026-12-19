@@ -40,7 +40,7 @@ export default async function Header() {
   // Admin-controlled (New Year Offers management). While a cycle is live the
   // link is labelled as the sale; otherwise it keeps the page's evergreen name.
   const flags = await getCampaignFlags();
-  const campaign: CampaignLink = flags.showNavLink ? { label: flags.live ? "New Year Offers" : "New Year 2027", href: flags.path } : null;
+  const campaign: CampaignLink = flags.showNavLink ? { label: "New Year Gifts", href: flags.path } : null;
   const mobileLinks = mobileLinksFor(campaign);
   const quickLinks = quickLinksFor(campaign);
 

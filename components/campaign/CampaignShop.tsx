@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import type { Product } from "@/types";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { checkKitQuantity, formatInr, quoteKitOrder, type QuantityVerdict } from "@/lib/campaign/engine";
+import { checkKitQuantity, displayPrice, formatInr, quoteKitOrder, type QuantityVerdict } from "@/lib/campaign/engine";
 import { MAX_DIRECT_PURCHASE_QUANTITY, buildWhatsAppUrl } from "@/lib/config/store";
 import { useCart } from "@/components/cart/CartProvider";
 import { setCampaignSlug, trackCampaign } from "@/lib/campaign/track";
@@ -238,7 +238,7 @@ export default function CampaignShop({
             </a>
           ) : (
             <a href="#offers" className="btn min-h-12 rounded-full bg-champagne-300 px-6 font-semibold text-pine-950 hover:bg-champagne-200">
-              Shop Offers
+              Shop Gifts
             </a>
           )}
         </div>
@@ -397,14 +397,14 @@ export function useKitPurchase(kit: StorefrontKit | null, initialQuantity?: numb
   }
 
   function whatsappUrl(): string {
-    if (!kit) return buildWhatsAppUrl("Hello Gifta Guru, I'd like to know more about the New Year 2027 Mega Sale.");
+    if (!kit) return buildWhatsAppUrl("Hello Gifta Guru, I'd like to know more about the New Year Gifts.");
     return buildWhatsAppUrl(
       [
-        "Hello Gifta Guru, I'm interested in the New Year 2027 Mega Sale.",
+        "Hello Gifta Guru, I'm interested in the New Year Gifts.",
         `Kit: ${kit.name}`,
         `Link: ${origin}/${slug}?kit=${kit.slug}`,
         `Quantity: ${quantity}`,
-        `Offer price: ${formatInr(kit.offerPrice)} per kit`,
+        `Price: ${formatInr(kit.offerPrice)} per kit`,
         `Branding: ${branding ? "Logo branding required" : "Not required"}`,
       ].join("\n"),
     );

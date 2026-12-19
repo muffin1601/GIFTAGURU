@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag, X, Zap } from "lucide-react";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { BADGE_LABELS, formatInr } from "@/lib/campaign/engine";
+import { BADGE_LABELS, displayPrice, formatInr } from "@/lib/campaign/engine";
 import { useCart } from "@/components/cart/CartProvider";
 import { trackCampaign } from "@/lib/campaign/track";
 import { useCampaignShop, useKitPurchase, verdictMessage } from "@/components/campaign/CampaignShop";
@@ -68,7 +68,7 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
   return (
     <div className="flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl bg-ivory text-ink-900 shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl">
       <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-800">₹{kit.band} New Year Kit</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine-800">₹{displayPrice(kit.band)} New Year Gift</p>
         <button type="button" onClick={onClose} className="grid size-11 place-items-center rounded-full text-ink-700 hover:bg-sunken" aria-label="Close quick view">
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -221,7 +221,7 @@ function QuickViewBody({ kit, onClose, onAdded }: { kit: StorefrontKit; onClose:
             ) : null}
             {!purchasable ? (
               <p role="status" className="text-sm text-ink-700">
-                {preview ? "Preview mode: draft kits cannot be bought." : "Online ordering opens when the next offer cycle starts. You can still request a quote."}
+                {preview ? "Preview mode: draft kits cannot be bought." : "Online ordering is not available right now. You can still request a quote."}
               </p>
             ) : null}
           </div>

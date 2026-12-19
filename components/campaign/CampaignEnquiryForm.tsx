@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { formatInr, quoteKitOrder } from "@/lib/campaign/engine";
+import { displayPrice, formatInr, quoteKitOrder } from "@/lib/campaign/engine";
 import { useCart } from "@/components/cart/CartProvider";
 import { useCampaignShop } from "@/components/campaign/CampaignShop";
 import { trackCampaign } from "@/lib/campaign/track";
@@ -61,7 +61,7 @@ export default function CampaignEnquiryForm() {
 
     const summary = [
       `${CAMPAIGN_LEAD_SOURCE} enquiry`,
-      kit ? `Kit: ${kit.name} (₹${kit.band} kit, ${formatInr(kit.offerPrice)} per kit)` : "Kit: not decided yet / custom kit",
+      kit ? `Kit: ${kit.name} (₹${displayPrice(kit.band)} kit, ${formatInr(kit.offerPrice)} per kit)` : "Kit: not decided yet / custom kit",
       `Quantity: ${quantity}`,
       branding ? "Logo branding required" : null,
       estimate !== null ? `Estimated order value (before taxes and delivery): ${formatInr(estimate)}` : null,
@@ -138,7 +138,7 @@ export default function CampaignEnquiryForm() {
         Gifting kit
         <select value={kitId} onChange={(event) => { setKitId(event.target.value); setQuantity((current) => Math.max(current, kitById.get(event.target.value)?.minQuantity ?? 1)); }} className="field-input min-h-12 font-normal">
           <option value="">Not sure yet / custom kit</option>
-          {kits.map((option) => <option key={option.id} value={option.id}>{option.name} (₹{option.band})</option>)}
+          {kits.map((option) => <option key={option.id} value={option.id}>{option.name} (₹{displayPrice(option.band)})</option>)}
         </select>
       </label>
       <label className="grid gap-1.5 text-sm font-semibold text-pine-950">

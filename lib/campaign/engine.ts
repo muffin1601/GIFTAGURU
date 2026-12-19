@@ -39,7 +39,17 @@ export function offerPacketShipping(quantity: number): number {
 
 /** Offer price and MOQ for a kit: its band, unless a test override applies. */
 export function kitPricing(productSlug: string, band: number): { offerPrice: number; minQuantity: number } {
-  return TEST_KIT_OVERRIDES[productSlug] ?? { offerPrice: band, minQuantity: campaignMinimum(band) };
+  return TEST_KIT_OVERRIDES[productSlug] ?? { offerPrice: displayPrice(band), minQuantity: campaignMinimum(band) };
+}
+
+/**
+ * New Year Gifts page: every kit is sold ₹50 above its stored band. The band
+ * stays the DB/grouping key (and sets MOQ); this is the price customers see
+ * and pay, applied here only so page, cart and checkout cannot disagree.
+ */
+export const NEW_YEAR_PRICE_MARKUP = 50;
+export function displayPrice(band: number): number {
+  return band + NEW_YEAR_PRICE_MARKUP;
 }
 export function campaignMinimum(price: number): number {
   return price === 89 || price === 99 ? 20 : 10;

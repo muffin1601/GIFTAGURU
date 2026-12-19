@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { StorefrontKit } from "@/lib/campaign/service";
-import { PRICE_BANDS, formatInr, type PriceBand } from "@/lib/campaign/engine";
+import { PRICE_BANDS, displayPrice, formatInr, type PriceBand } from "@/lib/campaign/engine";
 import { useCampaignShop } from "@/components/campaign/CampaignShop";
 import { trackCampaign } from "@/lib/campaign/track";
 
@@ -49,7 +49,7 @@ export default function CompareKits({ kits }: { kits: StorefrontKit[] }) {
             onClick={() => setBand(option)}
             className={`min-h-10 rounded-full px-4 text-sm font-semibold ${band === option ? "bg-pine-800 text-ivory" : "border border-line-strong bg-white text-ink-800"}`}
           >
-            {option === "all" ? "All budgets" : `₹${option}`}
+            {option === "all" ? "All budgets" : `₹${displayPrice(option)}`}
           </button>
         ))}
       </div>

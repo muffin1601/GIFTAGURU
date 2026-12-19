@@ -5,7 +5,7 @@ import { leadSchema } from "@/lib/validations/lead";
 import { sendLeadEmails } from "@/lib/email/service";
 import { pushLeadToCrm } from "@/lib/crm";
 import { clientKey, consume, tooManyRequests } from "@/lib/rate-limit";
-import { campaignBand, campaignMinimum, kitUnitPrice } from "@/lib/campaign/engine";
+import { campaignBand, campaignMinimum, displayPrice, kitUnitPrice } from "@/lib/campaign/engine";
 
 export async function POST(request: Request) {
   // Replaces a hand-rolled Map that was never pruned (one retained entry per
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     if (!kit || !band) return NextResponse.json({ error: "Please select a valid campaign kit." }, { status: 400 });
     const quantity = Number(parsed.data.quantity);
     if (!Number.isInteger(quantity) || quantity < campaignMinimum(band)) return NextResponse.json({ error: `Minimum order for this kit is ${campaignMinimum(band)} pieces.` }, { status: 400 });
-    const estimatedValue = kitUnitPrice({ offerPrice: band, originalPrice: null, brandingCharge: kit.brandingCharge === null ? null : Number(kit.brandingCharge) }, parsed.data.brandingRequired) * quantity;
+    const estimatedValue = kitUnitPrice({ offerPrice: displayPrice(band), originalPrice: null, brandingCharge: kit.brandingCharge === null ? null : Number(kit.brandingCharge) }, parsed.data.brandingRequired) * quantity;
     parsed.data.productId = kit.productId;
     parsed.data.campaign.estimatedValue = estimatedValue;
     parsed.data.totalBudget = String(estimatedValue);
